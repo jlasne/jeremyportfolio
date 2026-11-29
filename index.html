@@ -76,6 +76,8 @@
   .updated { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
   .bio p { margin: 0 0 12px; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
   .bio p:last-child { margin-bottom: 0; }
+  .bio a.u { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-decoration-thickness: 1.5px; transition: text-decoration-color .15s; }
+  .bio a.u:hover { text-decoration-color: currentColor; }
 
   .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s, transform .15s var(--out); }
@@ -157,13 +159,13 @@
       <div class="bio rise" style="--d:160">
         <p>I make mobile apps with content creators. I design them with taste and push them to the top of the App Store.</p>
         <p>Creators hold the trust of their audience. Today they rent that trust to brands, one sponsored post at a time. With their own app, that trust becomes a product they own and a revenue stream that pays them every month. Brands become the bonus.</p>
-        <p>I share in public the strategies I use to design, build and grow top&#8209;rated apps.</p>
+        <p><a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated apps.</a></p>
       </div>
     </div>
 
     <div class="work rise" style="--d:280">
       <ul class="apps">
-        <li><a class="app" href="https://www.healthclass.app"><span class="ic"><img src="/media/logos/healthclass.webp" alt="" width="48" height="48"></span><span><b>HealthClass</b><span class="d">A pelvic floor class for women, made with a urologist.</span></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></li>
+        <li><a class="app" href="https://www.healthclass.app"><span class="ic"><img src="/media/logos/healthclass.webp" alt="" width="48" height="48"></span><span><b>HealthClass</b><span class="d">Health class app for women, made with a doctor urologist</span></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></li>
         <li><a class="app" href="https://www.fogmate.app"><span class="ic"><img class="px" src="/media/logos/fogmate.svg" alt="" width="48" height="48"></span><span><b>Fogmate</b><span class="d">A turn-based strategy game in the fog of war, inspired by chess.</span></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></li>
         <li><a class="app" href="https://kaught.app"><span class="ic"><img src="/media/logos/kaught.webp" alt="" width="48" height="48"></span><span><b>Kaught</b><span class="d">Snap any animal, know the species.</span></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></li>
       </ul>
