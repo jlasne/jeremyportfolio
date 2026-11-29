@@ -76,9 +76,11 @@
   .updated { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
   .bio p { margin: 0 0 12px; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
   .bio p:last-child { margin-bottom: 0; }
-  .bio a.u { color: var(--link); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 4px; text-decoration-thickness: 2px; transition: text-decoration-color .15s; }
+  .bio a.u { color: var(--fg); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 4px; text-decoration-thickness: 2px; transition: text-decoration-color .15s; }
   .bio a.u:hover { text-decoration-color: currentColor; }
-  .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 4px; transition: transform .2s var(--out); }
+  .bio a.u .go { white-space: nowrap; }
+  .bio a.u .cl { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-left: 6px; }
+  .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
 
   .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -161,7 +163,7 @@
       <div class="bio rise" style="--d:160">
         <p>I make mobile apps with content creators. I design them with taste and push them to the top of the App Store.</p>
         <p>Creators hold the trust of their audience. Today they rent that trust to brands, one sponsored post at a time. With their own app, that trust becomes a product they own and a revenue stream that pays them every month. Brands become the bonus.</p>
-        <p><a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated apps.<span class="arr" aria-hidden="true">&#8599;</span></a></p>
+        <p><a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
       </div>
     </div>
 
