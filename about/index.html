@@ -88,6 +88,9 @@
   @media (max-width: 480px) {
     ul.steps li { flex-direction: column; gap: 0; }
   }
+  .row .ic svg.ln { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .row .go { color: var(--muted); font-size: 14px; white-space: nowrap; padding-top: 1px; text-decoration: none; }
+  .row .go:hover { color: var(--fg); }
 </style>
 </head>
 <body>
@@ -95,7 +98,6 @@
   <div class="top">
     <a class="me" href="/">Jeremy Lasne</a>
     <nav aria-label="Main">
-      <a href="/personal/">Personal</a>
       <a href="/about/" aria-current="page" style="color:var(--fg)">About</a>
       <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"/></svg>
@@ -131,6 +133,21 @@
     <ul class="rows">
       <li class="row"><span class="ic"><img src="/media/logos/epf.png" alt="" width="28" height="28" style="background:#fff;object-fit:contain"></span><div><b>EPF, École Polytechnique Féminine</b><p>Engineering degree, management major</p></div><span class="yr">2021 to 2024</span></li>
       <li class="row"><span class="ic">LC</span><div><b>Lycée Champollion</b><p>Prep class in maths and physics</p></div><span class="yr">2019 to 2021</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-well">
+    <h2 id="h-well">Wellness</h2>
+    <ul class="rows">
+      <li class="row"><span class="ic"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></span><div><a href="/wellness/"><b>Sleep</b></a><p>Experiments on sleep and performance.</p></div><a class="go" href="/wellness/" tabindex="-1" aria-hidden="true">/wellness</a></li>
+      <li class="row"><span class="ic"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></span><div><a href="/workout/"><b>Workout</b></a><p>11 weeks, 3 sessions a week, 6 lifts to max.</p></div><a class="go" href="/workout/" tabindex="-1" aria-hidden="true">/workout</a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-ai">
+    <h2 id="h-ai">AI</h2>
+    <ul class="rows">
+      <li class="row"><span class="ic"><img src="/media/logos/knowledge.svg" alt="" width="28" height="28" style="background:#fff;padding:3px;object-fit:contain"></span><div><a href="/knowledge/"><b>Knowledge</b></a><p>A knowledge base structured for AI to read.</p></div><a class="go" href="/knowledge/" tabindex="-1" aria-hidden="true">/knowledge</a></li>
     </ul>
   </section>
 
