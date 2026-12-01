@@ -72,18 +72,18 @@
   main.hero { flex: 1; display: grid; grid-template-areas: "intro" "work" "soc"; gap: 24px; padding: 20px 0 32px; }
   .intro { grid-area: intro; } .work { grid-area: work; } .socials { grid-area: soc; }
   .face { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 18px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line); }
-  h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.025em; font-weight: 800; margin: 0 0 6px; }
+  h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.025em; font-weight: 800; margin: 0 0 20px; }
   .updated { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
   .bio p { margin: 0 0 12px; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
   .bio p:last-child { margin-bottom: 0; }
-  .bio a.u { color: var(--fg); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 4px; text-decoration-thickness: 2px; transition: text-decoration-color .15s; }
-  .bio a.u:hover { text-decoration-color: currentColor; }
+  .bio a.u { color: var(--fg); text-decoration: none; transition: color .15s; }
+  .bio a.u:hover { color: var(--link); }
   .bio a.u .go { white-space: nowrap; }
   .bio a.u .cl { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-left: 6px; }
   .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
   .bio strong { font-weight: 700; }
-  .bio a.ln { color: var(--fg); font-weight: 600; text-decoration: none; transition: color .15s; }
+  .bio a.ln { color: var(--fg); text-decoration: none; transition: color .15s; }
   .bio a.ln .go { white-space: nowrap; }
   .bio a.ln:hover { color: var(--link); }
   .bio a.ln .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 5px; }
@@ -170,7 +170,6 @@
     <div class="intro">
       <img class="face rise" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high">
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
-      <p class="updated rise" style="--d:100">Last updated Nov 2026</p>
       <div class="bio rise" style="--d:160">
         <p><strong>I am the operator behind apps for wellness creators.</strong> Their audience trust becomes a product they own, paying them every month. The first one is <a class="ln" href="https://www.healthclass.app"><span class="go"><img class="lg" src="/media/logos/healthclass.webp" alt="" width="18" height="18">HealthClass</span></a>, <span class="soon"><i></i><i></i>2 more coming soon.</span></p>
         <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
@@ -188,7 +187,7 @@
       </ul>
   </main>
 
-  <footer>&copy; 2026 Jeremy Lasne</footer>
+  <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
 <script>
   document.querySelector(".theme").addEventListener("click", function () {
