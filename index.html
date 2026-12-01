@@ -128,27 +128,15 @@
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
 
-  /* desktop: one screen, no scroll */
-  @media (min-width: 900px) and (min-height: 600px) {
-    html, body { height: 100%; overflow: hidden; }
-    .page { height: 100dvh; min-height: 0; padding-left: 32px; padding-right: 32px; }
-    .top { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: 20px; }
-    main.hero { grid-template-columns: 1.05fr .95fr; grid-template-areas: "intro work" "soc work"; grid-template-rows: auto auto; align-content: center; column-gap: 72px; row-gap: 22px; padding: 0; min-height: 0; }
-    .work { align-self: center; }
+  /* desktop: same single column as phone, centered */
+  @media (min-width: 900px) {
+    .page { max-width: 640px; padding-left: 32px; padding-right: 32px; }
+    .top { padding-top: 20px; }
+    main.hero { align-content: center; gap: 28px; padding: 48px 0 56px; }
     .face { width: 72px; height: 72px; }
     h1 { font-size: 52px; }
-    .bio { max-width: 460px; }
+    .bio p { font-size: 17px; }
     footer { border-top: 0; padding-bottom: 24px; }
-  }
-  @media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) {
-    .face { width: 56px; height: 56px; margin-bottom: 12px; }
-    h1 { font-size: 44px; }
-    .updated { margin-bottom: 14px; }
-    .bio p { font-size: 15px; margin-bottom: 8px; }
-    main.hero { row-gap: 16px; }
-    .app { padding: 11px 14px; }
-    .app .ic { width: 42px; height: 42px; border-radius: 10px; }
-    .app { grid-template-columns: 42px 1fr 16px; }
   }
 </style>
 </head>
