@@ -134,7 +134,7 @@ function setsText() {
 }
 function drawDays() {
   const sets = setsText();
-  $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="cell day">
+  $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b></span>
     <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
   </div></li>`).join('');
