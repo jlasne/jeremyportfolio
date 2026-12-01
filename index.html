@@ -82,6 +82,11 @@
   .bio a.u .cl { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-left: 6px; }
   .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
+  .bio a.u .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
+  .bio a.u .lg.px { image-rendering: pixelated; }
+  .bio .soon { white-space: nowrap; color: var(--muted); }
+  .bio .soon i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 4px; border: 1.5px dashed var(--muted); opacity: .6; }
+  .bio .soon i:last-of-type { margin-right: 6px; }
 
   .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s, transform .15s var(--out); }
@@ -161,9 +166,9 @@
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <p class="updated rise" style="--d:100">Last updated Nov 2026</p>
       <div class="bio rise" style="--d:160">
-        <p>I make mobile apps with content creators. I design them with taste and push them to the top of the App Store.</p>
-        <p>Creators hold the trust of their audience. Today they rent that trust to brands, one sponsored post at a time. With their own app, that trust becomes a product they own and a revenue stream that pays them every month. Brands become the bonus.</p>
-        <p><a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
+        <p>I am the operator behind apps for wellness creators. Their audience trust becomes a product they own, paying them every month. The first one is <a class="u" href="https://www.healthclass.app"><span class="go"><img class="lg" src="/media/logos/healthclass.webp" alt="" width="18" height="18">HealthClass</span></a>, <span class="soon"><i></i><i></i>2 more coming soon.</span></p>
+        <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
+        <p>In my free time, I build my little game <a class="u" href="https://www.fogmate.app"><span class="go"><img class="lg px" src="/media/logos/fogmate.svg" alt="" width="18" height="18">Fogmate</span></a> and explore nature with <a class="u" href="https://kaught.app"><span class="go"><img class="lg" src="/media/logos/kaught.webp" alt="" width="18" height="18">Kaught</span></a>. I <a class="u" href="/workout/">train 3 times a week</a> for a healthy body and a healthy mind. I got here from <a class="u" href="/about/">engineering and wealth management</a>.</p>
       </div>
     </div>
 
