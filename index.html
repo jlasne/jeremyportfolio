@@ -69,8 +69,8 @@
   :root:not([data-theme="dark"]) .theme .sun, :root[data-theme="dark"] .theme .moon { display: none; }
 
   /* hero */
-  main.hero { flex: 1; display: grid; grid-template-areas: "intro" "work" "soc"; gap: 24px; padding: 20px 0 32px; }
-  .intro { grid-area: intro; } .work { grid-area: work; } .socials { grid-area: soc; }
+  main.hero { flex: 1; display: grid; grid-template-areas: "intro" "schema" "work" "soc"; gap: 24px; padding: 20px 0 32px; }
+  .intro { grid-area: intro; } .schema { grid-area: schema; } .work { grid-area: work; } .socials { grid-area: soc; }
   .face { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 18px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line); }
   h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.025em; font-weight: 800; margin: 0 0 20px; }
   .updated { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
@@ -114,6 +114,27 @@
   .app span.d { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
   .app svg.chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--out); }
   .app:hover svg.chev { transform: translateX(2px); }
+
+  /* schema: the 3 base parts, then 4 steps further, joined by lines */
+  .schema { --wire: color-mix(in srgb, var(--muted) 45%, transparent); }
+  .schema ol { list-style: none; margin: 0; padding: 0; }
+  .schema .base { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .schema .base li, .schema .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .schema .base li { padding: 12px; }
+  .schema .base svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 8px; }
+  .schema b { display: block; font-weight: 650; font-size: 14px; line-height: 1.3; }
+  .schema .base span, .schema .steps span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+  .schema .join { height: 18px; margin: 0 16.67%; border: 1.5px solid var(--wire); border-top: 0; border-radius: 0 0 12px 12px; position: relative; }
+  .schema .join::after, .schema .further::after, .schema .steps li + li::before { content: ""; position: absolute; left: 50%; width: 1.5px; margin-left: -.75px; background: var(--wire); }
+  .schema .join::after { top: 100%; height: 14px; }
+  .schema .further { position: relative; display: flex; justify-content: center; margin: 14px 0 14px; }
+  .schema .further::after { top: 100%; height: 14px; }
+  .schema .further span { font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+  .schema .steps li { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .schema .steps li + li { margin-top: 14px; }
+  .schema .steps li + li::before { top: -15px; height: 14px; }
+  .schema .steps em { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; background: var(--tile); }
+  @media (min-width: 900px) { .schema .base li { padding: 14px; } }
 
   .cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--fg); color: var(--bg); text-decoration: none; transition: transform .2s var(--out), opacity .15s; }
   .cta:hover { opacity: .92; }
@@ -167,6 +188,23 @@
         <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
       </div>
     </div>
+
+    <section class="schema rise" style="--d:200" aria-labelledby="schema-h">
+      <h2 class="apps-h" id="schema-h">What I build with a creator</h2>
+      <ol class="base">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></svg><b>Mobile app</b><span>On the App Store and Google Play</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><b>Website</b><span>SEO for organic search, AEO for AI search</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><b>Newsletter</b><span>Engagement with value in every issue</span></li>
+      </ol>
+      <div class="join" aria-hidden="true"></div>
+      <p class="further"><span>Then we go further</span></p>
+      <ol class="steps">
+        <li><em aria-hidden="true">1</em><b>A human experience</b></li>
+        <li><em aria-hidden="true">2</em><b>A content strategy</b></li>
+        <li><em aria-hidden="true">3</em><div><b>Active communities</b><span>Events and lives that help people at scale</span></div></li>
+        <li><em aria-hidden="true">4</em><b>Scale with ads</b></li>
+      </ol>
+    </section>
 
     <div class="work rise" style="--d:280">
       <a class="cta" href="mailto:hey@jeremylasne.com?subject=Let's%20build%20my%20app"><b>Are you a creator? Let's build your app together.</b><span>Email me</span></a>
