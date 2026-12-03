@@ -90,6 +90,7 @@
   .bio a.ln .lg.px { image-rendering: pixelated; }
   .bio a.u .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
   .bio a.u .lg.px { image-rendering: pixelated; }
+  .bio ul.stealth:last-child { margin-bottom: 0; }
   .bio ul.stealth { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
   .bio ul.stealth li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 16px; line-height: 1.5; }
   .bio ul.stealth i { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 5px; border: 1.5px dashed var(--muted); opacity: .6; }
@@ -115,10 +116,10 @@
   .app svg.chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--out); }
   .app:hover svg.chev { transform: translateX(2px); }
 
-  /* schema: sticky notes taped on dotted paper, handwritten in Caveat; the accent is the orange of my sunglasses */
+  /* schema: sticky notes taped on the page, handwritten in Caveat; the accent is the orange of my sunglasses */
   .schema { --accent: #c0571f; --tape: color-mix(in srgb, #e1936e 55%, transparent); }
   :root[data-theme="dark"] .schema { --accent: #e1936e; --tape: color-mix(in srgb, #e1936e 50%, transparent); }
-  .board { border-radius: 18px; padding: 22px 12px 18px; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 12%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px, color-mix(in srgb, var(--fg) 5%, transparent); }
+  .board { padding-top: 10px; }
   .board ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .board path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .board .ink { stroke: var(--fg); } .board .pink { stroke: var(--accent); }
@@ -127,11 +128,12 @@
   .note .ic { display: block; width: 40px; height: 40px; margin: 0 auto 4px; }
   .note b { display: block; font-size: clamp(18px, 5.6vw, 22px); font-weight: 700; line-height: 1.1; white-space: nowrap; }
   .note span { display: block; font-size: clamp(15px, 4.4vw, 17px); color: var(--muted); line-height: 1.1; margin-top: 4px; }
-  @media (max-width: 360px) { .board { padding-inline: 8px; } .board ul { gap: 6px; } .note { padding-inline: 5px; } }
+  @media (max-width: 360px) { .board ul { gap: 6px; } .note { padding-inline: 5px; } }
   .board .link { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 4px 0; font: 700 24px/1.05 "Caveat", cursive; color: var(--accent); text-wrap: balance; }
   .board .ar { flex: none; width: 52px; height: 38px; }
-  @media (min-width: 900px) { .board { padding: 26px 18px 24px; } .board .link { font-size: 27px; } }
+  @media (min-width: 900px) { .board .link { font-size: 27px; } }
 
+  .makers { margin-top: 20px; }
   .cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--fg); color: var(--bg); text-decoration: none; transition: transform .2s var(--out), opacity .15s; }
   .cta:hover { opacity: .92; }
   .cta:active { transform: scale(.98); }
@@ -181,7 +183,6 @@
           <li><i aria-hidden="true"></i><span>Niche fitness app with a 36k coach: building</span></li>
           <li><i aria-hidden="true"></i><span>Niche wellness app with a 54k creator: structuring</span></li>
         </ul>
-        <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
       </div>
     </div>
 
@@ -199,6 +200,9 @@
 
     <div class="work rise" style="--d:280">
       <a class="cta" href="mailto:hey@jeremylasne.com?subject=Let's%20build%20my%20app"><b>Are you a creator? Let's build your app together.</b><span>Email me</span></a>
+      <div class="bio makers">
+        <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
+      </div>
     </div>
     <ul class="socials rise" style="--d:220">
         <li><a href="https://x.com/jeremylasne" target="_blank" rel="noopener">X</a></li>
