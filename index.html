@@ -90,9 +90,9 @@
   .bio a.ln .lg.px { image-rendering: pixelated; }
   .bio a.u .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
   .bio a.u .lg.px { image-rendering: pixelated; }
-  .bio .soon { white-space: nowrap; color: var(--muted); }
-  .bio .soon i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 4px; border: 1.5px dashed var(--muted); opacity: .6; }
-  .bio .soon i:last-of-type { margin-right: 6px; }
+  .bio ul.stealth { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .bio ul.stealth li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .bio ul.stealth i { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 5px; border: 1.5px dashed var(--muted); opacity: .6; }
 
   .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s, transform .15s var(--out); }
@@ -158,7 +158,12 @@
       <img class="face rise" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high">
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
-        <p><strong>I am the operator behind apps for wellness creators.</strong> Their audience trust becomes a product they own, paying them every month. The first ones: <span class="soon"><i></i>stealth health app in Apple review</span>, <span class="soon"><i></i>stealth fitness app building</span>, <span class="soon"><i></i>1 more coming soon.</span></p>
+        <p><strong>I am the operator behind apps for wellness creators.</strong></p>
+        <ul class="stealth">
+          <li><i aria-hidden="true"></i><span>Stealth health app with a 200k creator: in preview</span></li>
+          <li><i aria-hidden="true"></i><span>Niche fitness app with a 36k coach: building</span></li>
+          <li><i aria-hidden="true"></i><span>Niche wellness app with a 54k creator: structuring</span></li>
+        </ul>
         <p>For my fellow devs and makers, <a class="u" href="https://consumerlabs.app">I share in public the strategies I use to design, build and grow top&#8209;rated <span class="go">apps.<img class="cl" src="/media/logos/consumerlabs.svg" alt="Consumer Labs" width="18" height="18"><span class="arr" aria-hidden="true">&#8599;</span></span></a></p>
       </div>
     </div>
