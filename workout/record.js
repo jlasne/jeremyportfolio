@@ -10,7 +10,7 @@ export const RECORD = {
        dip: [[25, 7], [30, 5]], bench: [[75, 7], [80, 5]], /* push */
        squat: [[90, 7], [95, 5]] }, /* legs; hip thrust: first loading, no top set yet */
   5: { 'pull-up': [[7.5, 9], [12.5, 7]], deadlift: [[80, 9]], dip: [[22.5, 9]], bench: [[72.5, 9], [75, 7]], squat: [[80, 9]] }, /* pull, 20 Nov */
-  7: { 'pull-up': [[10, 9]] }, /* pull, 5 Dec */
+  7: { 'pull-up': [[11.25, 9]] }, /* pull, 5 Dec */
 };
 
 /* the goals of the test day, week 11: one rep each. Hip thrust is a discovery. */
