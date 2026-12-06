@@ -171,7 +171,7 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .day { height: 100%; padding: 20px 22px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
 .day-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.day-t { font-size: 14px; color: var(--muted); }
+.day-t { flex: none; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .day-h b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
 .ex { display: grid; gap: 7px; counter-reset: ex; }
 .ex > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 14px; line-height: 1.4; color: var(--fg2); counter-increment: ex; }

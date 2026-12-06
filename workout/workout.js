@@ -57,6 +57,30 @@ const EXTRA = [
     ['Suitcase carry, 20 kg', COR, '4 × 30 m per side']] },
 ];
 
+/* every day, 15 minutes, three routines in turn: day 1, day 2, day 3, then again.
+   5 stretches each, 2 holds of 45 s. */
+const STR = 'Stretch';
+const DAILY = [
+  { name: 'Day 1: hips and legs', time: '15 min', list: [
+    ['Couch stretch (hip flexors)', STR, '2 × 45 s per side'],
+    ['Standing forward fold (hamstrings)', STR, '2 × 45 s'],
+    ['Pigeon stretch (glutes)', STR, '2 × 45 s per side'],
+    ['Butterfly stretch (adductors)', STR, '2 × 45 s'],
+    ['Calf stretch on a wall', STR, '2 × 45 s per side']] },
+  { name: 'Day 2: chest, shoulders, arms', time: '15 min', list: [
+    ['Doorway chest stretch', STR, '2 × 45 s per side'],
+    ['Child\'s pose with side reach (lats)', STR, '2 × 45 s per side'],
+    ['Cross-body shoulder stretch', STR, '2 × 45 s per side'],
+    ['Overhead triceps stretch', STR, '2 × 45 s per side'],
+    ['Wrist flexor and extensor stretch', STR, '2 × 45 s each way']] },
+  { name: 'Day 3: spine and full body', time: '15 min', list: [
+    ['Cat-cow', STR, '2 × 10 slow reps'],
+    ['Thread the needle', STR, '2 × 45 s per side'],
+    ['Supine spinal twist', STR, '2 × 45 s per side'],
+    ['Cobra stretch', STR, '2 × 45 s'],
+    ['Seated straddle stretch', STR, '2 × 45 s']] },
+];
+
 const $ = id => document.getElementById(id);
 const repsText = r => r === 0 ? 'Light' : r === 1 ? '1 rep' : `${r} reps`;
 const kgText = (l, kg) => `${l.body && kg > 0 ? '+' : ''}${kg} kg`;
@@ -150,6 +174,13 @@ function setsText() {
 /* a video and images for each move of the two mobility and core sessions: a
    YouTube and an image search for its form, so no link goes dead */
 const VIDEO = {
+  'Couch stretch (hip flexors)': 'couch stretch hip flexor tutorial', 'Standing forward fold (hamstrings)': 'standing forward fold hamstring stretch',
+  'Pigeon stretch (glutes)': 'pigeon stretch tutorial', 'Butterfly stretch (adductors)': 'butterfly stretch adductors',
+  'Calf stretch on a wall': 'wall calf stretch', 'Doorway chest stretch': 'doorway chest stretch tutorial',
+  'Child\'s pose with side reach (lats)': 'child pose side reach lat stretch', 'Cross-body shoulder stretch': 'cross body shoulder stretch',
+  'Overhead triceps stretch': 'overhead triceps stretch', 'Wrist flexor and extensor stretch': 'wrist flexor extensor stretch',
+  'Cat-cow': 'cat cow stretch tutorial', 'Thread the needle': 'thread the needle stretch',
+  'Supine spinal twist': 'supine spinal twist stretch', 'Cobra stretch': 'cobra stretch tutorial', 'Seated straddle stretch': 'seated straddle stretch',
   'Dips': 'weighted dips proper form', 'Bench': 'bench press proper form', 'Pull-up': 'weighted pull up proper form',
   'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
   'Squat': 'back squat proper form', 'Hip thrust': 'barbell hip thrust proper form',
@@ -172,10 +203,12 @@ function drawDays() {
     <span class="day-h"><b>${d.name}</b></span>
     <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
   </div></li>`).join('');
-  $('extraGrid').innerHTML = EXTRA.map(d => `<li><div class="day">
+  const card = d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta"><span class="tag">${kind}</span><span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
-  </div></li>`).join('');
+    <ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta">${kind === STR ? '' : `<span class="tag">${kind}</span>`}<span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
+  </div></li>`;
+  $('extraGrid').innerHTML = EXTRA.map(card).join('');
+  $('dailyGrid').innerHTML = DAILY.map(card).join('');
 }
 
 /* the total: the five estimated maxes added up (pull-up and dips count the
