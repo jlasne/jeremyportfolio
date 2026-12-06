@@ -42,6 +42,20 @@ const DAYS = [
 ];
 const DAY = new Map(DAYS.map(d => [d.id, d]));
 
+/* two sessions of 30 minutes, 4 exercises each, MMA style. Not tracked: no max. */
+const EXTRA = [
+  { name: 'Mobility', time: '30 min', list: [
+    ['World\'s greatest stretch', 'c', '3 × 5 per side, slow'],
+    ['90/90 hip switches', 'c', '3 × 10'],
+    ['Deep squat hold with a chest turn', 'c', '3 × 1 min'],
+    ['Bar hang and shoulder dislocates (band)', 'c', '3 × 30 s hang, then 15 dislocates']] },
+  { name: 'Core strength', time: '30 min', list: [
+    ['Pallof press (band)', 'c', '4 × 12 per side'],
+    ['Hanging leg raise', 'c', '4 × 8'],
+    ['Ab wheel rollout', 'c', '4 × 8'],
+    ['Suitcase carry, 20 kg', 'c', '4 × 30 m per side']] },
+];
+
 const $ = id => document.getElementById(id);
 const repsText = r => r === 0 ? 'Light' : r === 1 ? '1 rep' : `${r} reps`;
 const kgText = (l, kg) => `${l.body && kg > 0 ? '+' : ''}${kg} kg`;
@@ -137,6 +151,10 @@ function drawDays() {
   $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b></span>
     <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
+  </div></li>`).join('');
+  $('extraGrid').innerHTML = EXTRA.map(d => `<li><div class="day">
+    <span class="day-h"><b>${d.name}</b><span class="day-t">${d.time}</span></span>
+    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}</span><ul class="ex-sets"><li>${esc(note)}</li></ul></li>`).join('')}</ol>
   </div></li>`).join('');
 }
 

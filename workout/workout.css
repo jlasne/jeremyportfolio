@@ -170,7 +170,8 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 /* the sessions: three cards */
 .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .day { height: 100%; padding: 20px 22px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
-.day-h { display: block; margin-bottom: 10px; }
+.day-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.day-t { font-size: 14px; color: var(--muted); }
 .day-h b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
 .ex { display: grid; gap: 7px; counter-reset: ex; }
 .ex > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 14px; line-height: 1.4; color: var(--fg2); counter-increment: ex; }
@@ -182,7 +183,8 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 .ex .ex-sets li { display: list-item; list-style: disc; counter-increment: none; font-size: 12px; color: var(--muted); }
 .ex .ex-sets li::before { content: none; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--tile); font: 600 12px/1.4 var(--sans); color: var(--fg2); }
-@media (max-width: 799px) { .days-grid { grid-template-columns: 1fr; } }
+.days-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 799px) { .days-grid, .days-2 { grid-template-columns: 1fr; } }
 
 /* the tooltip */
 .tip { position: fixed; z-index: 40; max-width: 240px; padding: 7px 10px; border-radius: 8px; pointer-events: none; background: var(--fg); color: var(--bg); font: 500 12px/1.4 var(--sans); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .5); }
