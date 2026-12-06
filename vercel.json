@@ -1,5 +1,6 @@
 {
   "buildCommand": "node scripts/sitemap.mjs",
+  "git": { "deploymentEnabled": { "claude/**": false } },
   "outputDirectory": ".",
   "routes": [
     { "src": "^/bio/bg\\.jpg$", "status": 308, "headers": { "Location": "/wellness/bg.jpg" } },
