@@ -21,7 +21,6 @@ const LIFTS = [
   { id: 'squat',    name: 'Squat',    body: false, alias: [] },
   { id: 'deadlift', name: 'Deadlift', body: false, alias: ['dead lift', 'soulevé de terre'] },
   { id: 'bench',    name: 'Bench',    body: false, alias: ['bench press', 'développé couché'] },
-  { id: 'hip-thrust', name: 'Hip thrust', body: false, alias: ['hip thrusts', 'hipthrust'] },
 ];
 const LIFT = new Map(LIFTS.map(l => [l.id, l]));
 const liftOf = name => {
@@ -37,23 +36,25 @@ const DAYS = [
     [WRIST, C], ['Pull-up', M], ['Pull-up, iso hold', C], ['Deadlift', M], ['Barbell row', C, 'Sets of 8, currently 50 kg'], [CORE, C]] },
   { id: 'push', name: 'Push', lifts: ['dip', 'bench'], list: [
     [WRIST, C], ['Push-ups, a few'], ['Dips', M], ['Dips, iso hold', C], ['Bench', M], ['Bench, iso hold', C], [CORE, C]] },
-  { id: 'leg', name: 'Legs', lifts: ['squat', 'hip-thrust'], list: [
-    ['Squat', M], [WRIST, C], ['Pull-up, iso hold', C], ['Hip thrust', M], ['Dips, iso hold', C], ['Bench, iso hold', C], [CORE, C]] },
+  { id: 'leg', name: 'Legs', lifts: ['squat'], list: [
+    ['Squat', M], [WRIST, C], ['Pull-up, iso hold', C], ['Hip thrust', C], ['Dips, iso hold', C], ['Bench, iso hold', C], [CORE, C]] },
 ];
 const DAY = new Map(DAYS.map(d => [d.id, d]));
 
-/* two sessions of 30 minutes, 4 exercises each, MMA style. Not tracked: no max. */
+/* two sessions of 30 minutes, MMA style: 2 mobility moves, then 2 core moves.
+   Not tracked: no max. */
+const MOB = 'Mobility', COR = 'Core';
 const EXTRA = [
-  { name: 'Mobility', time: '30 min', list: [
-    ['World\'s greatest stretch', 'c', '3 × 5 per side, slow'],
-    ['90/90 hip switches', 'c', '3 × 10'],
-    ['Deep squat hold with a chest turn', 'c', '3 × 1 min'],
-    ['Bar hang and shoulder dislocates (band)', 'c', '3 × 30 s hang, then 15 dislocates']] },
-  { name: 'Core strength', time: '30 min', list: [
-    ['Pallof press (band)', 'c', '4 × 12 per side'],
-    ['Hanging leg raise', 'c', '4 × 8'],
-    ['Ab wheel rollout', 'c', '4 × 8'],
-    ['Suitcase carry, 20 kg', 'c', '4 × 30 m per side']] },
+  { name: 'Mobility and core A', time: '30 min', list: [
+    ['World\'s greatest stretch', MOB, '3 × 5 per side, slow'],
+    ['90/90 hip switches', MOB, '3 × 10'],
+    ['Pallof press (band)', COR, '4 × 12 per side'],
+    ['Hanging leg raise', COR, '4 × 8']] },
+  { name: 'Mobility and core B', time: '30 min', list: [
+    ['Deep squat hold with a chest turn', MOB, '3 × 1 min'],
+    ['Bar hang and shoulder dislocates (band)', MOB, '3 × 30 s hang, then 15 dislocates'],
+    ['Ab wheel rollout', COR, '4 × 8'],
+    ['Suitcase carry, 20 kg', COR, '4 × 30 m per side']] },
 ];
 
 const $ = id => document.getElementById(id);
@@ -146,8 +147,8 @@ function setsText() {
   for (let w = ctx.week - 1; w >= 1; w--) if (WEEKS[w - 1]) { before = WEEKS[w - 1]; break; }
   return `Light load, then ${n}, ${before}, ${n}, ${n} reps`;
 }
-/* a video and images for each movement (not the warm-ups, holds and core
-   finisher): a YouTube and an image search for its form, so no link goes dead */
+/* a video and images for each move of the two mobility and core sessions: a
+   YouTube and an image search for its form, so no link goes dead */
 const VIDEO = {
   'Dips': 'weighted dips proper form', 'Bench': 'bench press proper form', 'Pull-up': 'weighted pull up proper form',
   'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
@@ -169,15 +170,15 @@ function drawDays() {
   const sets = setsText();
   $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b></span>
-    <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}${vid(n)}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
+    <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
   </div></li>`).join('');
   $('extraGrid').innerHTML = EXTRA.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}${vid(n)}</span><ul class="ex-sets"><li>${esc(note)}</li></ul></li>`).join('')}</ol>
+    <ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta"><span class="tag">${kind}</span><span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
   </div></li>`).join('');
 }
 
-/* the total: the six estimated maxes added up (pull-up and dips count the
+/* the total: the five estimated maxes added up (pull-up and dips count the
    weight added), and the total of the heaviest single reps */
 function drawTotal() {
   const got = LIFTS.filter(l => ctx.maxes[l.id]);

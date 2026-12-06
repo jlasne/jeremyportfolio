@@ -65,10 +65,9 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 @media (max-width: 599px) { .total > div { padding: 20px 16px 22px; } .total-s { padding-top: 6px; } }
 
 /* the lift tiles pick the chart */
-.lifts { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
-.lifts > li { display: flex; min-width: 0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
-.lifts > li:nth-child(3n+1) { border-left: 0; }
-.lifts > li:nth-child(-n+3) { border-top: 0; }
+.lifts { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
+.lifts > li { display: flex; min-width: 0; }
+.lifts > li + li { border-left: 1px solid var(--line); }
 .lift { width: 100%; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 18px 20px 18px; border: 0; background: none; text-align: left; cursor: pointer; transition: background .15s; }
 .lift:hover { background: var(--press); }
 .lift.is-on { background: var(--tile); box-shadow: inset 0 -2px 0 var(--link); }
@@ -76,12 +75,13 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 .lift-v { font-size: 28px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
 .lift-none { color: var(--muted); }
 .lift-g { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--fg2); }
-@media (max-width: 599px) {
+@media (max-width: 799px) {
   .lifts { grid-template-columns: repeat(2, 1fr); }
-  .lifts > li:nth-child(3n+1) { border-left: 1px solid var(--line); }
-  .lifts > li:nth-child(odd) { border-left: 0; }
-  .lifts > li:nth-child(-n+3) { border-top: 1px solid var(--line); }
+  .lifts > li + li { border-left: 0; }
+  .lifts > li { border-top: 1px solid var(--line); }
   .lifts > li:nth-child(-n+2) { border-top: 0; }
+  .lifts > li:nth-child(even) { border-left: 1px solid var(--line); }
+  .lifts > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .lift { padding: 16px 16px; }
   .lift-v { font-size: 24px; }
 }
@@ -194,4 +194,7 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 .vid:hover { background: color-mix(in srgb, var(--link) 18%, transparent); }
 .vid svg { width: 10px; height: 10px; fill: currentColor; }
 @media (pointer: coarse) { .vid { position: relative; } .vid::after { content: ""; position: absolute; inset: -12px -4px; } }
-.ex-n { flex-wrap: wrap; row-gap: 4px; }
+
+/* a move of the mobility and core sessions: its name, then its kind, sets and links on one line */
+.ex-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; margin: 3px 0 2px 1.4em; font-size: 12px; color: var(--muted); }
+.ex-meta .note { margin-right: 2px; }

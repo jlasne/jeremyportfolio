@@ -13,7 +13,7 @@ export const RECORD = {
   7: { 'pull-up': [[11.25, 9]], deadlift: [[90, 9], [95, 7]] }, /* pull, 5 Dec */
 };
 
-/* the goals of the test day, week 11: one rep each. Hip thrust is a discovery. */
+/* the goals of the test day, week 11: one rep each. */
 export const FINAL = { bench: 100, 'pull-up': 37.5, dip: 60, deadlift: 140, squat: 110 };
 
 /* the week I am in. I move it by hand when I start the next one, so a week
