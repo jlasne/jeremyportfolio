@@ -146,15 +146,31 @@ function setsText() {
   for (let w = ctx.week - 1; w >= 1; w--) if (WEEKS[w - 1]) { before = WEEKS[w - 1]; break; }
   return `Light load, then ${n}, ${before}, ${n}, ${n} reps`;
 }
+/* a video for each exercise: a YouTube search for its form, so the link never
+   goes dead and the best tutorial of the day comes first */
+const VIDEO = {
+  [WRIST]: 'wrist warm up dumbbell mobility', [CORE]: 'plank proper form',
+  'Push-ups, a few': 'push up proper form', 'Dips': 'weighted dips proper form', 'Dips, iso hold': 'dip isometric hold',
+  'Bench': 'bench press proper form', 'Bench, iso hold': 'bench press isometric hold',
+  'Pull-up': 'weighted pull up proper form', 'Pull-up, iso hold': 'pull up isometric hold',
+  'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
+  'Squat': 'back squat proper form', 'Hip thrust': 'barbell hip thrust proper form',
+  'World\'s greatest stretch': 'worlds greatest stretch tutorial', '90/90 hip switches': '90 90 hip switches tutorial',
+  'Deep squat hold with a chest turn': 'deep squat hold thoracic rotation', 'Bar hang and shoulder dislocates (band)': 'dead hang and band shoulder dislocates',
+  'Pallof press (band)': 'pallof press band tutorial', 'Hanging leg raise': 'hanging leg raise proper form',
+  'Ab wheel rollout': 'ab wheel rollout proper form', 'Suitcase carry, 20 kg': 'suitcase carry tutorial',
+};
+const vid = n => `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(VIDEO[n] || n + ' proper form')}" target="_blank" rel="noopener" aria-label="Video: ${esc(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video</a>`;
+
 function drawDays() {
   const sets = setsText();
   $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b></span>
-    <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
+    <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}${vid(n)}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
   </div></li>`).join('');
   $('extraGrid').innerHTML = EXTRA.map(d => `<li><div class="day">
     <span class="day-h"><b>${d.name}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}</span><ul class="ex-sets"><li>${esc(note)}</li></ul></li>`).join('')}</ol>
+    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}${vid(n)}</span><ul class="ex-sets"><li>${esc(note)}</li></ul></li>`).join('')}</ol>
   </div></li>`).join('');
 }
 
