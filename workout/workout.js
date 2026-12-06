@@ -146,13 +146,10 @@ function setsText() {
   for (let w = ctx.week - 1; w >= 1; w--) if (WEEKS[w - 1]) { before = WEEKS[w - 1]; break; }
   return `Light load, then ${n}, ${before}, ${n}, ${n} reps`;
 }
-/* a video for each exercise: a YouTube search for its form, so the link never
-   goes dead and the best tutorial of the day comes first */
+/* a video and images for each movement (not the warm-ups, holds and core
+   finisher): a YouTube and an image search for its form, so no link goes dead */
 const VIDEO = {
-  [WRIST]: 'wrist warm up dumbbell mobility', [CORE]: 'plank proper form',
-  'Push-ups, a few': 'push up proper form', 'Dips': 'weighted dips proper form', 'Dips, iso hold': 'dip isometric hold',
-  'Bench': 'bench press proper form', 'Bench, iso hold': 'bench press isometric hold',
-  'Pull-up': 'weighted pull up proper form', 'Pull-up, iso hold': 'pull up isometric hold',
+  'Dips': 'weighted dips proper form', 'Bench': 'bench press proper form', 'Pull-up': 'weighted pull up proper form',
   'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
   'Squat': 'back squat proper form', 'Hip thrust': 'barbell hip thrust proper form',
   'World\'s greatest stretch': 'worlds greatest stretch tutorial', '90/90 hip switches': '90 90 hip switches tutorial',
@@ -160,7 +157,13 @@ const VIDEO = {
   'Pallof press (band)': 'pallof press band tutorial', 'Hanging leg raise': 'hanging leg raise proper form',
   'Ab wheel rollout': 'ab wheel rollout proper form', 'Suitcase carry, 20 kg': 'suitcase carry tutorial',
 };
-const vid = n => `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(VIDEO[n] || n + ' proper form')}" target="_blank" rel="noopener" aria-label="Video: ${esc(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video</a>`;
+const vid = n => {
+  const q = VIDEO[n];
+  if (!q) return '';
+  const e = encodeURIComponent(q);
+  return `<a class="vid" href="https://www.youtube.com/results?search_query=${e}" target="_blank" rel="noopener" aria-label="Video: ${esc(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video</a>`
+    + `<a class="vid" href="https://www.google.com/search?tbm=isch&q=${e}" target="_blank" rel="noopener" aria-label="Images: ${esc(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm2 12h12l-4-5-3 4-2-2.5z"/></svg>Images</a>`;
+};
 
 function drawDays() {
   const sets = setsText();
