@@ -42,15 +42,16 @@ const DAYS = [
 const DAY = new Map(DAYS.map(d => [d.id, d]));
 
 /* two sessions of 30 minutes, MMA style: 2 mobility moves, then 2 core moves.
+   A needs nothing but the floor, at home; B needs the gym (bar, ab wheel, weight).
    Not tracked: no max. */
 const MOB = 'Mobility', COR = 'Core';
 const EXTRA = [
-  { name: 'Mobility and core A', time: '30 min', list: [
+  { name: 'A, at home', time: '30 min', list: [
     ['World\'s greatest stretch', MOB, '3 × 5 per side, slow'],
     ['90/90 hip switches', MOB, '3 × 10'],
-    ['Pallof press (band)', COR, '4 × 12 per side'],
-    ['Hanging leg raise', COR, '4 × 8']] },
-  { name: 'Mobility and core B', time: '30 min', list: [
+    ['Dead bug', COR, '4 × 10 per side, slow'],
+    ['Side plank', COR, '4 × 45 s per side']] },
+  { name: 'B, at the gym', time: '30 min', list: [
     ['Deep squat hold with a chest turn', MOB, '3 × 1 min'],
     ['Bar hang and shoulder dislocates (band)', MOB, '3 × 30 s hang, then 15 dislocates'],
     ['Ab wheel rollout', COR, '4 × 8'],
@@ -186,7 +187,7 @@ const VIDEO = {
   'Squat': 'back squat proper form', 'Hip thrust': 'barbell hip thrust proper form',
   'World\'s greatest stretch': 'worlds greatest stretch tutorial', '90/90 hip switches': '90 90 hip switches tutorial',
   'Deep squat hold with a chest turn': 'deep squat hold thoracic rotation', 'Bar hang and shoulder dislocates (band)': 'dead hang and band shoulder dislocates',
-  'Pallof press (band)': 'pallof press band tutorial', 'Hanging leg raise': 'hanging leg raise proper form',
+  'Dead bug': 'dead bug exercise proper form', 'Side plank': 'side plank proper form',
   'Ab wheel rollout': 'ab wheel rollout proper form', 'Suitcase carry, 20 kg': 'suitcase carry tutorial',
 };
 const vid = n => {
