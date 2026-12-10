@@ -1,0 +1,22 @@
+// Cloudflare Workers with static assets: the files of this repo, served at www.jeremylasne.com.
+// vercel.json stays the single source for redirects and rewrites:
+// scripts/cloudflare.mjs turns it into _redirects, _headers and cloudflare/proxies.gen.json at each build.
+{
+  "name": "jeremyportfolio",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node scripts/cloudflare.mjs" },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    // The Worker runs first only here: the 2 Convex MCP paths, the 2 Knowledge redirects that carry a query,
+    // and the videos (byte ranges for iPhones). Every other request is a free static file.
+    "run_worker_first": ["/knowledge/mcp/*", "/knowledge/octopus*", "/knowledge/squidgy*", "/*.mp4"]
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.jeremylasne.com/*", "zone_name": "jeremylasne.com" }],
+  "observability": { "enabled": true }
+}

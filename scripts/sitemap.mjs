@@ -1,5 +1,5 @@
 // Builds sitemap.xml from the pages themselves, then checks the SEO of every article.
-// Runs on every Vercel deploy (vercel.json "buildCommand"), and by hand: node scripts/sitemap.mjs
+// Runs on every deploy (Vercel: vercel.json "buildCommand"; Cloudflare: scripts/cloudflare.mjs), and by hand: node scripts/sitemap.mjs
 //
 // A page joins the sitemap when its index.html has <link rel="canonical"> and no "noindex".
 // Its URL is the canonical. Its lastmod comes from, in order:
@@ -42,9 +42,10 @@ function jsonld(html) {
   return out;
 }
 
-// Vercel clones only the last commits, so its git dates would all read "today": use git only off Vercel.
+// Vercel and Cloudflare Workers Builds clone only the last commits, so their git dates would all read "today":
+// use git only on a full clone off those hosts.
 let git = false;
-if (!process.env.VERCEL) { try { execSync("git rev-parse --git-dir", { cwd: ROOT, stdio: "pipe" }); git = true; } catch {} }
+if (!process.env.VERCEL && !process.env.WORKERS_CI) { try { execSync("git rev-parse --git-dir", { cwd: ROOT, stdio: "pipe" }); git = true; } catch {} }
 const gitDay = file => {
   if (!git) return undefined;
   try { return day(execSync(`git log -1 --format=%cs -- "${file}"`, { cwd: ROOT, stdio: "pipe" }).toString().trim()); } catch { return undefined; }

@@ -20,3 +20,9 @@ brandmatchapp/backend/functions/.build/
 /*.png
 !/apple-touch-icon.png
 !/og-image.png
+
+# Cloudflare build output (scripts/cloudflare.mjs)
+/_redirects
+/_headers
+/cloudflare/routes.gen.json
+.wrangler/

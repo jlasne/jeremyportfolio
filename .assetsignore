@@ -1,0 +1,16 @@
+# Files that are never served (404). .vercelignore is empty; this list covers the rest.
+.git
+.gitignore
+.nojekyll
+.assetsignore
+.vercelignore
+vercel.json
+wrangler.jsonc
+CLAUDE.md
+README.md
+**/README.md
+node_modules
+.wrangler
+cloudflare
+scripts
+wellness-api
