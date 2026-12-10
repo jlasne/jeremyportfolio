@@ -4,18 +4,32 @@
    Friday, mobility and core A (home) on Tuesday and B (gym) on Saturday,
    15 minutes of stretching every day in 3 routines that rotate.
 
-   The weight follows the feeling. Each lift has a training max, 95 % of its
-   best estimated 1-rep max at the start. Every top set I log moves it: easy
-   +2.5 kg, right +1.25 kg, hard -2.5 kg. A block is 6 weeks: 6, 5, 4, 3, 2
-   reps, then a test of the 1-rep max, and the next block starts again at
-   95 % of the new max. A day's target is the training max read at its reps
-   (Epley), rounded to 1.25 kg. */
+   Two methods.
+   Bench and dips, the Bilbo method (the reel at the bottom of /workout):
+   50 % of the max, 1 set of as many reps as I can (about 30), +2.5 kg every
+   session; under 15 reps, the next session tests the max and the cycle
+   starts again at 50 %. On dips, 50 % is of my body plus the belt, so it
+   starts at bodyweight.
+   Pull-up, squat and deadlift, short heavy sets set by the feeling: a
+   training max at 95 % of the best estimate, moved by each top set (easy
+   +2.5 kg, right +1.25 kg, hard -2.5 kg). Blocks of 6 weeks, the 6th a test:
+   pull-up 6, 5, 4, 3, 2 reps; squat and deadlift 3, 3, 3, 2, 2 (long sets
+   are out for them).
+   The iso holds, the barbell row and the hip thrust are logged too: kg and
+   seconds or reps, the last one shown as the next start. */
 
-import { LIFTS, LIFT, DAYS, EXTRA, DAILY, C, M, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
+import { LIFTS, LIFT, DAYS, EXTRA, DAILY, C, M, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
 import { RECORD } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
-const REPS = [6, 5, 4, 3, 2, 1];
+const HEAVY = { 'pull-up': [6, 5, 4, 3, 2, 1], squat: [3, 3, 3, 2, 2, 1], deadlift: [3, 3, 3, 2, 2, 1] };
+const BILBO = new Set(['bench', 'dip']);
+const TRACK = {
+  'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
+  'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
+  'Hip thrust': { id: 'hip-thrust', unit: 'reps' },
+};
+const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, n])) };
 const FEEL = { easy: 2.5, right: 1.25, hard: -2.5 };
 const FEELS = [['easy', 'Easy'], ['right', 'Right'], ['hard', 'Hard']];
 const STEP = 1.25;
@@ -42,8 +56,8 @@ const MOB = { 'mob-a': EXTRA[0], 'mob-b': EXTRA[1] };
 
 const weekIdx = k => Math.floor(diff(START, k) / 7);       /* 0: block 1, week 1 */
 const blockOf = k => Math.floor(weekIdx(k) / 6) + 1;
-const repsOf = k => REPS[((weekIdx(k) % 6) + 6) % 6];
-const isTest = k => repsOf(k) === 1;
+const wib = k => ((weekIdx(k) % 6) + 6) % 6;               /* week in its block, 0 to 5 */
+const isTest = k => wib(k) === 5;
 const started = k => k >= START;
 function planOf(k) {
   const out = [];
@@ -71,22 +85,31 @@ function bestV1(l) {
   for (const w of Object.values(RECORD)) for (const [kg, reps] of w[l.id] || []) b = Math.max(b, est(l, kg, reps));
   return b;
 }
-/* the state of every lift just before day k: best estimated max, training max */
+/* Bilbo starts at 50 % of the max: of the bar, or of my body plus the belt */
+const bilboStart = (l, best) => l.body ? Math.max(0, round((BW + best) * .5 - BW)) : Math.floor(best * .5 / 2.5) * 2.5;
+/* the state of every lift just before day k: best estimated max, then the
+   training max (heavy) or the next Bilbo weight and whether a test is due */
 function stateBefore(k) {
-  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, tm: round(b * .95), from: 'v1' }]; }));
+  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, tm: round(b * .95), bk: bilboStart(l, b), test: false }]; }));
   for (const e of entries()) {
     if (!e.lift || e.day >= k || !st[e.lift]) continue;
-    const l = LIFT.get(e.lift), s = st[e.lift], ex = est(l, e.kg, e.reps || 1);
-    s.best = Math.max(s.best, ex);
-    if (isTest(e.day)) s.tm = round(s.best * .95);
+    const l = LIFT.get(e.lift), s = st[e.lift], r = e.reps || 1;
+    if (r <= 12) s.best = Math.max(s.best, est(l, e.kg, r));   /* Epley holds up to about 12 reps */
+    if (BILBO.has(l.id)) {
+      if (s.test) { s.test = false; s.bk = bilboStart(l, s.best); }
+      else { s.test = r < 15; s.bk = e.kg + 2.5; }
+    } else if (isTest(e.day)) s.tm = round(s.best * .95);
     else s.tm = round(s.tm + (FEEL[e.feel] || 0));
   }
   return st;
 }
 function targetOf(l, k) {
-  const s = stateBefore(k)[l.id], r = repsOf(k);
-  return { reps: r, kg: isTest(k) ? Math.ceil(s.best / STEP) * STEP : round(repMax(l, s.tm, r)), tm: s.tm, best: s.best };
+  const s = stateBefore(k)[l.id], top = Math.ceil(s.best / STEP) * STEP;
+  if (BILBO.has(l.id)) return s.test ? { kg: top, reps: 1, test: true, bilbo: true } : { kg: s.bk, reps: 'max', bilbo: true };
+  const r = HEAVY[l.id][wib(k)];
+  return isTest(k) ? { kg: top, reps: 1, test: true } : { kg: round(repMax(l, s.tm, r)), reps: r };
 }
+const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 
 /* ── drawing ────────────────────────────────────────────────────────── */
 let sel = TODAY < START ? START : TODAY;
@@ -95,7 +118,7 @@ const form = {};                                  /* per lift: kg, reps, feel be
 
 function drawHead() {
   $('status').textContent = started(TODAY)
-    ? `Block ${blockOf(TODAY)}, week ${(weekIdx(TODAY) % 6) + 1} · ${isTest(TODAY) ? 'test the 1-rep max' : repsText(repsOf(TODAY)) + ' per top set'}`
+    ? `Block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6${isTest(TODAY) ? ' · test week' : ''}`
     : `Starts ${DOW[dow(START)]} ${dateOf(START).getDate()} ${MON[dateOf(START).getMonth()]}, in ${diff(TODAY, START)} days`;
 }
 
@@ -133,19 +156,34 @@ function drawCalendar() {
 }
 
 function liftCard(k, s) {
-  const d = SESSION[s], logged = of(k, s), test = isTest(k);
+  const d = SESSION[s], logged = of(k, s);
   return `<div class="day sess" data-s="${s}">
-    <span class="day-h"><b>${d.name}</b><span class="day-t">${test ? 'Test day' : repsText(repsOf(k)) + ' per top set'}</span></span>
+    <span class="day-h"><b>${d.name}</b><span class="day-t">Week ${wib(k) + 1} of 6</span></span>
     <ol class="ex">${d.list.map(([n, kind, note]) => {
+      const tr = TRACK[n];
+      if (tr) {
+        const e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
+        const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
+        const ph = { kg: last?.kg ?? tr.kg ?? 0, reps: last?.reps ?? tr.n ?? (tr.unit === 's' ? 30 : 8) };
+        return `<li class="ex-c"><span class="ex-n">${esc(n)}${last ? `<span class="tag">Last: ${last.kg} kg &times; ${last.reps}${tr.unit === 's' ? ' s' : ''}</span>` : ''}</span>
+          ${note ? `<ul class="ex-sets"><li>${esc(note)}</li></ul>` : ''}
+          <div class="log-row log-c" data-c="${tr.id}">
+            <label class="fld"><span>kg</span><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="${ph.kg}"></label>
+            <label class="fld"><span>${tr.unit === 's' ? 'Seconds' : 'Reps'}</span><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${ph.reps}"></label>
+          </div></li>`;
+      }
       if (kind !== M) return `<li class="${kind === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}</span>${note ? `<ul class="ex-sets"><li>${esc(note)}</li></ul>` : ''}</li>`;
       const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
-      const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
-      return `<li class="ex-max"><span class="ex-n">${esc(n)}<span class="tag tag-max">${kgText(l, t.kg)} &times; ${t.reps}</span></span>
-        <ul class="ex-sets"><li>${test ? 'Warm up, then one heavy single: the new max' : `Light load, then the top set of ${t.reps}, then 2 sets of ${t.reps} at 90 %`}</li></ul>
+      const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? (t.reps === 'max' ? '' : t.reps), feel: e?.feel || '' };
+      const how = t.test ? (t.bilbo ? 'Test the 1-rep max, then Bilbo starts again at 50 %' : 'Warm up, then one heavy single: the new max')
+        : t.bilbo ? 'Bilbo: 1 set, as many reps as you can (about 30). Under 15, the next session tests the max'
+        : `Light load, then the top set of ${t.reps}, then 2 sets of ${t.reps} at 90 %`;
+      return `<li class="ex-max"><span class="ex-n">${esc(n)}<span class="tag tag-max">${kgText(l, t.kg)} &times; ${t.reps === 'max' ? 'max reps' : t.reps}</span></span>
+        <ul class="ex-sets"><li>${how}</li></ul>
         <div class="log-row" data-l="${l.id}">
           <label class="fld"><span>kg</span><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}"></label>
-          <label class="fld"><span>Reps</span><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}"></label>
-          <div class="fld"><span>How did it feel?</span><div class="feel" role="radiogroup" aria-label="How did ${esc(n)} feel?">${FEELS.map(([v, t]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${t}</button>`).join('')}</div></div>
+          <label class="fld"><span>Reps</span><input type="number" inputmode="numeric" step="1" min="1" max="60" name="reps" value="${f.reps}" placeholder="${t.reps === 'max' ? 30 : t.reps}"></label>
+          <div class="fld"><span>How did it feel?</span><div class="feel" role="radiogroup" aria-label="How did ${esc(n)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div></div>
         </div></li>`;
     }).join('')}</ol>
     <div class="sess-foot"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}">${logged.length ? 'Saved' : ''}</span></div>
@@ -202,9 +240,17 @@ document.addEventListener('click', e => {
   if (sv) {
     const s = sv.dataset.save, card = sv.closest('.sess'), msg = card.querySelector('[data-msg]');
     const items = [];
-    for (const row of card.querySelectorAll('.log-row')) {
+    for (const row of card.querySelectorAll('.log-row.log-c')) {
+      const kgv = row.querySelector('[name=kg]').value, rv = row.querySelector('[name=reps]').value;
+      if (kgv === '' || rv === '') continue;
+      const kg = Number(kgv), reps = Math.round(Number(rv));
+      if (!(kg >= 0 && kg <= 500) || !(reps >= 1 && reps <= 300)) { msg.textContent = 'kg from 0 to 500, reps or seconds from 1 to 300'; return; }
+      Object.assign(form[`${sel}|${row.dataset.c}`], { kg, reps });
+      items.push({ lift: row.dataset.c, kg, reps });
+    }
+    for (const row of card.querySelectorAll('.log-row:not(.log-c)')) {
       const fk = `${sel}|${row.dataset.l}`, kg = Number(row.querySelector('[name=kg]').value), reps = Math.round(Number(row.querySelector('[name=reps]').value));
-      if (!(kg >= 0 && kg <= 500) || !(reps >= 1 && reps <= 30)) { msg.textContent = 'kg from 0 to 500, reps from 1 to 30'; return; }
+      if (!(kg >= 0 && kg <= 500) || !(reps >= 1 && reps <= 60)) { msg.textContent = `${LIFT.get(row.dataset.l).name}: kg from 0 to 500, reps from 1 to 60`; return; }
       if (!form[fk].feel) { msg.textContent = `How did ${LIFT.get(row.dataset.l).name.toLowerCase()} feel? Tap easy, right or hard.`; return; }
       Object.assign(form[fk], { kg, reps });
       items.push({ lift: row.dataset.l, kg, reps, feel: form[fk].feel });
@@ -217,7 +263,7 @@ document.addEventListener('click', e => {
   const dn = t.closest('[data-done]');
   if (dn) { const s = dn.dataset.done; save(sel, s, doneOn(sel, s) ? [] : [{ done: true }]); drawAll(); return; }
   if (t.closest('#copy')) {
-    const txt = local.map(e => e.lift ? `${e.day} ${e.session}: ${LIFT.get(e.lift).name} ${e.kg} kg × ${e.reps}, ${e.feel}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
+    const txt = local.map(e => e.lift ? `${e.day} ${e.session}: ${NAME[e.lift]} ${e.kg} kg × ${e.reps}${/-iso$/.test(e.lift) ? ' s' : ''}${e.feel ? ', ' + e.feel : ''}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
     const ok = () => { $('syncMsg').textContent = 'Copied. Paste it in the Claude chat.'; };
     navigator.clipboard?.writeText(txt).then(ok, () => { $('syncMsg').textContent = txt; }) ?? ($('syncMsg').textContent = txt);
   }
