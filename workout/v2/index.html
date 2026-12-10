@@ -56,37 +56,34 @@
       <p class="updated rise" style="--d:60" id="status">&nbsp;</p>
     </header>
 
-    <section class="blk rise" style="--d:100" aria-labelledby="cal-t">
-      <div class="blk-h"><h2 id="cal-t">Calendar</h2><button type="button" class="link" id="toToday">Today</button></div>
-      <div class="card cal">
-        <div class="cal-h">
-          <button type="button" class="cal-nav" data-nav="-1" aria-label="Previous month">&lsaquo;</button>
-          <b id="calT">&nbsp;</b>
-          <button type="button" class="cal-nav" data-nav="1" aria-label="Next month">&rsaquo;</button>
+    <section class="blk rise" style="--d:100" aria-labelledby="wk-h">
+      <h2 class="sr-only" id="wk-h">The week</h2>
+      <div class="card week">
+        <div class="wk-h">
+          <button type="button" class="cal-nav" data-nav="-1" aria-label="Previous week">&lsaquo;</button>
+          <b id="wkT">&nbsp;</b>
+          <button type="button" class="cal-nav" data-nav="1" aria-label="Next week">&rsaquo;</button>
         </div>
-        <div class="cal-w" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-        <div class="cal-g" id="calGrid"></div>
+        <div class="wk-d" id="wkDays"></div>
       </div>
     </section>
 
     <section class="blk rise" style="--d:140" aria-labelledby="dayT">
-      <div class="blk-h"><h2 id="dayT">&nbsp;</h2><span id="dayS"></span></div>
+      <div class="blk-h"><h2 id="dayT">&nbsp;</h2><button type="button" class="link" id="toToday">Today</button></div>
       <div class="day-body" id="dayBody"></div>
     </section>
 
-    <section class="blk rise" style="--d:180" aria-labelledby="max-t">
-      <div class="blk-h"><h2 id="max-t">Maxes</h2><span id="totalV">&nbsp;</span></div>
-      <div class="card"><ul class="lifts" id="maxes"></ul></div>
+    <section class="blk rise" style="--d:180" aria-labelledby="trip-t">
+      <div class="blk-h"><h2 id="trip-t">The road to the next maxes</h2></div>
+      <ol class="card trip" id="trip"></ol>
     </section>
 
-    <section class="blk rise" style="--d:220" aria-labelledby="sync-t">
-      <div class="blk-h"><h2 id="sync-t">Send to Claude</h2></div>
-      <div class="card sync">
-        <span id="syncN">&nbsp;</span>
-        <button type="button" class="btn" id="copy">Copy for Claude</button>
-        <p class="msg" id="syncMsg"></p>
-      </div>
+    <section class="blk rise" style="--d:220" aria-labelledby="max-t">
+      <div class="blk-h"><h2 id="max-t">Maxes</h2><span id="totalV">&nbsp;</span></div>
+      <ul class="card mx" id="maxes"></ul>
     </section>
+
+    <p class="sync"><button type="button" class="link" id="copy">Copy for Claude</button><span class="msg" id="syncMsg"></span></p>
   </main>
 
   <footer>&copy; 2026 Jeremy Lasne</footer>

@@ -22,7 +22,7 @@
    the same, hard down. */
 
 import { LIFTS, LIFT, DAYS, EXTRA, DAILY, C, M, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
-import { RECORD } from '/workout/record.js';
+import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
 const HEAVY = { 'pull-up': [6, 5, 4, 3, 2, 1], squat: [3, 3, 3, 2, 2, 1], deadlift: [3, 3, 3, 2, 2, 1] };
@@ -140,119 +140,127 @@ const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.
 
 /* ── drawing ────────────────────────────────────────────────────────── */
 let sel = TODAY < START ? START : TODAY;
-let view = sel.slice(0, 7);                       /* YYYY-MM shown in the calendar */
-const form = {};                                  /* per lift: kg, reps, feel being typed */
+let wk = add(sel, -dow(sel));                     /* the Monday of the week shown */
+const form = {};                                  /* what is being typed, per day and lift or move */
+const short = k => `${DOW[dow(k)].slice(0, 3)} ${dateOf(k).getDate()} ${MON[dateOf(k).getMonth()]}`;
+const feelBtns = (f, label) => `<div class="feel" role="radiogroup" aria-label="How did ${esc(label)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div>`;
 
 function drawHead() {
   $('status').textContent = started(TODAY)
-    ? `Block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6${isTest(TODAY) ? ' · test week' : ''}`
-    : `Starts ${DOW[dow(START)]} ${dateOf(START).getDate()} ${MON[dateOf(START).getMonth()]}, in ${diff(TODAY, START)} days`;
+    ? `Block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6`
+    : `Starts ${short(START)}, after the max test of week 11`;
+}
+
+/* the road to the next maxes, from today: the 11 weeks, their test, v2 and its tests.
+   The Bilbo tests are estimates: the week the reps fall under 15 with today's max. */
+function bilboTest(l, from) {
+  /* the push day the reps should fall under 15, from the state on `from`, if the max stays */
+  const s = stateBefore(from)[l.id];
+  let d = from; while (dow(d) !== 2) d = add(d, 1);
+  if (s.test) return d;
+  const max = l.body ? BW + s.best : s.best;
+  for (let w = s.bk, i = 0; i < 40; i++, w += 2.5, d = add(d, 7)) if (30 * (max / (l.body ? BW + w : w) - 1) < 15) return add(d, 7);
+  return d;
+}
+function drawTrip() {
+  const test11 = add(START, -7), from = TODAY < START ? START : TODAY;
+  const block = Math.max(0, Math.floor(weekIdx(from) / 6)), heavy = add(START, block * 42 + 35);
+  const rows = [];
+  if (TODAY < test11) rows.push([TODAY, `Now: the 11 weeks, week ${WEEK}`]);
+  if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks (week 11)'], [START, 'v2 starts: block 1, week 1']);
+  else rows.push([TODAY, `Now: block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6`]);
+  rows.push([heavy, `Max test: pull-up, squat, deadlift (end of block ${block + 1})`]);
+  for (const id of ['dip', 'bench']) { const k = bilboTest(LIFT.get(id), from); rows.push([k, `Max test: ${LIFT.get(id).name.toLowerCase()}, about week ${weekIdx(k) + 1} (Bilbo)`]); }
+  rows.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
 }
 
 function drawMaxes() {
-  const next = k => { let d = k; for (let i = 0; i < 8; i++, d = add(d, 1)) if (started(d) && LIFT_DAY[dow(d)]) return d; return null; };
-  const nd = next(TODAY < START ? START : TODAY);
   const st = stateBefore(add(TODAY, 1));
   let total = 0;
-  $('maxes').innerHTML = LIFTS.map(l => {
-    const s = st[l.id]; total += s.best;
-    const day = (() => { let d = nd; for (let i = 0; i < 15 && d; i++, d = add(d, 1)) if (LIFT_DAY[dow(d)] && SESSION[LIFT_DAY[dow(d)]].lifts.includes(l.id) && !of(d, LIFT_DAY[dow(d)]).some(e => e.lift === l.id)) return d; return null; })();
-    const t = day && targetOf(l, day);
-    return `<li><div class="lift"><span class="lift-n">${l.name}</span><b class="lift-v">${kgText(l, Math.round(s.best * 2) / 2)}</b>
-      ${t ? `<span class="lift-g">Next, ${DOW[dow(day)].slice(0, 3)} ${dateOf(day).getDate()}: ${kgText(l, t.kg)} &times; ${t.reps}</span>` : ''}</div></li>`;
-  }).join('');
+  $('maxes').innerHTML = LIFTS.map(l => { const b = st[l.id].best; total += b; return `<li><span>${l.name}</span><b>${kgText(l, Math.round(b * 2) / 2)}</b></li>`; }).join('');
   $('totalV').textContent = `${Math.round(total * 2) / 2} kg`;
 }
 
-function drawCalendar() {
-  const [y, m] = view.split('-').map(Number);
-  const first = `${y}-${pad(m)}-01`, start = add(first, -dow(first));
-  $('calT').textContent = `${MONTH[m - 1]} ${y}`;
-  const cells = [];
-  for (let i = 0; i < 42; i++) {
-    const k = add(start, i);
-    if (i >= 35 && k.slice(0, 7) !== view) break;
-    const p = planOf(k).filter(s => s !== 'stretch');
-    const done = planOf(k).filter(s => doneOn(k, s)).length;
-    cells.push(`<button type="button" class="cal-d${k.slice(0, 7) !== view ? ' out' : ''}${k === TODAY ? ' today' : ''}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="${DOW[dow(k)]} ${dateOf(k).getDate()} ${MONTH[dateOf(k).getMonth()]}${p.length ? ': ' + p.map(s => LABEL[s]).join(', ') : ''}">
-      <span class="cal-n">${dateOf(k).getDate()}${done ? '<i class="cal-ok" aria-hidden="true"></i>' : ''}</span>
-      ${p.map(s => `<span class="cal-s s-${s}">${LABEL[s]}</span>`).join('')}
-    </button>`);
-  }
-  $('calGrid').innerHTML = cells.join('');
+function drawWeek() {
+  $('wkT').textContent = started(wk) || started(add(wk, 6)) ? `Week of ${dateOf(wk).getDate()} ${MON[dateOf(wk).getMonth()]} · block ${blockOf(wk)}, week ${wib(wk) + 1}` : `Week of ${dateOf(wk).getDate()} ${MON[dateOf(wk).getMonth()]}`;
+  $('wkDays').innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const k = add(wk, i), p = planOf(k).filter(x => x !== 'stretch'), done = planOf(k).some(x => doneOn(k, x));
+    return `<button type="button" class="wd${k === sel ? ' sel' : ''}${k === TODAY ? ' today' : ''}" data-k="${k}">
+      <span class="wd-d">${DOW[i].slice(0, 1)}</span><b>${dateOf(k).getDate()}</b><span class="wd-s">${p.length ? LABEL[p[0]] : '·'}</span>${done ? '<i class="cal-ok"></i>' : ''}</button>`;
+  }).join('');
 }
 
 function liftCard(k, s) {
   const d = SESSION[s], logged = of(k, s);
-  return `<div class="day sess" data-s="${s}">
-    <span class="day-h"><b>${d.name}</b><span class="day-t">Week ${wib(k) + 1} of 6</span></span>
-    <ol class="ex">${d.list.map(([n, kind, note]) => {
-      const tr = TRACK[n];
-      if (tr) {
-        const e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
-        const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
-        const ph = { kg: last?.kg ?? tr.kg ?? 0, reps: last?.reps ?? tr.n ?? (tr.unit === 's' ? 30 : 8) };
-        return `<li class="ex-c"><span class="ex-n">${esc(n)}${last ? `<span class="tag">Last: ${last.kg} kg &times; ${last.reps}${tr.unit === 's' ? ' s' : ''}</span>` : ''}</span>
-          ${note ? `<ul class="ex-sets"><li>${esc(note)}</li></ul>` : ''}
-          <div class="log-row log-c" data-c="${tr.id}">
-            <label class="fld"><span>kg</span><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="${ph.kg}"></label>
-            <label class="fld"><span>${tr.unit === 's' ? 'Seconds' : 'Reps'}</span><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${ph.reps}"></label>
-          </div></li>`;
-      }
-      if (kind !== M) return `<li class="${kind === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}</span>${note ? `<ul class="ex-sets"><li>${esc(note)}</li></ul>` : ''}</li>`;
+  const mains = d.list.filter(([, kind]) => kind === M), comps = d.list.filter(([n]) => TRACK[n]), rest = d.list.filter(([n, kind]) => kind !== M && !TRACK[n]);
+  return `<div class="card sess" data-s="${s}">
+    <div class="sess-h"><b>${d.name}</b><span>${logged.length ? 'Saved' : ''}</span></div>
+    ${mains.map(([n]) => {
       const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
       const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? (t.reps === 'max' ? '' : t.reps), feel: e?.feel || '' };
-      const how = t.test ? (t.bilbo ? 'Test the 1-rep max, then Bilbo starts again at 50 %' : 'Warm up, then one heavy single: the new max')
-        : t.bilbo ? 'Bilbo: 1 set, as many reps as you can (about 30). Under 15, the next session tests the max'
-        : `Light load, then the top set of ${t.reps}, then 2 sets of ${t.reps} at 90 %`;
-      return `<li class="ex-max"><span class="ex-n">${esc(n)}<span class="tag tag-max">${kgText(l, t.kg)} &times; ${t.reps === 'max' ? 'max reps' : t.reps}</span></span>
-        <ul class="ex-sets"><li>${how}</li></ul>
-        <div class="log-row" data-l="${l.id}">
-          <label class="fld"><span>kg</span><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}"></label>
-          <label class="fld"><span>Reps</span><input type="number" inputmode="numeric" step="1" min="1" max="60" name="reps" value="${f.reps}" placeholder="${t.reps === 'max' ? 30 : t.reps}"></label>
-          <div class="fld"><span>How did it feel?</span><div class="feel" role="radiogroup" aria-label="How did ${esc(n)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div></div>
-        </div></li>`;
-    }).join('')}</ol>
-    <div class="sess-foot"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}">${logged.length ? 'Saved' : ''}</span></div>
+      return `<div class="mv log-row" data-l="${l.id}">
+        <div class="mv-h"><b>${esc(n)}</b><span class="goal">${kgText(l, t.kg)} &times; ${t.reps === 'max' ? 'max' : t.reps}</span>${t.test ? '<span class="tag">Test</span>' : t.bilbo ? '<span class="tag">Bilbo</span>' : ''}</div>
+        <div class="mv-in">
+          <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
+          <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="60" name="reps" value="${f.reps}" placeholder="${t.reps === 'max' ? 30 : t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
+          ${feelBtns(f, n)}
+        </div></div>`;
+    }).join('')}
+    <details class="more"><summary>Complements</summary>
+      ${comps.map(([n]) => {
+        const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
+        const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
+        const ph = { kg: last?.kg ?? tr.kg ?? 0, reps: last?.reps ?? tr.n ?? (tr.unit === 's' ? 30 : 8) };
+        return `<div class="mv log-row log-c" data-c="${tr.id}"><div class="mv-h"><span>${esc(n)}</span></div><div class="mv-in">
+          <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="${ph.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
+          <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${ph.reps}" aria-label="${esc(n)} ${tr.unit === 's' ? 'seconds' : 'reps'}"><span>${tr.unit === 's' ? 's' : 'reps'}</span></label></div></div>`;
+      }).join('')}
+      <p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>
+    </details>
+    <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
   </div>`;
 }
 
 function listCard(k, s) {
   const d = s === 'stretch' ? stretchOf(k) : MOB[s], done = doneOn(k, s), logged = of(k, s);
-  if (s === 'stretch') return `<div class="day sess" data-s="${s}">
-    <span class="day-h"><b>${esc(`Stretching, ${d.name.toLowerCase()}`)}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta"><span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
-    <div class="sess-foot"><button type="button" class="btn${done ? ' is-done' : ''}" data-done="${s}" aria-pressed="${done}">${done ? 'Done' : 'Mark done'}</button></div>
+  if (s === 'stretch') return `<div class="card sess" data-s="${s}">
+    <details class="more"><summary><b>Stretching</b> · ${esc(d.name.replace(/^Day \d: /, ''))}, ${d.time}</summary>
+      ${d.list.map(([n, , note]) => `<div class="mv"><div class="mv-h"><span>${esc(n)}</span><span class="note">${esc(note)}</span>${vid(n)}</div></div>`).join('')}
+    </details>
+    <div class="sess-f"><button type="button" class="btn${done ? ' is-done' : ''}" data-done="${s}" aria-pressed="${done}">${done ? 'Done' : 'Mark done'}</button></div>
   </div>`;
-  return `<div class="day sess" data-s="${s}">
-    <span class="day-h"><b>${esc(`Mobility and core ${d.name}`)}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, kind]) => {
+  return `<div class="card sess" data-s="${s}">
+    <div class="sess-h"><b>Mobility and core ${esc(d.name.replace(/^[AB], /, ''))}</b><span>${logged.length ? 'Saved' : d.time}</span></div>
+    ${d.list.map(([n]) => {
       const m = MOVES[n], e = logged.find(x => x.move === m.id), v = e?.v ?? levelOf(m, k);
       const f = form[`${k}|${m.id}`] ||= { feel: e?.feel || '' };
-      return `<li><span class="ex-n">${esc(m.label)}</span><span class="ex-meta"><span class="tag">${kind}</span><span class="note"><b>${esc(m.txt(v))}</b></span>${vid(n)}</span>
-        <div class="log-row log-m" data-m="${m.id}" data-v="${v}"><div class="fld"><span>How did it feel?</span><div class="feel" role="radiogroup" aria-label="How did ${esc(m.label)} feel?">${FEELS.map(([fv, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === fv}" data-feel="${fv}" class="f-${fv}">${tx}</button>`).join('')}</div></div></div></li>`;
-    }).join('')}</ol>
-    <div class="sess-foot"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}">${logged.length ? 'Saved' : ''}</span></div>
+      return `<div class="mv log-row log-m" data-m="${m.id}" data-v="${v}">
+        <div class="mv-h"><b>${esc(m.label)}</b><span class="goal">${esc(m.txt(v))}</span>${vid(n)}</div>
+        <div class="mv-in">${feelBtns(f, m.label)}</div></div>`;
+    }).join('')}
+    <div class="sess-f"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
   </div>`;
 }
 
 function drawDay() {
   const k = sel;
   $('dayT').textContent = `${DOW[dow(k)]} ${dateOf(k).getDate()} ${MONTH[dateOf(k).getMonth()]}${k === TODAY ? ', today' : ''}`;
-  $('dayS').textContent = started(k) ? `Block ${blockOf(k)}, week ${(weekIdx(k) % 6) + 1}` : 'Before block 1';
   $('dayBody').innerHTML = planOf(k).map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
 }
 
 function drawSync() {
   const n = local.length;
-  $('syncN').textContent = n ? `${n} line${n > 1 ? 's' : ''} saved on this device` : 'Nothing saved on this device yet';
+  $('copy').textContent = n ? `Copy for Claude (${n})` : 'Copy for Claude';
   $('copy').disabled = !n;
 }
 
-function drawAll() { drawHead(); drawMaxes(); drawCalendar(); drawDay(); drawSync(); }
+function drawAll() { drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawSync(); }
 
 /* ── actions ────────────────────────────────────────────────────────── */
 function save(k, s, items) {
+  /* later days were drawn from the old targets: let them read the new ones */
+  for (const f of Object.keys(form)) if (f.slice(0, 10) > k) delete form[f];
   for (let i = local.length - 1; i >= 0; i--) if (local[i].day === k && local[i].session === s) local.splice(i, 1);
   local.push(...items.map(x => ({ day: k, session: s, ...x })));
   keepLocal();
@@ -260,11 +268,11 @@ function save(k, s, items) {
 
 document.addEventListener('click', e => {
   const t = e.target;
-  const d = t.closest('.cal-d');
-  if (d) { sel = d.dataset.k; if (sel.slice(0, 7) !== view) view = sel.slice(0, 7); drawCalendar(); drawDay(); return; }
+  const d = t.closest('.wd');
+  if (d) { sel = d.dataset.k; drawWeek(); drawDay(); return; }
   const nav = t.closest('[data-nav]');
-  if (nav) { const [y, m] = view.split('-').map(Number), dd = new Date(y, m - 1 + +nav.dataset.nav, 1); view = `${dd.getFullYear()}-${pad(dd.getMonth() + 1)}`; drawCalendar(); return; }
-  if (t.closest('#toToday')) { sel = TODAY; view = TODAY.slice(0, 7); drawCalendar(); drawDay(); return; }
+  if (nav) { wk = add(wk, 7 * +nav.dataset.nav); sel = add(wk, Math.min(dow(sel), 6)); drawWeek(); drawDay(); return; }
+  if (t.closest('#toToday')) { sel = TODAY < START ? START : TODAY; wk = add(sel, -dow(sel)); drawWeek(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
     const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.m}`;
