@@ -16,7 +16,10 @@
    pull-up 6, 5, 4, 3, 2 reps; squat and deadlift 3, 3, 3, 2, 2 (long sets
    are out for them).
    The iso holds, the barbell row and the hip thrust are logged too: kg and
-   seconds or reps, the last one shown as the next start. */
+   seconds or reps, the last one shown as the next start.
+   Mobility and core adapt the same way: each move asks how it felt, and the
+   next session moves one step (reps, seconds or kettlebell): easy up, right
+   the same, hard down. */
 
 import { LIFTS, LIFT, DAYS, EXTRA, DAILY, C, M, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
 import { RECORD } from '/workout/record.js';
@@ -29,6 +32,30 @@ const TRACK = {
   'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
   'Hip thrust': { id: 'hip-thrust', unit: 'reps' },
 };
+/* the moves of mobility and core A and B: where they start and how they step */
+const KB = [8, 10, 12, 14, 16, 20, 24, 28, 32];   /* kettlebells */
+const MOVES = {
+  'World\'s greatest stretch':         { id: 'wgs', label: 'World\'s greatest stretch', base: 5, step: 1, min: 3, max: 10, txt: v => `3 × ${v} per side, slow` },
+  '90/90 hip switches':                { id: '9090', label: '90/90 hip switches', base: 10, step: 2, min: 6, max: 20, txt: v => `3 × ${v}` },
+  'Dead bug':                          { id: 'dead-bug', label: 'Dead bug', base: 10, step: 2, min: 6, max: 20, txt: v => `4 × ${v} per side, slow` },
+  'Side plank':                        { id: 'side-plank', label: 'Side plank', base: 45, step: 5, min: 20, max: 90, txt: v => `4 × ${v} s per side` },
+  'Kettlebell windmill, 12 kg':        { id: 'windmill', label: 'Kettlebell windmill', base: 12, kb: true, txt: v => `${v} kg, 3 × 5 per side, slow` },
+  'Cossack squat, 16 kg kettlebell':   { id: 'cossack', label: 'Cossack squat, kettlebell', base: 16, kb: true, txt: v => `${v} kg, 3 × 6 per side` },
+  'Landmine rotation, 20 kg':          { id: 'landmine', label: 'Landmine rotation', base: 20, step: 2.5, min: 10, max: 60, txt: v => `${v} kg, 4 × 8 per side` },
+  'Turkish get-up, 12 kg kettlebell':  { id: 'tgu', label: 'Turkish get-up, kettlebell', base: 12, kb: true, txt: v => `${v} kg, 3 × 3 per side` },
+};
+const MOVE = Object.fromEntries(Object.values(MOVES).map(m => [m.id, m]));
+const stepOf = (m, v, dir) => {
+  if (m.kb) { const i = KB.indexOf(v), j = Math.max(0, Math.min(KB.length - 1, (i < 0 ? KB.indexOf(m.base) : i) + dir)); return KB[j]; }
+  return Math.max(m.min, Math.min(m.max, v + dir * m.step));
+};
+/* where a move stands on day k: its start, moved by every feeling before */
+function levelOf(m, k) {
+  let v = m.base;
+  for (const e of entries()) if (e.move === m.id && e.day < k) v = stepOf(m, e.v ?? v, e.feel === 'easy' ? 1 : e.feel === 'hard' ? -1 : 0);
+  return v;
+}
+
 const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, n])) };
 const FEEL = { easy: 2.5, right: 1.25, hard: -2.5 };
 const FEELS = [['easy', 'Easy'], ['right', 'Right'], ['hard', 'Hard']];
@@ -191,12 +218,21 @@ function liftCard(k, s) {
 }
 
 function listCard(k, s) {
-  const d = s === 'stretch' ? stretchOf(k) : MOB[s], done = doneOn(k, s);
-  const title = s === 'stretch' ? `Stretching, ${d.name.toLowerCase()}` : `Mobility and core ${d.name}`;
-  return `<div class="day sess" data-s="${s}">
-    <span class="day-h"><b>${esc(title)}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta">${kind !== 'Stretch' ? `<span class="tag">${kind}</span>` : ''}<span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
+  const d = s === 'stretch' ? stretchOf(k) : MOB[s], done = doneOn(k, s), logged = of(k, s);
+  if (s === 'stretch') return `<div class="day sess" data-s="${s}">
+    <span class="day-h"><b>${esc(`Stretching, ${d.name.toLowerCase()}`)}</b><span class="day-t">${d.time}</span></span>
+    <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta"><span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
     <div class="sess-foot"><button type="button" class="btn${done ? ' is-done' : ''}" data-done="${s}" aria-pressed="${done}">${done ? 'Done' : 'Mark done'}</button></div>
+  </div>`;
+  return `<div class="day sess" data-s="${s}">
+    <span class="day-h"><b>${esc(`Mobility and core ${d.name}`)}</b><span class="day-t">${d.time}</span></span>
+    <ol class="ex">${d.list.map(([n, kind]) => {
+      const m = MOVES[n], e = logged.find(x => x.move === m.id), v = e?.v ?? levelOf(m, k);
+      const f = form[`${k}|${m.id}`] ||= { feel: e?.feel || '' };
+      return `<li><span class="ex-n">${esc(m.label)}</span><span class="ex-meta"><span class="tag">${kind}</span><span class="note"><b>${esc(m.txt(v))}</b></span>${vid(n)}</span>
+        <div class="log-row log-m" data-m="${m.id}" data-v="${v}"><div class="fld"><span>How did it feel?</span><div class="feel" role="radiogroup" aria-label="How did ${esc(m.label)} feel?">${FEELS.map(([fv, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === fv}" data-feel="${fv}" class="f-${fv}">${tx}</button>`).join('')}</div></div></div></li>`;
+    }).join('')}</ol>
+    <div class="sess-foot"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}">${logged.length ? 'Saved' : ''}</span></div>
   </div>`;
 }
 
@@ -231,7 +267,7 @@ document.addEventListener('click', e => {
   if (t.closest('#toToday')) { sel = TODAY; view = TODAY.slice(0, 7); drawCalendar(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
-    const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l}`;
+    const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.m}`;
     form[fk].feel = f.dataset.feel;
     row.querySelectorAll('[data-feel]').forEach(b => b.setAttribute('aria-checked', b === f));
     return;
@@ -260,10 +296,23 @@ document.addEventListener('click', e => {
     const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved. The next targets moved.';
     return;
   }
+  const sm = t.closest('[data-savem]');
+  if (sm) {
+    const s = sm.dataset.savem, card = sm.closest('.sess'), msg = card.querySelector('[data-msg]'), items = [];
+    for (const row of card.querySelectorAll('.log-row.log-m')) {
+      const m = MOVE[row.dataset.m], feel = form[`${sel}|${m.id}`].feel;
+      if (!feel) { msg.textContent = `How did ${m.label.toLowerCase()} feel? Tap easy, right or hard.`; return; }
+      items.push({ move: m.id, v: Number(row.dataset.v), feel });
+    }
+    save(sel, s, items);
+    drawAll();
+    const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved. The next session moved.';
+    return;
+  }
   const dn = t.closest('[data-done]');
   if (dn) { const s = dn.dataset.done; save(sel, s, doneOn(sel, s) ? [] : [{ done: true }]); drawAll(); return; }
   if (t.closest('#copy')) {
-    const txt = local.map(e => e.lift ? `${e.day} ${e.session}: ${NAME[e.lift]} ${e.kg} kg × ${e.reps}${/-iso$/.test(e.lift) ? ' s' : ''}${e.feel ? ', ' + e.feel : ''}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
+    const txt = local.map(e => e.move ? `${e.day} ${LABEL[e.session]}: ${MOVE[e.move].label} ${MOVE[e.move].txt(e.v)}, ${e.feel}` : e.lift ? `${e.day} ${e.session}: ${NAME[e.lift]} ${e.kg} kg × ${e.reps}${/-iso$/.test(e.lift) ? ' s' : ''}${e.feel ? ', ' + e.feel : ''}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
     const ok = () => { $('syncMsg').textContent = 'Copied. Paste it in the Claude chat.'; };
     navigator.clipboard?.writeText(txt).then(ok, () => { $('syncMsg').textContent = txt; }) ?? ($('syncMsg').textContent = txt);
   }
