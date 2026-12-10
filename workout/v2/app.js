@@ -10,10 +10,13 @@
 
    One method for the 5 lifts, on the estimated 1-rep max curve (Epley).
    Each lift starts from its actual max, the one the 11 weeks leave. The plan
-   reads that curve week after week, harder each week: pull-up, dips and
-   bench 6, 5, 4, 3 reps, squat and deadlift 3, 3, 3, 2 (long sets are out for
-   them), with 3, 2, 1 then 0 reps left in reserve; week 5 is the taper (2 ×
-   2 at 80 %), week 6 the test. The answer after each top set moves the curve
+   reads that curve week after week, harder each week. Every lift: 3 warm-up
+   sets (5, 3 and 2 reps, climbing to the working weight), then 3 working
+   sets at the same weight, about 45 minutes a session. Pull-up, dips and
+   bench 3 × 6, 5, 4, 3 at the weight of 9, 8, 6, 5 reps; squat and deadlift
+   3 × 3 at the weight of 7, 6, 5, 4 reps (long sets are out for them), so
+   the 3rd set stays doable. Week 5 is the taper (2 × 2 at 80 %), week 6 the
+   test. The answer after the working sets moves the curve
    for that lift: hard lowers it by 5 kg (next week lighter than this one),
    right keeps the plan, easy raises it by 2.5 kg. The test sets the new max, and the next block reads from it.
    The iso holds, the barbell row, the overhead press and the hip thrust are
@@ -26,8 +29,10 @@ import { LIFTS, LIFT, EXTRA, DAILY, M, WRIST, CORE, BW, est, repMax, kgText, rep
 import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
-const HEAVY = { 'pull-up': [6, 5, 4, 3], dip: [6, 5, 4, 3], bench: [6, 5, 4, 3], squat: [3, 3, 3, 2], deadlift: [3, 3, 3, 2] };   /* weeks 1 to 4 */
-const RIR = [3, 2, 1, 0];   /* reps left in reserve, weeks 1 to 4: the weight is the curve read at reps + RIR */
+/* weeks 1 to 4: the reps of each working set, and the reps the weight is read at on the curve */
+const UP = { reps: [6, 5, 4, 3], at: [9, 8, 6, 5] }, LOW = { reps: [3, 3, 3, 3], at: [7, 6, 5, 4] };
+const HEAVY = { 'pull-up': UP, dip: UP, bench: UP, squat: LOW, deadlift: LOW };
+const WORK = 3;   /* working sets */
 const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
   'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
@@ -136,10 +141,10 @@ function stateBefore(k) {
 }
 /* the target of a lift on day k, from its state */
 function targetFrom(l, s, k) {
-  if (isTest(k)) return { kg: Math.ceil(s.base / STEP) * STEP, reps: 1, test: true };
-  if (isTaper(k)) return { kg: round(repMax(l, s.base, 2) * .8), reps: 2, taper: true };
-  const r = HEAVY[l.id][wib(k)];
-  return { kg: round(repMax(l, s.base, r + RIR[wib(k)])), reps: r };
+  if (isTest(k)) return { kg: Math.ceil(s.base / STEP) * STEP, reps: 1, sets: 1, test: true };
+  if (isTaper(k)) return { kg: round(repMax(l, s.base, 2) * .8), reps: 2, sets: 2, taper: true };
+  const h = HEAVY[l.id], w = wib(k);
+  return { kg: round(repMax(l, s.base, h.at[w])), reps: h.reps[w], sets: WORK };
 }
 const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
 /* what next week's target becomes after each answer */
@@ -150,10 +155,15 @@ function nextBy(l, k, kg, reps) {
   return 'Next week: ' + FEELS.map(([f, tx]) => { const s = { ...stateBefore(k)[l.id] }; apply(l, s, k, kg, reps, f); return `${tx.toLowerCase()} ${kgText(l, targetFrom(l, s, n).kg)}`; }).join(' · ');
 }
 /* the sets of a day, around its top set (the one logged) */
+/* the warm-up up to a weight: 5, 3 and 2 reps at about 50, 70 and 85 % of it
+   (on a pull-up or a dip, of the weight added: the first set at bodyweight) */
+function warmOf(l, kg) {
+  const at = l.body ? [0, .5, .8] : [.5, .7, .85], st = l.body ? 1.25 : 2.5;
+  return [5, 3, 2].map((r, i) => `${r} at ${kgText(l, Math.round(kg * at[i] / st) * st)}`).join(', ');
+}
 function setsOf(l, t) {
-  if (t.test) return 'Warm up with singles at 60, 75 and 90 %, then 1 attempt; a second one if it moved fast';
-  if (t.taper) return '2 sets of 2, light and fast, nothing more';
-  return `Warm up, then the top set, then 2 &times; ${t.reps} at ${kgText(l, round(t.kg * .9))}`;
+  if (t.test) return `Warm-up: ${warmOf(l, t.kg)}, then 1 at 95 %, then the attempt; a second one if it moved fast`;
+  return `Warm-up: ${warmOf(l, t.kg)}`;
 }
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 
@@ -261,13 +271,13 @@ function liftCard(k, s) {
   const d = SESSION[s], logged = of(k, s);
   const rows = d.list.filter(([, kind]) => kind !== W), rest = d.list.filter(([, kind]) => kind === W);
   return `<div class="card sess" data-s="${s}">
-    <div class="sess-h"><b>${d.name}</b><span>${logged.length ? 'Saved' : ''}</span></div>
+    <div class="sess-h"><b>${d.name}</b><span>${logged.length ? 'Saved' : 'about 45 min'}</span></div>
     ${rows.map(([n, kind]) => {
       if (kind === M) {
         const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
         const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
         return `<div class="mv log-row" data-l="${l.id}">
-          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${t.test ? '1' : t.taper ? '2' : '1'} &times; ${t.reps} at ${kgText(l, t.kg)}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
+          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${t.sets} &times; ${t.reps} at ${kgText(l, t.kg)}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
           <p class="sets">${setsOf(l, t)}</p>
           <div class="mv-in">
             <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
