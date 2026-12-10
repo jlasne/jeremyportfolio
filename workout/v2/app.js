@@ -11,14 +11,15 @@
    Two methods.
    Bench and dips, the Bilbo method (the reel at the bottom of /workout):
    50 % of the max, 1 set of as many reps as I can (about 30), +2.5 kg every
-   session; under 15 reps, the next session is light (the taper), the one
+   session; under 15 reps, the next session is light (the taper: 10 reps at
+   80 % of the last weight), the one
    after tests the max, and the cycle starts again at 50 %. On dips, 50 % is of my body plus the belt, so it
    starts at bodyweight.
    Pull-up, squat and deadlift, short heavy sets set by the feeling: a
    training max at 95 % of the best estimate, moved by each top set (easy
    +2.5 kg, right +1.25 kg, hard -2.5 kg). Blocks of 6 weeks: 4 working
    weeks (pull-up 6, 5, 4, 3 reps; squat and deadlift 3, 3, 3, 2, long sets
-   being out for them), week 5 the taper (2 × 2 at 85 %), week 6 the test.
+   being out for them), week 5 the taper (2 × 2 at 80 %), week 6 the test.
    The iso holds, the barbell row, the overhead press and the hip thrust are
    logged too: kg and seconds or reps, the last one shown as the next start.
    Mobility and core adapt the same way: each move asks how it felt, and the
@@ -146,9 +147,9 @@ function stateBefore(k) {
 function targetOf(l, k) {
   const s = stateBefore(k)[l.id], top = Math.ceil(s.best / STEP) * STEP;
   if (BILBO.has(l.id)) return s.phase === 'test' ? { kg: top, reps: 1, test: true }
-    : s.phase === 'taper' ? { kg: bilboStart(l, s.best), reps: 10, taper: true } : { kg: s.bk, reps: 'max', bilbo: true };
+    : s.phase === 'taper' ? { kg: round((s.bk - 2.5) * .8), reps: 10, taper: true } : { kg: s.bk, reps: 'max', bilbo: true };
   if (isTest(k)) return { kg: top, reps: 1, test: true };
-  if (isTaper(k)) return { kg: round(repMax(l, s.tm, 2) * .85), reps: 2, taper: true };
+  if (isTaper(k)) return { kg: round(repMax(l, s.tm, 2) * .8), reps: 2, taper: true };
   const r = HEAVY[l.id][wib(k)];
   return { kg: round(repMax(l, s.tm, r)), reps: r };
 }
@@ -187,7 +188,7 @@ function drawTrip() {
   if (TODAY < test11) rows.push([TODAY, `Now: the 11 weeks, week ${WEEK}`]);
   if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks (week 11)'], [START, 'v2 starts: block 1, week 1']);
   else rows.push([TODAY, `Now: block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6`]);
-  rows.push([add(heavy, -7), 'Taper week: light, 2 × 2 at 85 %'], [heavy, `Max test: pull-up, squat, deadlift (end of block ${block + 1})`]);
+  rows.push([add(heavy, -7), 'Taper week: light, 2 × 2 at 80 %'], [heavy, `Max test: pull-up, squat, deadlift (end of block ${block + 1})`]);
   for (const id of ['dip', 'bench']) { const k = bilboTest(LIFT.get(id), from); rows.push([k, `Max test: ${LIFT.get(id).name.toLowerCase()}, about week ${weekIdx(k) + 1} (Bilbo, after a light session)`]); }
   rows.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
   $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
