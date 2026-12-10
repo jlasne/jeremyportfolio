@@ -8,13 +8,14 @@
 
    Every test comes after a taper: a light week, so the max is tried fresh.
 
-   One method for the 5 lifts: short heavy sets set by the feeling. Each
-   lift has a training max, 95 % of its best estimated 1-rep max at the
-   start, moved by every top set: easy +2.5 kg, right +1.25 kg, hard
-   -2.5 kg. Blocks of 6 weeks: 4 working weeks (pull-up, dips and bench 6, 5,
-   4, 3 reps; squat and deadlift 3, 3, 3, 2, long sets being out for them),
-   week 5 the taper (2 × 2 at 80 %), week 6 the test; the next block starts
-   at 95 % of the new max.
+   One method for the 5 lifts, on the estimated 1-rep max curve (Epley).
+   Each lift starts from its actual max, the one the 11 weeks leave. The plan
+   reads that curve week after week, harder each week: pull-up, dips and
+   bench 6, 5, 4, 3 reps, squat and deadlift 3, 3, 3, 2 (long sets are out for
+   them), with 3, 2, 1 then 0 reps left in reserve; week 5 is the taper (2 ×
+   2 at 80 %), week 6 the test. The answer after each top set moves the curve
+   for that lift: hard lowers it by 5 kg (next week lighter than this one),
+   right keeps the plan, easy raises it by 2.5 kg. The test sets the new max, and the next block reads from it.
    The iso holds, the barbell row, the overhead press and the hip thrust are
    logged too: kg and seconds or reps, the last one shown as the next start.
    Mobility and core adapt the same way: each move asks how it felt, and the
@@ -26,6 +27,7 @@ import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
 const HEAVY = { 'pull-up': [6, 5, 4, 3], dip: [6, 5, 4, 3], bench: [6, 5, 4, 3], squat: [3, 3, 3, 2], deadlift: [3, 3, 3, 2] };   /* weeks 1 to 4 */
+const RIR = [3, 2, 1, 0];   /* reps left in reserve, weeks 1 to 4: the weight is the curve read at reps + RIR */
 const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
   'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
@@ -64,7 +66,7 @@ function levelOf(m, k) {
 }
 
 const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, n])) };
-const FEEL = { easy: 2.5, right: 1.25, hard: -2.5 };
+const FEEL = { easy: 2.5, right: 0, hard: -5 };
 const FEELS = [['easy', 'Easy'], ['right', 'Right'], ['hard', 'Hard']];
 const STEP = 1.25;
 const KEY = 'workout.v2.log';
@@ -123,21 +125,21 @@ function bestV1(l) {
    training max by the feeling (the taper leaves it, the test resets it) */
 function apply(l, s, k, kg, reps, feel) {
   if (reps <= 12) s.best = Math.max(s.best, est(l, kg, reps));   /* Epley holds up to about 12 reps */
-  if (isTest(k)) s.tm = round(s.best * .95);
-  else if (!isTaper(k)) s.tm = round(s.tm + (FEEL[feel] || 0));
+  if (isTest(k)) s.base = s.best;
+  else if (!isTaper(k)) s.base = s.base + (FEEL[feel] || 0);
 }
 /* the state of every lift just before day k */
 function stateBefore(k) {
-  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, tm: round(b * .95) }]; }));
+  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, base: b }]; }));
   for (const e of entries()) if (e.lift && e.day < k && st[e.lift]) apply(LIFT.get(e.lift), st[e.lift], e.day, e.kg, e.reps || 1, e.feel);
   return st;
 }
 /* the target of a lift on day k, from its state */
 function targetFrom(l, s, k) {
-  if (isTest(k)) return { kg: Math.ceil(s.best / STEP) * STEP, reps: 1, test: true };
-  if (isTaper(k)) return { kg: round(repMax(l, s.tm, 2) * .8), reps: 2, taper: true };
+  if (isTest(k)) return { kg: Math.ceil(s.base / STEP) * STEP, reps: 1, test: true };
+  if (isTaper(k)) return { kg: round(repMax(l, s.base, 2) * .8), reps: 2, taper: true };
   const r = HEAVY[l.id][wib(k)];
-  return { kg: round(repMax(l, s.tm, r)), reps: r };
+  return { kg: round(repMax(l, s.base, r + RIR[wib(k)])), reps: r };
 }
 const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
 /* what next week's target becomes after each answer */
