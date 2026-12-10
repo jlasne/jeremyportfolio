@@ -86,3 +86,10 @@
   .trip li { grid-template-columns: 84px 1fr; font-size: 14px; }
 }
 .sync { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -8px 4px 0; }
+
+/* the estimated max chart */
+.progc { padding: 14px 16px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--tile); color: var(--fg2); font: 600 13px var(--sans); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.mv-h b.c { font-weight: 600; font-size: 15px; }
