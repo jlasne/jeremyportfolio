@@ -114,10 +114,10 @@ passphrase; see [`wellness/exp0/README.md`](wellness/exp0/README.md).
 
 ## Sitemap and articles
 
-`sitemap.xml` is built by `scripts/sitemap.mjs` on every Vercel deploy (`buildCommand`
-in `vercel.json`, output `.`): every `index.html` with a canonical and no `noindex` is in,
+`sitemap.xml` is built by `scripts/sitemap.mjs` on every deploy (run by `scripts/cloudflare.mjs`):
+every `index.html` with a canonical and no `noindex` is in,
 at its canonical URL. Articles take their date from their JSON-LD; other pages from git, or
-from the committed sitemap on Vercel. `robots.txt` points to it; submit
+from the committed sitemap on the host, whose clone is too shallow for dates. `robots.txt` points to it; submit
 `https://www.jeremylasne.com/sitemap.xml` in Google Search Console once.
 
 The same script checks the SEO of every article in `apps/lessons/` (title, description,
@@ -136,5 +136,23 @@ python -m http.server 8000
 
 ## Deploy
 
-Static. Drop the folder on any host — GitHub Pages, Vercel, Netlify, Cloudflare
-Pages.
+Cloudflare Workers with static assets, Free plan, since 10 December 2026 (Vercel before).
+A push to `main` builds and deploys in about 1 minute (Workers Builds, Worker `jeremyportfolio`).
+Only `main` builds.
+
+- `wrangler.jsonc`: the repo's files at `www.jeremylasne.com/*`, auto trailing slash
+  (`/about` redirects to `/about/`, `/knowledge/chat.html` to `/knowledge/chat`).
+- `vercel.json` stays the single source for redirects and rewrites. At each build,
+  `scripts/cloudflare.mjs` turns it into `_redirects`, `_headers` and `cloudflare/routes.gen.json`.
+  A rule it cannot convert stops the build. Limits: 2,000 redirects, 100 header rules.
+- `cloudflare/worker.js` runs first on 4 paths only: the 2 Knowledge MCP addresses (proxied to
+  Convex, cookies removed), `/knowledge/octopus` and `/knowledge/squidgy` (redirects that keep the
+  visitor's query), and every `.mp4` (byte ranges, so iPhones play the videos).
+  Every other request is a static file.
+- `.assetsignore`: files that return 404 (`CLAUDE.md`, every `README.md`, `scripts/`, `wellness-api/`).
+- Cloudflare zone settings: `jeremylasne.com` redirects to `www` (308, query kept), HTTPS only,
+  HSTS `max-age=63072000`, SSL Full (strict), TLS 1.2 minimum.
+  Every DNS record but `www` and the apex is "DNS only", email included.
+
+Test locally: `npx wrangler dev`, then open http://localhost:8787. A change to `cloudflare/worker.js`
+needs a restart of `wrangler dev`.
