@@ -31,7 +31,7 @@ const RIR = [3, 2, 1, 0];   /* reps left in reserve, weeks 1 to 4: the weight is
 const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
   'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
-  'Hip thrust': { id: 'hip-thrust', unit: 'reps' }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
+  'Hip thrust': { id: 'hip-thrust', unit: 'reps', n: 8 }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
 };
 /* the three lifting sessions of v2: T a complement I log, W a warm-up or finisher */
 const T = 't', W = 'w';
@@ -149,6 +149,12 @@ function nextBy(l, k, kg, reps) {
   if (isTest(k)) return 'Next week: a new block from the new max';
   return 'Next week: ' + FEELS.map(([f, tx]) => { const s = { ...stateBefore(k)[l.id] }; apply(l, s, k, kg, reps, f); return `${tx.toLowerCase()} ${kgText(l, targetFrom(l, s, n).kg)}`; }).join(' · ');
 }
+/* the sets of a day, around its top set (the one logged) */
+function setsOf(l, t) {
+  if (t.test) return 'Warm up with singles at 60, 75 and 90 %, then 1 attempt; a second one if it moved fast';
+  if (t.taper) return '2 sets of 2, light and fast, nothing more';
+  return `Warm up, then the top set, then 2 &times; ${t.reps} at ${kgText(l, round(t.kg * .9))}`;
+}
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 
 /* ── drawing ────────────────────────────────────────────────────────── */
@@ -261,7 +267,8 @@ function liftCard(k, s) {
         const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
         const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
         return `<div class="mv log-row" data-l="${l.id}">
-          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${kgText(l, t.kg)} &times; ${t.reps}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
+          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${t.test ? '1' : t.taper ? '2' : '1'} &times; ${t.reps} at ${kgText(l, t.kg)}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
+          <p class="sets">${setsOf(l, t)}</p>
           <div class="mv-in">
             <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
             <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}" placeholder="${t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
@@ -271,7 +278,7 @@ function liftCard(k, s) {
       const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
       const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
       const ph = { kg: last?.kg ?? tr.kg ?? 0, reps: last?.reps ?? tr.n ?? (tr.unit === 's' ? 30 : 8) };
-      return `<div class="mv log-row log-c" data-c="${tr.id}"><div class="mv-h"><b class="c">${esc(n)}</b>${last ? `<span class="note">last ${last.kg} kg &times; ${last.reps}${tr.unit === 's' ? ' s' : ''}</span>` : ''}</div><div class="mv-in">
+      return `<div class="mv log-row log-c" data-c="${tr.id}"><div class="mv-h"><b class="c">${esc(n)}</b><span class="note">3 sets</span>${last ? `<span class="note">last ${last.kg} kg &times; ${last.reps}${tr.unit === 's' ? ' s' : ''}</span>` : ''}</div><div class="mv-in">
         <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="${ph.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
         <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${ph.reps}" aria-label="${esc(n)} ${tr.unit === 's' ? 'seconds' : 'reps'}"><span>${tr.unit === 's' ? 's' : 'reps'}</span></label></div></div>`;
     }).join('')}

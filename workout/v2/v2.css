@@ -102,3 +102,5 @@
 .road td.done.f-easy { color: #16a34a; }
 .road td.done.f-hard { color: #dc2626; }
 .road td:not(.done) { color: var(--fg2); font-weight: 500; }
+/* the sets around the top set */
+.mv .sets { flex-basis: 100%; margin-top: -4px; font-size: 13px; color: var(--fg2); }
