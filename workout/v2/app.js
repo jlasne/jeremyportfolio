@@ -8,18 +8,13 @@
 
    Every test comes after a taper: a light week, so the max is tried fresh.
 
-   Two methods.
-   Bench and dips, the Bilbo method (the reel at the bottom of /workout):
-   50 % of the max, 1 set of as many reps as I can (about 30), +2.5 kg every
-   session; under 15 reps, the next session is light (the taper: 10 reps at
-   80 % of the last weight), the one
-   after tests the max, and the cycle starts again at 50 %. On dips, 50 % is of my body plus the belt, so it
-   starts at bodyweight.
-   Pull-up, squat and deadlift, short heavy sets set by the feeling: a
-   training max at 95 % of the best estimate, moved by each top set (easy
-   +2.5 kg, right +1.25 kg, hard -2.5 kg). Blocks of 6 weeks: 4 working
-   weeks (pull-up 6, 5, 4, 3 reps; squat and deadlift 3, 3, 3, 2, long sets
-   being out for them), week 5 the taper (2 × 2 at 80 %), week 6 the test.
+   One method for the 5 lifts: short heavy sets set by the feeling. Each
+   lift has a training max, 95 % of its best estimated 1-rep max at the
+   start, moved by every top set: easy +2.5 kg, right +1.25 kg, hard
+   -2.5 kg. Blocks of 6 weeks: 4 working weeks (pull-up, dips and bench 6, 5,
+   4, 3 reps; squat and deadlift 3, 3, 3, 2, long sets being out for them),
+   week 5 the taper (2 × 2 at 80 %), week 6 the test; the next block starts
+   at 95 % of the new max.
    The iso holds, the barbell row, the overhead press and the hip thrust are
    logged too: kg and seconds or reps, the last one shown as the next start.
    Mobility and core adapt the same way: each move asks how it felt, and the
@@ -30,8 +25,7 @@ import { LIFTS, LIFT, EXTRA, DAILY, M, WRIST, CORE, BW, est, repMax, kgText, rep
 import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
-const HEAVY = { 'pull-up': [6, 5, 4, 3], squat: [3, 3, 3, 2], deadlift: [3, 3, 3, 2] };   /* weeks 1 to 4 */
-const BILBO = new Set(['bench', 'dip']);
+const HEAVY = { 'pull-up': [6, 5, 4, 3], dip: [6, 5, 4, 3], bench: [6, 5, 4, 3], squat: [3, 3, 3, 2], deadlift: [3, 3, 3, 2] };   /* weeks 1 to 4 */
 const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
   'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
@@ -125,33 +119,33 @@ function bestV1(l) {
   for (const w of Object.values(RECORD)) for (const [kg, reps] of w[l.id] || []) b = Math.max(b, est(l, kg, reps));
   return b;
 }
-/* Bilbo starts at 50 % of the max: of the bar, or of my body plus the belt */
-const bilboStart = (l, best) => l.body ? Math.max(0, round((BW + best) * .5 - BW)) : Math.floor(best * .5 / 2.5) * 2.5;
-/* the state of every lift just before day k: best estimated max, then the
-   training max (heavy) or the next Bilbo weight and whether a test is due */
+/* one top set moves the state of its lift: the best estimate, and the
+   training max by the feeling (the taper leaves it, the test resets it) */
+function apply(l, s, k, kg, reps, feel) {
+  if (reps <= 12) s.best = Math.max(s.best, est(l, kg, reps));   /* Epley holds up to about 12 reps */
+  if (isTest(k)) s.tm = round(s.best * .95);
+  else if (!isTaper(k)) s.tm = round(s.tm + (FEEL[feel] || 0));
+}
+/* the state of every lift just before day k */
 function stateBefore(k) {
-  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, tm: round(b * .95), bk: bilboStart(l, b), phase: 'run' }]; }));
-  for (const e of entries()) {
-    if (!e.lift || e.day >= k || !st[e.lift]) continue;
-    const l = LIFT.get(e.lift), s = st[e.lift], r = e.reps || 1;
-    if (r <= 12) s.best = Math.max(s.best, est(l, e.kg, r));   /* Epley holds up to about 12 reps */
-    if (BILBO.has(l.id)) {
-      if (s.phase === 'test') { s.phase = 'run'; s.bk = bilboStart(l, s.best); }
-      else if (s.phase === 'taper') s.phase = 'test';
-      else { if (r < 15) s.phase = 'taper'; s.bk = e.kg + 2.5; }
-    } else if (isTest(e.day)) s.tm = round(s.best * .95);
-    else if (!isTaper(e.day)) s.tm = round(s.tm + (FEEL[e.feel] || 0));
-  }
+  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, tm: round(b * .95) }]; }));
+  for (const e of entries()) if (e.lift && e.day < k && st[e.lift]) apply(LIFT.get(e.lift), st[e.lift], e.day, e.kg, e.reps || 1, e.feel);
   return st;
 }
-function targetOf(l, k) {
-  const s = stateBefore(k)[l.id], top = Math.ceil(s.best / STEP) * STEP;
-  if (BILBO.has(l.id)) return s.phase === 'test' ? { kg: top, reps: 1, test: true }
-    : s.phase === 'taper' ? { kg: round((s.bk - 2.5) * .8), reps: 10, taper: true } : { kg: s.bk, reps: 'max', bilbo: true };
-  if (isTest(k)) return { kg: top, reps: 1, test: true };
+/* the target of a lift on day k, from its state */
+function targetFrom(l, s, k) {
+  if (isTest(k)) return { kg: Math.ceil(s.best / STEP) * STEP, reps: 1, test: true };
   if (isTaper(k)) return { kg: round(repMax(l, s.tm, 2) * .8), reps: 2, taper: true };
   const r = HEAVY[l.id][wib(k)];
   return { kg: round(repMax(l, s.tm, r)), reps: r };
+}
+const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
+/* what next week's target becomes after each answer */
+function nextBy(l, k, kg, reps) {
+  const n = add(k, 7);
+  if (isTaper(k)) return `Next week: the test, ${kgText(l, targetOf(l, n).kg)}`;
+  if (isTest(k)) return 'Next week: a new block from the new max';
+  return 'Next week: ' + FEELS.map(([f, tx]) => { const s = { ...stateBefore(k)[l.id] }; apply(l, s, k, kg, reps, f); return `${tx.toLowerCase()} ${kgText(l, targetFrom(l, s, n).kg)}`; }).join(' · ');
 }
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 
@@ -168,30 +162,33 @@ function drawHead() {
     : `Starts ${short(START)}, after the max test of week 11`;
 }
 
-/* the road to the next maxes, from today: the 11 weeks, their test, v2 and its tests.
-   The Bilbo tests are estimates: the week the reps fall under 15 with today's max. */
-function bilboTest(l, from) {
-  /* the day of the Bilbo test, from the state on `from`, if the max stays:
-     the session the reps fall under 15, then a light one, then the test */
-  const s = stateBefore(from)[l.id];
-  let d = from; while (dow(d) !== LIFT_DOW[l.id]) d = add(d, 1);
-  if (s.phase === 'test') return d;
-  if (s.phase === 'taper') return add(d, 7);
-  const max = l.body ? BW + s.best : s.best;
-  for (let w = s.bk, i = 0; i < 40; i++, w += 2.5, d = add(d, 7)) if (30 * (max / (l.body ? BW + w : w) - 1) < 15) return add(d, 14);
-  return d;
-}
+/* the road plan: the dates to the next test, then the block week by week.
+   A week done shows what I lifted; a week to come, its target if every
+   answer is "right" (+1.25 kg a week). */
 function drawTrip() {
   const test11 = add(START, -7), from = TODAY < START ? START : TODAY;
-  const block = Math.max(0, Math.floor(weekIdx(from) / 6)), heavy = add(START, block * 42 + 35);
+  const block = Math.max(0, Math.floor(weekIdx(from) / 6)), b0 = add(START, block * 42), test = add(b0, 35);
   const rows = [];
   if (TODAY < test11) rows.push([TODAY, `Now: the 11 weeks, week ${WEEK}`]);
-  if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks (week 11)'], [START, 'v2 starts: block 1, week 1']);
-  else rows.push([TODAY, `Now: block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6`]);
-  rows.push([add(heavy, -7), 'Taper week: light, 2 × 2 at 80 %'], [heavy, `Max test: pull-up, squat, deadlift (end of block ${block + 1})`]);
-  for (const id of ['dip', 'bench']) { const k = bilboTest(LIFT.get(id), from); rows.push([k, `Max test: ${LIFT.get(id).name.toLowerCase()}, about week ${weekIdx(k) + 1} (Bilbo, after a light session)`]); }
-  rows.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks'], [START, 'v2 starts']);
+  rows.push([add(test, -7), 'Taper: 2 × 2 at 80 %'], [test, 'Max test of the 5 lifts'], [add(test, 7), 'Next block, from the new max']);
   $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
+
+  const order = ['pull-up', 'dip', 'bench', 'deadlift', 'squat'].map(id => LIFT.get(id));
+  const sim = stateBefore(b0), all = entries();
+  const body = Array.from({ length: 6 }, (_, w) => {
+    const mon = add(b0, w * 7);
+    const cells = order.map(l => {
+      const k = add(mon, LIFT_DOW[l.id]), s = sim[l.id], t = targetFrom(l, s, k);
+      const e = all.find(x => x.lift === l.id && x.day === k);
+      if (e) { apply(l, s, k, e.kg, e.reps || 1, e.feel); return `<td class="done f-${e.feel || ''}">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`; }
+      apply(l, s, k, t.kg, t.reps, 'right');
+      return `<td>${kgText(l, t.kg)} <small>&times; ${t.reps}</small></td>`;
+    }).join('');
+    const kind = w === 4 ? 'Taper' : w === 5 ? 'Test' : `Week ${w + 1}`;
+    return `<tr class="${TODAY >= mon && TODAY < add(mon, 7) ? 'cur' : ''}"><th scope="row">${kind}<small>${dateOf(mon).getDate()} ${MON[dateOf(mon).getMonth()]}</small></th>${cells}</tr>`;
+  }).join('');
+  $('road').innerHTML = `<caption class="sr-only">Block ${block + 1}, week by week</caption><thead><tr><th scope="col">Block ${block + 1}</th>${order.map(l => `<th scope="col">${l.name}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
 }
 
 /* the estimated max, week by week: the 11 weeks (record.js), then v2.
@@ -260,14 +257,14 @@ function liftCard(k, s) {
     ${rows.map(([n, kind]) => {
       if (kind === M) {
         const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
-        const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? (t.reps === 'max' ? '' : t.reps), feel: e?.feel || '' };
+        const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
         return `<div class="mv log-row" data-l="${l.id}">
-          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${kgText(l, t.kg)} &times; ${t.reps === 'max' ? 'max' : t.reps}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : t.bilbo ? '<span class="tag">Bilbo</span>' : ''}</div>
+          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${kgText(l, t.kg)} &times; ${t.reps}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
           <div class="mv-in">
             <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
-            <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="60" name="reps" value="${f.reps}" placeholder="${t.reps === 'max' ? 30 : t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
+            <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}" placeholder="${t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
             ${feelBtns(f, n)}
-          </div></div>`;
+          </div><p class="nx">${nextBy(l, k, Number(f.kg) || t.kg, Number(f.reps) || t.reps)}</p></div>`;
       }
       const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
       const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
