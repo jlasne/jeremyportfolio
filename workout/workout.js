@@ -42,7 +42,7 @@ const DAYS = [
 const DAY = new Map(DAYS.map(d => [d.id, d]));
 
 /* two sessions of 30 minutes, MMA style: 2 mobility moves, then 2 core moves.
-   A needs nothing but the floor, at home; B is loaded, at the gym (plate, kettlebells, landmine).
+   A needs nothing but the floor, at home; B is loaded, at the gym (kettlebells, landmine).
    Not tracked: no max. */
 const MOB = 'Mobility', COR = 'Core';
 const EXTRA = [
@@ -52,7 +52,7 @@ const EXTRA = [
     ['Dead bug', COR, '4 × 10 per side, slow'],
     ['Side plank', COR, '4 × 45 s per side']] },
   { name: 'B, at the gym', time: '30 min', list: [
-    ['Jefferson curl, 10 kg', MOB, '3 × 8, slow, on a box'],
+    ['Kettlebell windmill, 12 kg', MOB, '3 × 5 per side, slow'],
     ['Cossack squat, 16 kg kettlebell', MOB, '3 × 6 per side'],
     ['Landmine rotation, 20 kg', COR, '4 × 8 per side'],
     ['Turkish get-up, 12 kg kettlebell', COR, '3 × 3 per side']] },
@@ -186,7 +186,7 @@ const VIDEO = {
   'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
   'Squat': 'back squat proper form', 'Hip thrust': 'barbell hip thrust proper form',
   'World\'s greatest stretch': 'worlds greatest stretch tutorial', '90/90 hip switches': '90 90 hip switches tutorial',
-  'Jefferson curl, 10 kg': 'jefferson curl proper form', 'Cossack squat, 16 kg kettlebell': 'kettlebell cossack squat',
+  'Kettlebell windmill, 12 kg': 'kettlebell windmill proper form', 'Cossack squat, 16 kg kettlebell': 'kettlebell cossack squat',
   'Dead bug': 'dead bug exercise proper form', 'Side plank': 'side plank proper form',
   'Landmine rotation, 20 kg': 'landmine rotation core', 'Turkish get-up, 12 kg kettlebell': 'turkish get up proper form',
 };
