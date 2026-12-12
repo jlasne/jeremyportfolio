@@ -157,7 +157,11 @@ const cMove = (v, feel, st) => Math.max(0, Math.round(v * (1 + (FEEL[feel] || 0)
 function cTarget(tr, k) {
   const last = lastOf(tr.id, k);
   if (!last) return { kg: tr.kg, n: tr.n };
-  if (last.kg > 0) return { kg: cMove(last.kg, last.feel, 0.25), n: last.reps };
+  if (last.kg > 0) {
+    const kg = cMove(last.kg, last.feel, 0.25), d = FEEL[last.feel] > 0 ? 1 : FEEL[last.feel] < 0 ? -1 : 0;
+    /* a light weight (2 % of 6 kg rounds to nothing): one rep more or less instead */
+    return kg !== last.kg || !d ? { kg, n: last.reps } : { kg, n: Math.max(1, last.reps + d) };
+  }
   return { kg: 0, n: Math.max(1, cMove(last.reps, last.feel, 1)) };
 }
 
