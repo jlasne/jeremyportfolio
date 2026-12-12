@@ -19,8 +19,9 @@
    test. The answer after the working sets moves the curve
    for that lift: hard lowers it by 5 kg (next week lighter than this one),
    right keeps the plan, easy raises it by 2.5 kg. The test sets the new max, and the next block reads from it.
-   The iso holds, the barbell row, the overhead press and the hip thrust are
-   logged too: kg and seconds or reps, the last one shown as the next start.
+   The iso holds, the barbell row, the overhead press and the hip thrust ask
+   the same easy, right or hard: easy adds 2.5 kg next week, right keeps the
+   weight, hard takes 5 kg off.
    Mobility and core adapt the same way: each move asks how it felt, and the
    next session moves one step (reps, seconds or kettlebell): easy up, right
    the same, hard down. */
@@ -34,8 +35,8 @@ const UP = { reps: [6, 5, 4, 3], at: [9, 8, 6, 5] }, LOW = { reps: [3, 3, 3, 3],
 const HEAVY = { 'pull-up': UP, dip: UP, bench: UP, squat: LOW, deadlift: LOW };
 const WORK = 3;   /* working sets */
 const TRACK = {
-  'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's' }, 'Dips, iso hold': { id: 'dip-iso', unit: 's' },
-  'Bench, iso hold': { id: 'bench-iso', unit: 's' }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
+  'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's', kg: 0, n: 30, body: true }, 'Dips, iso hold': { id: 'dip-iso', unit: 's', kg: 0, n: 30, body: true },
+  'Bench, iso hold': { id: 'bench-iso', unit: 's', n: 30 }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
   'Hip thrust': { id: 'hip-thrust', unit: 'reps', n: 8 }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
 };
 /* the three lifting sessions of v2: T a complement I log, W a warm-up or finisher */
@@ -154,18 +155,15 @@ function nextBy(l, k, kg, reps) {
   if (isTest(k)) return 'Next week: a new block from the new max';
   return 'Next week: ' + FEELS.map(([f, tx]) => { const s = { ...stateBefore(k)[l.id] }; apply(l, s, k, kg, reps, f); return `${tx.toLowerCase()} ${kgText(l, targetFrom(l, s, n).kg)}`; }).join(' · ');
 }
-/* the sets of a day, around its top set (the one logged) */
-/* the warm-up up to a weight: 5, 3 and 2 reps at about 50, 70 and 85 % of it
-   (on a pull-up or a dip, of the weight added: the first set at bodyweight) */
-function warmOf(l, kg) {
-  const at = l.body ? [0, .5, .8] : [.5, .7, .85], st = l.body ? 1.25 : 2.5;
-  return [5, 3, 2].map((r, i) => `${r} at ${kgText(l, Math.round(kg * at[i] / st) * st)}`).join(', ');
-}
-function setsOf(l, t) {
-  if (t.test) return `Warm-up: ${warmOf(l, t.kg)}, then 1 at 95 %, then the attempt; a second one if it moved fast`;
-  return `Warm-up: ${warmOf(l, t.kg)}`;
-}
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
+/* a complement (row, press, hip thrust, iso holds) works like the main lifts:
+   the last weight, moved by how it felt (easy +2.5 kg, right the same, hard -5 kg) */
+const ckg = (tr, kg) => `${tr.body && kg > 0 ? '+' : ''}${kg} kg`;
+const cMove = (kg, feel) => Math.max(0, kg + (FEEL[feel] || 0));
+function cTarget(tr, k) {
+  const last = lastOf(tr.id, k);
+  return { kg: last ? cMove(last.kg, last.feel) : tr.kg, n: tr.n };
+}
 
 /* ── drawing ────────────────────────────────────────────────────────── */
 let sel = TODAY < START ? START : TODAY;
@@ -278,19 +276,22 @@ function liftCard(k, s) {
         const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
         return `<div class="mv log-row" data-l="${l.id}">
           <div class="mv-h"><b>${esc(n)}</b><span class="goal">${t.sets} &times; ${t.reps} at ${kgText(l, t.kg)}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
-          <p class="sets">${setsOf(l, t)}</p>
           <div class="mv-in">
             <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
             <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}" placeholder="${t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
             ${feelBtns(f, n)}
           </div><p class="nx">${nextBy(l, k, Number(f.kg) || t.kg, Number(f.reps) || t.reps)}</p></div>`;
       }
-      const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), last = lastOf(tr.id, k);
-      const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? '', reps: e?.reps ?? '' };
-      const ph = { kg: last?.kg ?? tr.kg ?? 0, reps: last?.reps ?? tr.n ?? (tr.unit === 's' ? 30 : 8) };
-      return `<div class="mv log-row log-c" data-c="${tr.id}"><div class="mv-h"><b class="c">${esc(n)}</b><span class="note">3 sets</span>${last ? `<span class="note">last ${last.kg} kg &times; ${last.reps}${tr.unit === 's' ? ' s' : ''}</span>` : ''}</div><div class="mv-in">
-        <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="${ph.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
-        <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${ph.reps}" aria-label="${esc(n)} ${tr.unit === 's' ? 'seconds' : 'reps'}"><span>${tr.unit === 's' ? 's' : 'reps'}</span></label></div></div>`;
+      const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), t = cTarget(tr, k), u = tr.unit === 's' ? 's' : 'reps';
+      const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? t.kg ?? '', reps: e?.reps ?? t.n, feel: e?.feel || '' };
+      const kgNow = f.kg === '' ? null : Number(f.kg);
+      return `<div class="mv log-row log-c" data-c="${tr.id}">
+        <div class="mv-h"><b>${esc(n)}</b><span class="goal">3 &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>
+        <div class="mv-in">
+          <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="kg" aria-label="${esc(n)} kg"><span>kg</span></label>
+          <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${t.n}" aria-label="${esc(n)} ${u === 's' ? 'seconds' : 'reps'}"><span>${u}</span></label>
+          ${feelBtns(f, n)}
+        </div>${kgNow != null ? `<p class="nx">Next week: ${FEELS.map(([fv, tx]) => `${tx.toLowerCase()} ${ckg(tr, cMove(kgNow, fv))}`).join(' · ')}</p>` : ''}</div>`;
     }).join('')}
     <p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>
     <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
@@ -352,7 +353,7 @@ document.addEventListener('click', e => {
   if (t.closest('#toToday')) { sel = TODAY < START ? START : TODAY; wk = add(sel, -dow(sel)); drawWeek(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
-    const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.m}`;
+    const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.c || row.dataset.m}`;
     form[fk].feel = f.dataset.feel;
     row.querySelectorAll('[data-feel]').forEach(b => b.setAttribute('aria-checked', b === f));
     return;
@@ -366,8 +367,10 @@ document.addEventListener('click', e => {
       if (kgv === '' || rv === '') continue;
       const kg = Number(kgv), reps = Math.round(Number(rv));
       if (!(kg >= 0 && kg <= 500) || !(reps >= 1 && reps <= 300)) { msg.textContent = 'kg from 0 to 500, reps or seconds from 1 to 300'; return; }
-      Object.assign(form[`${sel}|${row.dataset.c}`], { kg, reps });
-      items.push({ lift: row.dataset.c, kg, reps });
+      const fc = form[`${sel}|${row.dataset.c}`];
+      if (!fc.feel) { msg.textContent = `How did ${NAME[row.dataset.c].toLowerCase()} feel? Tap easy, right or hard.`; return; }
+      Object.assign(fc, { kg, reps });
+      items.push({ lift: row.dataset.c, kg, reps, feel: fc.feel });
     }
     for (const row of card.querySelectorAll('.log-row:not(.log-c)')) {
       const fk = `${sel}|${row.dataset.l}`, kg = Number(row.querySelector('[name=kg]').value), reps = Math.round(Number(row.querySelector('[name=reps]').value));
