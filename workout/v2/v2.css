@@ -95,7 +95,6 @@
 .mv-h b.c { font-weight: 600; font-size: 15px; }
 
 /* what each answer does to next week */
-.mv .nx { flex-basis: 100%; margin-top: -2px; font-size: 12px; color: var(--muted); }
 /* the road plan table */
 .road-w { border-top: 1px solid var(--line); }
 .road td.done { color: var(--fg); }

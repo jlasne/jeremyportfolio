@@ -38,13 +38,14 @@ const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's', kg: 0, n: 30, body: true }, 'Dips, iso hold': { id: 'dip-iso', unit: 's', kg: 0, n: 30, body: true },
   'Bench, iso hold': { id: 'bench-iso', unit: 's', n: 30 }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
   'Hip thrust': { id: 'hip-thrust', unit: 'reps', n: 8 }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
+  [WRIST]: { id: 'wrist', label: 'Wrist warm-up', unit: 'reps', kg: 6, n: 15 }, [CORE]: { id: 'core', label: 'Core (gainage)', unit: 's', kg: 0, n: 60 },
 };
 /* the three lifting sessions of v2: T a complement I log, W a warm-up or finisher */
 const T = 't', W = 'w';
 const SESSION = {
-  fb1: { name: 'Full body 1', list: [[WRIST, W], ['Pull-up', M], ['Dips', M], ['Barbell row', T], [CORE, W]] },
-  fb2: { name: 'Full body 2', list: [[WRIST, W], ['Bench', M], ['Deadlift', M], ['Overhead press', T], [CORE, W]] },
-  legs: { name: 'Legs', list: [[WRIST, W], ['Squat', M], ['Pull-up, iso hold', T], ['Dips, iso hold', T], ['Bench, iso hold', T], ['Hip thrust', T], [CORE, W]] },
+  fb1: { name: 'Full body 1', list: [[WRIST, T], ['Pull-up', M], ['Dips', M], ['Barbell row', T], [CORE, T]] },
+  fb2: { name: 'Full body 2', list: [[WRIST, T], ['Bench', M], ['Deadlift', M], ['Overhead press', T], [CORE, T]] },
+  legs: { name: 'Legs', list: [[WRIST, T], ['Squat', M], ['Pull-up, iso hold', T], ['Dips, iso hold', T], ['Bench, iso hold', T], ['Hip thrust', T], [CORE, T]] },
 };
 const LIFT_DOW = { 'pull-up': 0, dip: 0, bench: 2, deadlift: 2, squat: 4 };
 /* the moves of mobility and core A and B: where they start and how they step */
@@ -71,7 +72,7 @@ function levelOf(m, k) {
   return v;
 }
 
-const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, n])) };
+const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, t.label || n])) };
 const FEEL = { easy: 2.5, right: 0, hard: -5 };
 const FEELS = [['easy', 'Easy'], ['right', 'Right'], ['hard', 'Hard']];
 const STEP = 1.25;
@@ -148,13 +149,6 @@ function targetFrom(l, s, k) {
   return { kg: round(repMax(l, s.base, h.at[w])), reps: h.reps[w], sets: WORK };
 }
 const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
-/* what next week's target becomes after each answer */
-function nextBy(l, k, kg, reps) {
-  const n = add(k, 7);
-  if (isTaper(k)) return `Next week: the test, ${kgText(l, targetOf(l, n).kg)}`;
-  if (isTest(k)) return 'Next week: a new block from the new max';
-  return 'Next week: ' + FEELS.map(([f, tx]) => { const s = { ...stateBefore(k)[l.id] }; apply(l, s, k, kg, reps, f); return `${tx.toLowerCase()} ${kgText(l, targetFrom(l, s, n).kg)}`; }).join(' · ');
-}
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 /* a complement (row, press, hip thrust, iso holds) works like the main lifts:
    the last weight, moved by how it felt (easy +2.5 kg, right the same, hard -5 kg) */
@@ -280,20 +274,19 @@ function liftCard(k, s) {
             <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
             <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}" placeholder="${t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
             ${feelBtns(f, n)}
-          </div><p class="nx">${nextBy(l, k, Number(f.kg) || t.kg, Number(f.reps) || t.reps)}</p></div>`;
+          </div></div>`;
       }
       const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), t = cTarget(tr, k), u = tr.unit === 's' ? 's' : 'reps';
       const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? t.kg ?? '', reps: e?.reps ?? t.n, feel: e?.feel || '' };
-      const kgNow = f.kg === '' ? null : Number(f.kg);
       return `<div class="mv log-row log-c" data-c="${tr.id}">
-        <div class="mv-h"><b>${esc(n)}</b><span class="goal">3 &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>
+        <div class="mv-h"><b>${esc(tr.label || n)}</b><span class="goal">3 &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>
         <div class="mv-in">
           <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="kg" aria-label="${esc(n)} kg"><span>kg</span></label>
           <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${t.n}" aria-label="${esc(n)} ${u === 's' ? 'seconds' : 'reps'}"><span>${u}</span></label>
           ${feelBtns(f, n)}
-        </div>${kgNow != null ? `<p class="nx">Next week: ${FEELS.map(([fv, tx]) => `${tx.toLowerCase()} ${ckg(tr, cMove(kgNow, fv))}`).join(' · ')}</p>` : ''}</div>`;
+        </div></div>`;
     }).join('')}
-    <p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>
+    ${rest.length ? `<p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>` : ''}
     <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
   </div>`;
 }
