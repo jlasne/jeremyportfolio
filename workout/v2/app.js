@@ -17,11 +17,11 @@
    3 × 3 at the weight of 7, 6, 5, 4 reps (long sets are out for them), so
    the 3rd set stays doable. Week 5 is the taper (2 × 2 at 80 %), week 6 the
    test. The answer after the working sets moves the curve
-   for that lift: hard lowers it by 5 kg (next week lighter than this one),
-   right keeps the plan, easy raises it by 2.5 kg. The test sets the new max, and the next block reads from it.
+   for that lift: easy raises the max the curve is read from by 2 %, right
+   keeps it, hard lowers it by 2 % (on a pull-up or a dip, the max with my body). The test sets the new max, and the next block reads from it.
    The iso holds, the barbell row, the overhead press and the hip thrust ask
-   the same easy, right or hard: easy adds 2.5 kg next week, right keeps the
-   weight, hard takes 5 kg off.
+   the same easy, right or hard: easy adds 2 % to the weight, right keeps it,
+   hard takes 2 % off (with no weight, the seconds or reps move instead).
    Mobility and core adapt the same way: each move asks how it felt, and the
    next session moves one step (reps, seconds or kettlebell): easy up, right
    the same, hard down. */
@@ -73,7 +73,7 @@ function levelOf(m, k) {
 }
 
 const NAME = { ...Object.fromEntries(LIFTS.map(l => [l.id, l.name])), ...Object.fromEntries(Object.entries(TRACK).map(([n, t]) => [t.id, t.label || n])) };
-const FEEL = { easy: 2.5, right: 0, hard: -5 };
+const FEEL = { easy: .02, right: 0, hard: -.02 };   /* how far one answer moves the curve */
 const FEELS = [['easy', 'Easy'], ['right', 'Right'], ['hard', 'Hard']];
 const STEP = 1.25;
 const KEY = 'workout.v2.log';
@@ -133,7 +133,7 @@ function bestV1(l) {
 function apply(l, s, k, kg, reps, feel) {
   if (reps <= 12) s.best = Math.max(s.best, est(l, kg, reps));   /* Epley holds up to about 12 reps */
   if (isTest(k)) s.base = s.best;
-  else if (!isTaper(k)) s.base = s.base + (FEEL[feel] || 0);
+  else if (!isTaper(k)) { const f = 1 + (FEEL[feel] || 0); s.base = l.body ? (BW + s.base) * f - BW : s.base * f; }
 }
 /* the state of every lift just before day k */
 function stateBefore(k) {
@@ -151,12 +151,14 @@ function targetFrom(l, s, k) {
 const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 /* a complement (row, press, hip thrust, iso holds) works like the main lifts:
-   the last weight, moved by how it felt (easy +2.5 kg, right the same, hard -5 kg) */
+   the last weight, moved by how it felt (easy +2 %, right the same, hard -2 %) */
 const ckg = (tr, kg) => `${tr.body && kg > 0 ? '+' : ''}${kg} kg`;
-const cMove = (kg, feel) => Math.max(0, kg + (FEEL[feel] || 0));
+const cMove = (v, feel, st) => Math.max(0, Math.round(v * (1 + (FEEL[feel] || 0)) / st) * st);
 function cTarget(tr, k) {
   const last = lastOf(tr.id, k);
-  return { kg: last ? cMove(last.kg, last.feel) : tr.kg, n: tr.n };
+  if (!last) return { kg: tr.kg, n: tr.n };
+  if (last.kg > 0) return { kg: cMove(last.kg, last.feel, 0.25), n: last.reps };
+  return { kg: 0, n: Math.max(1, cMove(last.reps, last.feel, 1)) };
 }
 
 /* ── drawing ────────────────────────────────────────────────────────── */
