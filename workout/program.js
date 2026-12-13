@@ -65,7 +65,7 @@ const DAILY = [
     ['Wrist flexor and extensor stretch', STR, '2 × 45 s each way']] },
   { name: 'Day 3: spine and full body', time: '15 min', list: [
     ['Cat-cow', STR, '2 × 10 slow reps'],
-    ['Thread the needle', STR, '2 × 45 s per side'],
+    ['Open book (upper back)', STR, '2 × 8 slow per side'],
     ['Supine spinal twist', STR, '2 × 45 s per side'],
     ['Cobra stretch', STR, '2 × 45 s'],
     ['Seated straddle stretch', STR, '2 × 45 s']] },
@@ -97,7 +97,7 @@ const VIDEO = {
   'Calf stretch on a wall': 'wall calf stretch', 'Doorway chest stretch': 'doorway chest stretch tutorial',
   'Child\'s pose with side reach (lats)': 'child pose side reach lat stretch', 'Cross-body shoulder stretch': 'cross body shoulder stretch',
   'Overhead triceps stretch': 'overhead triceps stretch', 'Wrist flexor and extensor stretch': 'wrist flexor extensor stretch',
-  'Cat-cow': 'cat cow stretch tutorial', 'Thread the needle': 'thread the needle stretch',
+  'Cat-cow': 'cat cow stretch tutorial', 'Open book (upper back)': 'open book thoracic rotation stretch',
   'Supine spinal twist': 'supine spinal twist stretch', 'Cobra stretch': 'cobra stretch tutorial', 'Seated straddle stretch': 'seated straddle stretch',
   'Dips': 'weighted dips proper form', 'Bench': 'bench press proper form', 'Pull-up': 'weighted pull up proper form',
   'Deadlift': 'deadlift proper form', 'Barbell row': 'barbell row proper form',
