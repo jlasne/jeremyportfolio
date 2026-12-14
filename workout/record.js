@@ -1,5 +1,7 @@
 /* jeremylasne.com/workout: the top sets of each week, given by hand in a
-   Claude Code chat and added here, one week per line. Each set is [kg, reps]; pull-up
+   Claude Code chat and added here, one week per line. A lift I do not
+   report in a past week means I did the same as before: the page repeats
+   my last set there, marked "same". Each set is [kg, reps]; pull-up
    and dips count the weight added. The page adds them to the log's sets:
    the maxes, the chart and the table read both. */
 export const RECORD = {
@@ -12,7 +14,8 @@ export const RECORD = {
   5: { 'pull-up': [[7.5, 9], [12.5, 7]], deadlift: [[80, 9]], dip: [[22.5, 9]], bench: [[72.5, 9], [75, 7]], squat: [[80, 9]] }, /* pull, 20 Nov */
   7: { 'pull-up': [[11.25, 9]], deadlift: [[90, 9], [95, 7]], /* pull, 5 Dec */
        dip: [[30, 7], [27.5, 9]], /* push, 7 Dec */
-       squat: [[82.5, 9]] }, /* legs */
+       squat: [[82.5, 9]], /* legs */
+       bench: [[72.5, 9]] },
   8: { 'pull-up': [[13.75, 7], [17.5, 5], [16.25, 7]], /* 12 Dec */
        dip: [[33.75, 7], [37.5, 5], [35, 7]] }, /* 14 Dec */
 };

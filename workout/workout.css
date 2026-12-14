@@ -209,3 +209,4 @@ h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.02
 .saved-t span { display: block; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .saved .chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--out); }
 .saved:hover .chev { transform: translateX(2px); }
+.maxtab td.same { color: var(--muted); font-weight: 500; }

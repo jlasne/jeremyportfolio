@@ -196,6 +196,11 @@ function drawMaxes() {
       if (w === WEEKS.length && FINAL[l.id]) return `<td class="goal goal-final" data-tip="My goal for the test day">${kgText(l, FINAL[l.id])} <small>goal</small></td>`;
       if (w === WEEKS.length && !m) return '<td class="goal">discovery</td>';
       if (w >= week && m && r) return `<td class="goal" data-tip="Theory for ${repsText(r)} from my max today">${kgText(l, goalFor(l, r))} <small>goal</small></td>`;
+      /* a past week with nothing reported: I did the same as my last set */
+      if (w < week && r) for (let v = w - 1; v >= 1; v--) {
+        const p = best(rows.filter(x => x.week === v), l.id);
+        if (p) return `<td class="same" data-tip="Not reported: the same as week ${v}">${kgText(l, p.kg)} <small>&times; ${p.reps}, same</small></td>`;
+      }
       return '<td><span class="dim">&middot;</span></td>';
     }).join('');
     return `<tr class="${w === week ? 'cur' : ''}"><th scope="row">W${w}<small>${r ? repsText(r) : 'Light'}</small></th>${cells}</tr>`;
