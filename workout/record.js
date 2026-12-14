@@ -14,7 +14,7 @@ export const RECORD = {
        dip: [[30, 7], [27.5, 9]], /* push, 7 Dec */
        squat: [[82.5, 9]] }, /* legs */
   8: { 'pull-up': [[13.75, 7], [17.5, 5], [16.25, 7]], /* 12 Dec */
-       dip: [[33.75, 7], [37.5, 5]] }, /* 14 Dec */
+       dip: [[33.75, 7], [37.5, 5], [35, 7]] }, /* 14 Dec */
 };
 
 /* the goals of the test day, week 11: one rep each. */
