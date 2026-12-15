@@ -127,6 +127,13 @@
 
   /* entrance */
   .rise { animation: rise .7s var(--out) both; animation-delay: calc(var(--d, 0) * 1ms); }
+  /* the photo is a coin: it flips on hover, and on tap */
+  .coin { display: block; width: max-content; padding: 0; margin: 0 0 18px; border: 0; background: none; font: inherit; cursor: pointer; perspective: 600px; -webkit-tap-highlight-color: transparent; }
+  .coin-in { display: grid; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
+  .coin .face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .coin .back { display: grid; place-items: center; transform: rotateY(180deg); background: var(--fg); color: var(--bg); font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+  .coin.on .coin-in { transform: rotateY(180deg); }
+  @media (hover: hover) { .coin:hover .coin-in { transform: rotateY(180deg); } .coin.on:hover .coin-in { transform: rotateY(360deg); } }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
 
@@ -157,7 +164,7 @@
 
   <main class="hero">
     <div class="intro">
-      <img class="face rise" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high">
+      <button class="coin rise" type="button" aria-label="Flip the coin"><span class="coin-in"><img class="face" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high"><span class="face back" aria-hidden="true">JL</span></span></button>
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
         <p><strong>I am the operator behind apps for wellness creators.</strong></p>
@@ -182,6 +189,7 @@
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
 <script>
+  document.querySelector(".coin").addEventListener("click", function () { this.classList.toggle("on"); });
   document.querySelector(".theme").addEventListener("click", function () {
     var d = document.documentElement, next = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
     d.setAttribute("data-theme", next);
