@@ -90,10 +90,6 @@
   .bio a.ln .lg.px { image-rendering: pixelated; }
   .bio a.u .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
   .bio a.u .lg.px { image-rendering: pixelated; }
-  .bio ul.stealth:last-child { margin-bottom: 0; }
-  .bio ul.stealth { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-  .bio ul.stealth li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 16px; line-height: 1.5; }
-  .bio ul.stealth i { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 5px; border: 1.5px dashed var(--muted); opacity: .6; }
 
   .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s, transform .15s var(--out); }
@@ -117,11 +113,11 @@
   .app:hover svg.chev { transform: translateX(2px); }
 
 
-  .cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--fg); color: var(--bg); text-decoration: none; transition: transform .2s var(--out), opacity .15s; }
+  .cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: transform .2s var(--out), opacity .15s; }
   .cta:hover { opacity: .92; }
   .cta:active { transform: scale(.98); }
-  .cta b { font-weight: 650; font-size: 15px; line-height: 1.35; }
-  .cta span { flex: none; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 16%, transparent); }
+  .cta b { font-weight: 500; font-size: 15px; line-height: 1.35; }
+  .cta span { flex: none; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: var(--tile); }
 
   footer { padding: 16px 0 calc(20px + var(--sb)); color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
 
@@ -168,11 +164,6 @@
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
         <p><strong>I am the operator behind apps for wellness creators.</strong></p>
-        <ul class="stealth">
-          <li><i aria-hidden="true"></i><span>Stealth health app with a 200k creator: in preview</span></li>
-          <li><i aria-hidden="true"></i><span>Niche fitness app with a 36k coach: building</span></li>
-          <li><i aria-hidden="true"></i><span>Niche wellness app with a 54k creator: structuring</span></li>
-        </ul>
       </div>
     </div>
 
