@@ -109,3 +109,12 @@
 .chart .real-d { fill: #f59e0b; stroke: var(--card); stroke-width: 2; }
 .lg-real { width: 12px !important; height: 12px !important; border-radius: 50%; background: #f59e0b; }
 .v2-leg { margin: 0 0 6px; }
+/* what the answers changed, under a logged session */
+.impact { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--tile); font-size: 14px; }
+.impact > b { display: block; margin-bottom: 6px; font-size: 13px; color: var(--fg2); }
+.impact ul { display: grid; gap: 5px; }
+.impact li { line-height: 1.45; }
+.impact small { color: var(--muted); font-size: 12px; }
+.fe { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+.fe.f-easy { background: #16a34a; } .fe.f-right { background: var(--link); } .fe.f-hard { background: #dc2626; }
+:root[data-theme="dark"] .fe.f-right { color: #0f1013; }

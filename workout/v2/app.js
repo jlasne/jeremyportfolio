@@ -170,6 +170,34 @@ let sel = TODAY < START ? START : TODAY;
 let wk = add(sel, -dow(sel));                     /* the Monday of the week shown */
 const form = {};                                  /* what is being typed, per day and lift or move */
 const short = k => `${DOW[dow(k)].slice(0, 3)} ${dateOf(k).getDate()} ${MON[dateOf(k).getMonth()]}`;
+/* what the answers of a logged session changed in the next one, one line each:
+   next week's target, and how far it sits from the plan ("right") */
+const TRACK_ID = Object.fromEntries(Object.values(TRACK).map(t => [t.id, t]));
+const sign = (v, u) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100) / 100)} ${u}`;
+function impactOf(k) {
+  const n = add(k, 7), out = [];
+  for (const e of entries().filter(x => x.day === k && x.feel).sort((a, b) => (LIFT.get(b.lift) ? 1 : 0) - (LIFT.get(a.lift) ? 1 : 0))) {
+    const fl = `<span class="fe f-${e.feel}">${e.feel}</span>`;
+    if (e.move) {
+      const m = MOVE[e.move], v = levelOf(m, n);
+      out.push(`<li><b>${esc(m.label)}</b> ${fl} → next: ${esc(m.txt(v))} <small>${v === e.v ? '(the same)' : v > e.v ? '(one step up)' : '(one step down)'}</small></li>`);
+    } else if (LIFT.get(e.lift)) {
+      const l = LIFT.get(e.lift);
+      if (isTaper(k)) { out.push(`<li><b>${l.name}</b> ${fl} → next: the test, ${kgText(l, targetOf(l, n).kg)} <small>(the taper moves nothing)</small></li>`); continue; }
+      if (isTest(k)) { out.push(`<li><b>${l.name}</b> ${fl} → next: a new block from the new max</li>`); continue; }
+      const t = targetOf(l, n), s0 = { ...stateBefore(k)[l.id] };
+      apply(l, s0, k, e.kg, e.reps || 1, 'right');
+      const p0 = targetFrom(l, s0, n), d = t.kg - p0.kg;
+      out.push(`<li><b>${l.name}</b> ${fl} → next ${short(n)}: ${t.sets} &times; ${t.reps} at ${kgText(l, t.kg)} <small>(${d ? `${sign(d, 'kg')} on the plan` : 'as planned'})</small></li>`);
+    } else if (TRACK_ID[e.lift]) {
+      const tr = TRACK_ID[e.lift], t = cTarget(tr, n), u = tr.unit === 's' ? 's' : 'reps';
+      const dk = t.kg - e.kg, dn = t.n - e.reps;
+      out.push(`<li><b>${esc(NAME[e.lift])}</b> ${fl} → next: ${t.n}${u === 's' ? ' s' : ' reps'} at ${ckg(tr, t.kg)} <small>(${dk ? sign(dk, 'kg') : dn ? sign(dn, u === 's' ? 's' : dn === 1 || dn === -1 ? 'rep' : 'reps') : 'the same'})</small></li>`);
+    }
+  }
+  return out.length ? `<div class="impact"><b>What your answers changed</b><ul>${out.join('')}</ul></div>` : '';
+}
+
 const feelBtns = (f, label) => `<div class="feel" role="radiogroup" aria-label="How did ${esc(label)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div>`;
 
 function drawHead() {
@@ -219,7 +247,7 @@ function drawProg() {
   const take = (l, kg, reps) => {
     if (reps <= 12) best[l.id] = Math.max(best[l.id] ?? 0, est(l, kg, reps));
     const h = wk[l.id];
-    if (!h || kg > h.kg || (kg === h.kg && reps > h.reps)) wk[l.id] = { kg, reps };
+    if (reps === 1 && (!h || kg > h.kg)) wk[l.id] = { kg, reps };   /* the weight lifted: singles only */
   };
   const close = (t, w) => { Object.assign(lift, wk); pts.push({ t, w, v: { ...best }, r: { ...lift }, fresh: { ...wk } }); wk = {}; };
   for (const w of v1) {
@@ -235,7 +263,7 @@ function drawProg() {
   const val = p => prog === 'total' ? LIFTS.reduce((s, l) => s + (p.v[l.id] || 0), 0) : p.v[prog] || 0;
   const l = prog === 'total' ? null : LIFT.get(prog);
   /* the weight lifted: one lift's heaviest set, or the 5 of them added up */
-  const real = p => l ? (p.fresh[l.id] ? p.fresh[l.id].kg : null) : (LIFTS.every(x => p.r[x.id]) ? LIFTS.reduce((s, x) => s + p.r[x.id].kg, 0) : null);
+  const real = p => l ? (p.fresh[l.id] ? p.fresh[l.id].kg : null) : (Object.keys(p.fresh).length && LIFTS.every(x => p.r[x.id]) ? LIFTS.reduce((s, x) => s + p.r[x.id].kg, 0) : null);
   const realTip = p => l ? `${p.w}: lifted ${kgText(l, p.fresh[l.id].kg)} × ${p.fresh[l.id].reps}` : `${p.w}: lifted ${LIFTS.map(x => `${x.name} ${kgText(x, p.r[x.id].kg)} × ${p.r[x.id].reps}${p.fresh[x.id] ? '' : ' (same)'}`).join(', ')}`;
   const rp = pts.filter(p => real(p) != null);
   const T1 = Math.max(11 + 11, 11 + now + 3), box = $('prog');
@@ -306,6 +334,7 @@ function liftCard(k, s) {
         </div></div>`;
     }).join('')}
     ${rest.length ? `<p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>` : ''}
+    ${logged.length ? impactOf(k) : ''}
     <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
   </div>`;
 }
@@ -327,6 +356,7 @@ function listCard(k, s) {
         <div class="mv-h"><b>${esc(m.label)}</b><span class="goal">${esc(m.txt(v))}</span>${vid(n)}</div>
         <div class="mv-in">${feelBtns(f, m.label)}</div></div>`;
     }).join('')}
+    ${logged.length ? impactOf(k) : ''}
     <div class="sess-f"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
   </div>`;
 }
@@ -393,7 +423,7 @@ document.addEventListener('click', e => {
     }
     save(sel, s, items);
     drawAll();
-    const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved. The next targets moved.';
+    const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved.';
     return;
   }
   const sm = t.closest('[data-savem]');
@@ -406,7 +436,7 @@ document.addEventListener('click', e => {
     }
     save(sel, s, items);
     drawAll();
-    const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved. The next session moved.';
+    const m2 = document.querySelector(`[data-msg="${s}"]`); if (m2) m2.textContent = 'Saved.';
     return;
   }
   const dn = t.closest('[data-done]');
