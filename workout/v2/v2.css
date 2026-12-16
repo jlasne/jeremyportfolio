@@ -118,3 +118,10 @@
 .fe { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
 .fe.f-easy { background: #16a34a; } .fe.f-right { background: var(--link); } .fe.f-hard { background: #dc2626; }
 :root[data-theme="dark"] .fe.f-right { color: #0f1013; }
+/* the strip of 10 days: scrolls on a phone; days to come are suggestions */
+.wk-h { justify-content: center; min-height: 32px; }
+.wk-d { grid-template-columns: repeat(10, minmax(56px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+.wk-d::-webkit-scrollbar { display: none; }
+.wd.sug .wd-s { font-weight: 500; font-style: italic; color: var(--muted); }
+.wd.sel.sug .wd-s { color: color-mix(in srgb, var(--bg) 75%, transparent); }
+.pick { margin: 0 0 12px; }

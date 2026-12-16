@@ -10,7 +10,7 @@
 export const START = '2027-01-04';
 
 export const LOG = [
-  // sessions: fb1 (Mon), fb2 (Wed), legs (Fri), mob-a (Tue), mob-b (Sat), stretch
+  // sessions: fb1, fb2, legs, mob-a, mob-b, stretch (any day: the app suggests, I choose)
   // { day: '2027-01-04', session: 'fb1', lift: 'pull-up', kg: 15, reps: 6, feel: 'right' },
   // { day: '2027-01-04', session: 'fb1', lift: 'row', kg: 50, reps: 8 },
   // { day: '2027-01-05', session: 'mob-a', move: 'side-plank', v: 45, feel: 'easy' },

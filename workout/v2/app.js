@@ -1,10 +1,13 @@
 /* jeremylasne.com/workout/v2: the app after the 11 weeks.
 
-   A calendar that plans itself: full body 1 (pull-up, dips, barbell row) on
-   Monday, full body 2 (bench, deadlift, overhead press) on Wednesday, legs
-   (squat, the iso holds, hip thrust) on Friday, mobility and core A (home)
-   on Tuesday and B (gym) on Saturday, 15 minutes of stretching every day in
-   3 routines that rotate.
+   A plan that suggests, not a fixed week. Lifting turns full body 1
+   (pull-up, dips, barbell row), full body 2 (bench, deadlift, overhead
+   press), legs (squat, the iso holds, hip thrust), with a rest day between
+   two lifting days and 3 of them at most in 7 days. Mobility and core A
+   (home) and B (gym) take turns on the days between, 2 at most in 7 days.
+   Stretching every day, 15 minutes, in 3 routines that rotate. The days
+   done show what I logged; the days to come, what fits next. A block counts
+   the sessions done, not the calendar: a missed day moves the plan.
 
    Every test comes after a taper: a light week, so the max is tried fresh.
 
@@ -47,7 +50,7 @@ const SESSION = {
   fb2: { name: 'Full body 2', list: [[WRIST, T], ['Bench', M], ['Deadlift', M], ['Overhead press', T], [CORE, T]] },
   legs: { name: 'Legs', list: [[WRIST, T], ['Squat', M], ['Pull-up, iso hold', T], ['Dips, iso hold', T], ['Bench, iso hold', T], ['Hip thrust', T], [CORE, T]] },
 };
-const LIFT_DOW = { 'pull-up': 0, dip: 0, bench: 2, deadlift: 2, squat: 4 };
+const LIFT_SES = { 'pull-up': 'fb1', dip: 'fb1', bench: 'fb2', deadlift: 'fb2', squat: 'legs' };
 /* the moves of mobility and core A and B: where they start and how they step */
 const KB = [8, 10, 12, 14, 16, 20, 24, 28, 32];   /* kettlebells */
 const MOVES = {
@@ -91,26 +94,39 @@ const dow = k => (dateOf(k).getDay() + 6) % 7;            /* Monday 0 */
 const round = v => Math.round(v / STEP) * STEP;
 const TODAY = keyOf(new Date());
 
-/* ── the plan of a day ──────────────────────────────────────────────── */
-const LIFT_DAY = { 0: 'fb1', 2: 'fb2', 4: 'legs' };
-const MOB_DAY = { 1: 'mob-a', 5: 'mob-b' };
+/* ── the plan: what fits next ─────────────────────────────────────── */
+const ROT = ['fb1', 'fb2', 'legs'], MOBS = ['mob-a', 'mob-b'];
 const MOB = { 'mob-a': EXTRA[0], 'mob-b': EXTRA[1] };
-
-const weekIdx = k => Math.floor(diff(START, k) / 7);       /* 0: block 1, week 1 */
-const blockOf = k => Math.floor(weekIdx(k) / 6) + 1;
-const wib = k => ((weekIdx(k) % 6) + 6) % 6;               /* week in its block, 0 to 5 */
-const isTest = k => wib(k) === 5;
-const isTaper = k => wib(k) === 4;
 const started = k => k >= START;
-function planOf(k) {
-  const out = [];
-  if (started(k) && LIFT_DAY[dow(k)]) out.push(LIFT_DAY[dow(k)]);
-  if (started(k) && MOB_DAY[dow(k)]) out.push(MOB_DAY[dow(k)]);
-  out.push('stretch');
-  return out;
-}
 const stretchOf = k => DAILY[((diff(START, k) % 3) + 3) % 3];
 const LABEL = { fb1: 'Full 1', fb2: 'Full 2', legs: 'Legs', 'mob-a': 'Core A', 'mob-b': 'Core B', stretch: 'Stretch' };
+const pick = {};   /* a day to come I set myself: a session, or 'rest' */
+/* from START to `to`: the days done as logged, the days to come as suggested.
+   Lifting needs a rest day since the last one and fewer than 3 in the last 7
+   days; mobility and core fill a day between, fewer than 2 in 7 days. */
+function schedule(to) {
+  const out = {}, all = entries(), lifts = [], mobs = [];
+  let nextLift = 'fb1', nextMob = 'mob-a';
+  for (let d = START; d <= to; d = add(d, 1)) {
+    const done = [...new Set(all.filter(e => e.day === d).map(e => e.session))].filter(x => x !== 'stretch');
+    let p;
+    if (done.length || d < TODAY) p = done;
+    else if (pick[d]) p = pick[d] === 'rest' ? [] : [pick[d]];
+    else {
+      const gapL = lifts.length ? diff(lifts[lifts.length - 1], d) : 9, inL = lifts.filter(x => diff(x, d) < 7).length;
+      const gapM = mobs.length ? diff(mobs[mobs.length - 1], d) : 9, inM = mobs.filter(x => diff(x, d) < 7).length;
+      p = gapL >= 2 && inL < 3 ? [nextLift] : gapM >= 2 && inM < 2 ? [nextMob] : [];
+    }
+    for (const x of p) {
+      if (ROT.includes(x)) { lifts.push(d); nextLift = ROT[(ROT.indexOf(x) + 1) % 3]; }
+      if (MOBS.includes(x)) { mobs.push(d); nextMob = MOBS[(MOBS.indexOf(x) + 1) % 2]; }
+    }
+    out[d] = { s: p, done: done.length > 0 };
+  }
+  return out;
+}
+let SCHED = {};
+const planOf = k => [...(started(k) ? SCHED[k]?.s || [] : []), 'stretch'];
 
 /* ── the log: the chat's lines, then the phone's on top ─────────────── */
 const local = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch { return []; } })();
@@ -128,27 +144,35 @@ function bestV1(l) {
   for (const w of Object.values(RECORD)) for (const [kg, reps] of w[l.id] || []) b = Math.max(b, est(l, kg, reps));
   return b;
 }
-/* one top set moves the state of its lift: the best estimate, and the
-   training max by the feeling (the taper leaves it, the test resets it) */
-function apply(l, s, k, kg, reps, feel) {
+/* one session of a lift moves its state: the best estimate, the max the
+   curve is read from (by the feeling; the taper leaves it, the test resets
+   it) and n, the sessions done: n % 6 is the week of the block */
+function apply(l, s, kg, reps, feel) {
+  const w = s.n % 6;
   if (reps <= 12) s.best = Math.max(s.best, est(l, kg, reps));   /* Epley holds up to about 12 reps */
-  if (isTest(k)) s.base = s.best;
-  else if (!isTaper(k)) { const f = 1 + (FEEL[feel] || 0); s.base = l.body ? (BW + s.base) * f - BW : s.base * f; }
+  if (w === 5) s.base = s.best;
+  else if (w !== 4) { const f = 1 + (FEEL[feel] || 0); s.base = l.body ? (BW + s.base) * f - BW : s.base * f; }
+  s.n++;
 }
 /* the state of every lift just before day k */
 function stateBefore(k) {
-  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, base: b }]; }));
-  for (const e of entries()) if (e.lift && e.day < k && st[e.lift]) apply(LIFT.get(e.lift), st[e.lift], e.day, e.kg, e.reps || 1, e.feel);
+  const st = Object.fromEntries(LIFTS.map(l => { const b = bestV1(l); return [l.id, { best: b, base: b, n: 0 }]; }));
+  for (const e of entries()) if (e.lift && e.day < k && st[e.lift]) apply(LIFT.get(e.lift), st[e.lift], e.kg, e.reps || 1, e.feel);
   return st;
 }
-/* the target of a lift on day k, from its state */
-function targetFrom(l, s, k) {
-  if (isTest(k)) return { kg: Math.ceil(s.base / STEP) * STEP, reps: 1, sets: 1, test: true };
-  if (isTaper(k)) return { kg: round(repMax(l, s.base, 2) * .8), reps: 2, sets: 2, taper: true };
-  const h = HEAVY[l.id], w = wib(k);
+/* the next target of a lift, from its state */
+function targetFrom(l, s) {
+  const w = s.n % 6;
+  if (w === 5) return { kg: Math.ceil(s.base / STEP) * STEP, reps: 1, sets: 1, test: true };
+  if (w === 4) return { kg: round(repMax(l, s.base, 2) * .8), reps: 2, sets: 2, taper: true };
+  const h = HEAVY[l.id];
   return { kg: round(repMax(l, s.base, h.at[w])), reps: h.reps[w], sets: WORK };
 }
-const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id], k);
+const targetOf = (l, k) => targetFrom(l, stateBefore(k)[l.id]);
+/* where the plan stands: the block and week of the lift furthest behind */
+function where(k) { const n = Math.min(...Object.values(stateBefore(k)).map(x => x.n)); return { block: Math.floor(n / 6) + 1, week: n % 6 + 1 }; }
+/* the next day a session is planned after k */
+const nextOf = (s, k) => Object.keys(SCHED).find(d => d > k && SCHED[d].s.includes(s)) || add(k, 7);
 const lastOf = (id, k) => [...entries()].reverse().find(e => e.lift === id && e.day < k);
 /* a complement (row, press, hip thrust, iso holds) works like the main lifts:
    the last weight, moved by how it felt (easy +2 %, right the same, hard -2 %) */
@@ -166,8 +190,8 @@ function cTarget(tr, k) {
 }
 
 /* ── drawing ────────────────────────────────────────────────────────── */
-let sel = TODAY < START ? START : TODAY;
-let wk = add(sel, -dow(sel));                     /* the Monday of the week shown */
+const ANCHOR = TODAY < START ? START : TODAY;   /* the strip shows 3 days before it and 6 after */
+let sel = ANCHOR;
 const form = {};                                  /* what is being typed, per day and lift or move */
 const short = k => `${DOW[dow(k)].slice(0, 3)} ${dateOf(k).getDate()} ${MON[dateOf(k).getMonth()]}`;
 /* what the answers of a logged session changed in the next one, one line each:
@@ -175,22 +199,22 @@ const short = k => `${DOW[dow(k)].slice(0, 3)} ${dateOf(k).getDate()} ${MON[date
 const TRACK_ID = Object.fromEntries(Object.values(TRACK).map(t => [t.id, t]));
 const sign = (v, u) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100) / 100)} ${u}`;
 function impactOf(k) {
-  const n = add(k, 7), out = [];
+  const out = [];
   for (const e of entries().filter(x => x.day === k && x.feel).sort((a, b) => (LIFT.get(b.lift) ? 1 : 0) - (LIFT.get(a.lift) ? 1 : 0))) {
     const fl = `<span class="fe f-${e.feel}">${e.feel}</span>`;
     if (e.move) {
-      const m = MOVE[e.move], v = levelOf(m, n);
+      const n = nextOf(e.session, k), m = MOVE[e.move], v = levelOf(m, n);
       out.push(`<li><b>${esc(m.label)}</b> ${fl} → next: ${esc(m.txt(v))} <small>${v === e.v ? '(the same)' : v > e.v ? '(one step up)' : '(one step down)'}</small></li>`);
     } else if (LIFT.get(e.lift)) {
-      const l = LIFT.get(e.lift);
-      if (isTaper(k)) { out.push(`<li><b>${l.name}</b> ${fl} → next: the test, ${kgText(l, targetOf(l, n).kg)} <small>(the taper moves nothing)</small></li>`); continue; }
-      if (isTest(k)) { out.push(`<li><b>${l.name}</b> ${fl} → next: a new block from the new max</li>`); continue; }
+      const l = LIFT.get(e.lift), n = nextOf(e.session, k), w = stateBefore(k)[l.id].n % 6;
+      if (w === 4) { out.push(`<li><b>${l.name}</b> ${fl} → next: the test, ${kgText(l, targetOf(l, n).kg)} <small>(the taper moves nothing)</small></li>`); continue; }
+      if (w === 5) { out.push(`<li><b>${l.name}</b> ${fl} → next: a new block from the new max</li>`); continue; }
       const t = targetOf(l, n), s0 = { ...stateBefore(k)[l.id] };
-      apply(l, s0, k, e.kg, e.reps || 1, 'right');
-      const p0 = targetFrom(l, s0, n), d = t.kg - p0.kg;
+      apply(l, s0, e.kg, e.reps || 1, 'right');
+      const p0 = targetFrom(l, s0), d = t.kg - p0.kg;
       out.push(`<li><b>${l.name}</b> ${fl} → next ${short(n)}: ${t.sets} &times; ${t.reps} at ${kgText(l, t.kg)} <small>(${d ? `${sign(d, 'kg')} on the plan` : 'as planned'})</small></li>`);
     } else if (TRACK_ID[e.lift]) {
-      const tr = TRACK_ID[e.lift], t = cTarget(tr, n), u = tr.unit === 's' ? 's' : 'reps';
+      const n = nextOf(e.session, k), tr = TRACK_ID[e.lift], t = cTarget(tr, n), u = tr.unit === 's' ? 's' : 'reps';
       const dk = t.kg - e.kg, dn = t.n - e.reps;
       out.push(`<li><b>${esc(NAME[e.lift])}</b> ${fl} → next: ${t.n}${u === 's' ? ' s' : ' reps'} at ${ckg(tr, t.kg)} <small>(${dk ? sign(dk, 'kg') : dn ? sign(dn, u === 's' ? 's' : dn === 1 || dn === -1 ? 'rep' : 'reps') : 'the same'})</small></li>`);
     }
@@ -201,38 +225,46 @@ function impactOf(k) {
 const feelBtns = (f, label) => `<div class="feel" role="radiogroup" aria-label="How did ${esc(label)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div>`;
 
 function drawHead() {
+  const w = where(add(TODAY, 1));
   $('status').textContent = started(TODAY)
-    ? `Block ${blockOf(TODAY)}, week ${wib(TODAY) + 1} of 6`
+    ? `Block ${w.block}, week ${w.week} of 6`
     : `Starts ${short(START)}, after the max test of week 11`;
 }
 
-/* the road plan: the dates to the next test, then the block week by week.
-   A week done shows what I lifted; a week to come, its target if every
-   answer is "right" (+1.25 kg a week). */
+/* the road plan: when the taper and the test should come with the plan as
+   suggested, then the block of each lift, session by session. A session done
+   shows what I lifted; a session to come, its target if every answer is right. */
 function drawTrip() {
-  const test11 = add(START, -7), from = TODAY < START ? START : TODAY;
-  const block = Math.max(0, Math.floor(weekIdx(from) / 6)), b0 = add(START, block * 42), test = add(b0, 35);
+  const test11 = add(START, -7), from = ANCHOR, st0 = stateBefore(from), cnt = Object.fromEntries(LIFTS.map(l => [l.id, st0[l.id].n]));
+  /* each lift's taper and test of its current block, along the plan */
+  const goal = Object.fromEntries(LIFTS.map(l => [l.id, Math.floor(cnt[l.id] / 6) * 6])), tp = {}, ts = {};
+  for (const d of Object.keys(SCHED).filter(d => d >= from)) for (const l of LIFTS) if (SCHED[d].s.includes(LIFT_SES[l.id]) && !(d < TODAY)) {
+    const i = cnt[l.id]++;
+    if (i === goal[l.id] + 4) tp[l.id] = d;
+    if (i === goal[l.id] + 5) ts[l.id] = d;
+  }
+  const taper = Object.values(tp).sort()[0] || null, test = Object.values(ts).sort().pop() || null;
   const rows = [];
   if (TODAY < test11) rows.push([TODAY, `Now: the 11 weeks, week ${WEEK}`]);
   if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks'], [START, 'v2 starts']);
-  rows.push([add(test, -7), 'Taper: 2 × 2 at 80 %'], [test, 'Max test of the 5 lifts'], [add(test, 7), 'Next block, from the new max']);
+  if (taper) rows.push([taper, 'Taper starts: 2 × 2 at 80 %']);
+  if (test) rows.push([test, 'Max test done for the 5 lifts (about)']);
   $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
 
-  const order = ['pull-up', 'dip', 'bench', 'deadlift', 'squat'].map(id => LIFT.get(id));
-  const sim = stateBefore(b0), all = entries();
-  const body = Array.from({ length: 6 }, (_, w) => {
-    const mon = add(b0, w * 7);
-    const cells = order.map(l => {
-      const k = add(mon, LIFT_DOW[l.id]), s = sim[l.id], t = targetFrom(l, s, k);
-      const e = all.find(x => x.lift === l.id && x.day === k);
-      if (e) { apply(l, s, k, e.kg, e.reps || 1, e.feel); return `<td class="done f-${e.feel || ''}">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`; }
-      apply(l, s, k, t.kg, t.reps, 'right');
-      return `<td>${kgText(l, t.kg)} <small>&times; ${t.reps}</small></td>`;
-    }).join('');
-    const kind = w === 4 ? 'Taper' : w === 5 ? 'Test' : `Week ${w + 1}`;
-    return `<tr class="${TODAY >= mon && TODAY < add(mon, 7) ? 'cur' : ''}"><th scope="row">${kind}<small>${dateOf(mon).getDate()} ${MON[dateOf(mon).getMonth()]}</small></th>${cells}</tr>`;
-  }).join('');
-  $('road').innerHTML = `<caption class="sr-only">Block ${block + 1}, week by week</caption><thead><tr><th scope="col">Block ${block + 1}</th>${order.map(l => `<th scope="col">${l.name}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
+  const order = ['pull-up', 'dip', 'bench', 'deadlift', 'squat'].map(id => LIFT.get(id)), all = entries();
+  const cols = order.map(l => {
+    const ls = all.filter(e => e.lift === l.id), b = Math.floor(st0[l.id].n / 6) * 6, out = [];
+    const s = { ...stateBefore(START)[l.id] };
+    for (let i = 0; i < b + 6; i++) {
+      const t = targetFrom(l, s), e = ls[i];
+      if (e) { if (i >= b) out.push(`<td class="done f-${e.feel || ''}">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`); apply(l, s, e.kg, e.reps || 1, e.feel); }
+      else { if (i >= b) out.push(`<td>${t.sets} &times; ${t.reps} <small>at ${kgText(l, t.kg)}</small></td>`); apply(l, s, t.kg, t.reps, 'right'); }
+    }
+    return out;
+  });
+  const cur = where(add(TODAY, 1));
+  const body = Array.from({ length: 6 }, (_, w) => `<tr class="${started(TODAY) && w === cur.week - 1 ? 'cur' : ''}"><th scope="row">${w === 4 ? 'Taper' : w === 5 ? 'Test' : `Week ${w + 1}`}</th>${cols.map(c => c[w]).join('')}</tr>`).join('');
+  $('road').innerHTML = `<caption class="sr-only">Block ${cur.block}, session by session</caption><thead><tr><th scope="col">Block ${cur.block}</th>${order.map(l => `<th scope="col">${l.name}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
 }
 
 /* the estimated max, week by week: the 11 weeks (record.js), then v2.
@@ -254,7 +286,7 @@ function drawProg() {
     for (const l of LIFTS) for (const [kg, reps] of RECORD[w][l.id] || []) take(l, kg, reps);
     close(w - 1, `W${w}`);
   }
-  const now = started(TODAY) ? weekIdx(TODAY) : -1;
+  const now = started(TODAY) ? Math.floor(diff(START, TODAY) / 7) : -1;
   for (let i = 0; i <= now; i++) {
     const a = add(START, i * 7), b = add(a, 7);
     for (const e of entries()) if (e.lift && LIFT.get(e.lift) && e.day >= a && e.day < b) take(LIFT.get(e.lift), e.kg, e.reps || 1);
@@ -273,7 +305,7 @@ function drawProg() {
   const x = t => L + t / T1 * (Wd - L - R), y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
   const gap = (hi - lo) / step > 5 ? step * 2 : step, ticks = [];
   for (let v = Math.ceil(lo / gap) * gap; v <= hi; v += gap) ticks.push(v);
-  const tests = [[10, 'Test'], [16, 'Test'], [22, 'Test']].filter(([t]) => t <= T1);
+  const tests = [[10, 'Test']];
   const fmt = v => l ? kgText(l, Math.round(v * 2) / 2) : `${Math.round(v * 2) / 2} kg`;
   const last = pts[pts.length - 1];
   box.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Estimated max, week by week">
@@ -297,13 +329,16 @@ function drawMaxes() {
   $('totalV').textContent = `${Math.round(total * 2) / 2} kg`;
 }
 
+/* the strip: the last 3 days, today and the next 6; done days solid, the
+   days to come as suggestions */
 function drawWeek() {
-  $('wkT').textContent = started(wk) || started(add(wk, 6)) ? `Week of ${dateOf(wk).getDate()} ${MON[dateOf(wk).getMonth()]} · block ${blockOf(wk)}, week ${wib(wk) + 1}` : `Week of ${dateOf(wk).getDate()} ${MON[dateOf(wk).getMonth()]}`;
-  $('wkDays').innerHTML = Array.from({ length: 7 }, (_, i) => {
-    const k = add(wk, i), p = planOf(k).filter(x => x !== 'stretch'), done = planOf(k).some(x => doneOn(k, x));
-    return `<button type="button" class="wd${k === sel ? ' sel' : ''}${k === TODAY ? ' today' : ''}" data-k="${k}">
-      <span class="wd-d">${DOW[i].slice(0, 1)}</span><b>${dateOf(k).getDate()}</b><span class="wd-s">${p.length ? LABEL[p[0]] : '·'}</span>${done ? '<i class="cal-ok"></i>' : ''}</button>`;
+  $('wkT').textContent = TODAY < START ? `v2 starts ${short(START)}` : 'Last 3 days, the next 6';
+  $('wkDays').innerHTML = Array.from({ length: 10 }, (_, i) => {
+    const k = add(ANCHOR, i - 3), p = planOf(k).filter(x => x !== 'stretch'), done = SCHED[k]?.done || (doneOn(k, 'stretch') && k < START);
+    return `<button type="button" class="wd${k === sel ? ' sel' : ''}${k === TODAY ? ' today' : ''}${k > TODAY || (k === TODAY && !done) ? ' sug' : ''}" data-k="${k}">
+      <span class="wd-d">${DOW[dow(k)].slice(0, 1)}</span><b>${dateOf(k).getDate()}</b><span class="wd-s">${p.length ? p.map(x => LABEL[x]).join(' + ') : k < TODAY || k < START ? '·' : 'Rest'}</span>${SCHED[k]?.done ? '<i class="cal-ok"></i>' : ''}</button>`;
   }).join('');
+  const on = document.querySelector('.wd.sel'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
 function liftCard(k, s) {
@@ -364,7 +399,10 @@ function listCard(k, s) {
 function drawDay() {
   const k = sel;
   $('dayT').textContent = `${DOW[dow(k)]} ${dateOf(k).getDate()} ${MONTH[dateOf(k).getMonth()]}${k === TODAY ? ', today' : ''}`;
-  $('dayBody').innerHTML = planOf(k).map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
+  const open = started(k) && k >= TODAY && !SCHED[k]?.done;
+  const now = planOf(k).filter(x => x !== 'stretch');
+  const chooser = open ? `<div class="chips pick" aria-label="Do another session">${[...ROT, ...MOBS, 'rest'].map(x => `<button type="button" class="chip" data-pick="${x}" aria-pressed="${x === 'rest' ? !now.length : now.includes(x)}">${x === 'rest' ? 'Rest' : LABEL[x]}</button>`).join('')}</div>` : '';
+  $('dayBody').innerHTML = chooser + planOf(k).map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
 }
 
 function drawSync() {
@@ -373,7 +411,7 @@ function drawSync() {
   $('copy').disabled = !n;
 }
 
-function drawAll() { drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
+function drawAll() { SCHED = schedule(add(ANCHOR, 120)); drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
 
 /* ── actions ────────────────────────────────────────────────────────── */
 function save(k, s, items) {
@@ -390,9 +428,9 @@ document.addEventListener('click', e => {
   if (pc) { prog = pc.dataset.prog; drawProg(); return; }
   const d = t.closest('.wd');
   if (d) { sel = d.dataset.k; drawWeek(); drawDay(); return; }
-  const nav = t.closest('[data-nav]');
-  if (nav) { wk = add(wk, 7 * +nav.dataset.nav); sel = add(wk, Math.min(dow(sel), 6)); drawWeek(); drawDay(); return; }
-  if (t.closest('#toToday')) { sel = TODAY < START ? START : TODAY; wk = add(sel, -dow(sel)); drawWeek(); drawDay(); return; }
+  const pk = t.closest('[data-pick]');
+  if (pk) { pick[sel] = pk.dataset.pick; drawAll(); return; }
+  if (t.closest('#toToday')) { sel = ANCHOR; drawWeek(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
     const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.c || row.dataset.m}`;
