@@ -77,6 +77,20 @@
       </div>
     </section>
 
+    <section class="blk rise" style="--d:200" aria-labelledby="run-t">
+      <div class="blk-h"><h2 id="run-t">Runs</h2><span id="runSum">&nbsp;</span></div>
+      <div class="card sess">
+        <div class="mv-in run-in">
+          <label class="mini"><input type="date" id="runDay" aria-label="Day"></label>
+          <label class="mini"><input type="number" inputmode="decimal" step="0.01" min="0" id="runKm" placeholder="0" aria-label="Distance"><span>km</span></label>
+          <label class="mini"><input type="text" inputmode="decimal" id="runPace" placeholder="5:30" aria-label="Pace"><span>/km</span></label>
+          <label class="mini"><input type="number" inputmode="numeric" step="1" min="0" id="runD" placeholder="0" aria-label="Elevation gain"><span>m D+</span></label>
+          <button type="button" class="btn" id="runSave">Save</button><span class="msg" id="runMsg"></span>
+        </div>
+        <div class="table-wrap"><table class="maxtab"><thead><tr><th scope="col">Day</th><th scope="col">Distance</th><th scope="col">Pace</th><th scope="col">D+</th><th scope="col">Time</th></tr></thead><tbody id="runList"></tbody></table></div>
+      </div>
+    </section>
+
     <section class="blk rise" style="--d:220" aria-labelledby="max-t">
       <div class="blk-h"><h2 id="max-t">Maxes</h2><span id="totalV">&nbsp;</span></div>
       <ul class="card mx" id="maxes"></ul>

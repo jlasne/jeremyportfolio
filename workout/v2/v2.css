@@ -125,3 +125,6 @@
 .wd.sug .wd-s { font-weight: 500; font-style: italic; color: var(--muted); }
 .wd.sel.sug .wd-s { color: color-mix(in srgb, var(--bg) 75%, transparent); }
 .pick { margin: 0 0 12px; }
+.run-in { margin-bottom: 10px; }
+.run-in input[type=date] { width: 150px; padding-right: 10px; }
+.run-in .mini input[type=text] { width: 112px; }

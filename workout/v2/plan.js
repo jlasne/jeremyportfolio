@@ -15,4 +15,5 @@ export const LOG = [
   // { day: '2027-01-04', session: 'fb1', lift: 'row', kg: 50, reps: 8 },
   // { day: '2027-01-05', session: 'mob-a', move: 'side-plank', v: 45, feel: 'easy' },
   // { day: '2027-01-05', session: 'stretch', done: true },
+  // { day: '2027-01-06', session: 'run', km: 8.2, pace: 335, dplus: 120 },   (pace in seconds per km)
 ];

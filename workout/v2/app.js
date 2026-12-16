@@ -99,7 +99,7 @@ const ROT = ['fb1', 'fb2', 'legs'], MOBS = ['mob-a', 'mob-b'];
 const MOB = { 'mob-a': EXTRA[0], 'mob-b': EXTRA[1] };
 const started = k => k >= START;
 const stretchOf = k => DAILY[((diff(START, k) % 3) + 3) % 3];
-const LABEL = { fb1: 'Full 1', fb2: 'Full 2', legs: 'Legs', 'mob-a': 'Core A', 'mob-b': 'Core B', stretch: 'Stretch' };
+const LABEL = { fb1: 'Full 1', fb2: 'Full 2', legs: 'Legs', 'mob-a': 'Core A', 'mob-b': 'Core B', stretch: 'Stretch', run: 'Run' };
 const pick = {};   /* a day to come I set myself: a session, or 'rest' */
 /* from START to `to`: the days done as logged, the days to come as suggested.
    Lifting needs a rest day since the last one and fewer than 3 in the last 7
@@ -110,12 +110,13 @@ function schedule(to) {
   for (let d = START; d <= to; d = add(d, 1)) {
     const done = [...new Set(all.filter(e => e.day === d).map(e => e.session))].filter(x => x !== 'stretch');
     let p;
-    if (done.length || d < TODAY) p = done;
-    else if (pick[d]) p = pick[d] === 'rest' ? [] : [pick[d]];
+    const run = done.filter(x => x === 'run'), ses = done.filter(x => x !== 'run');   /* a run takes no slot */
+    if (ses.length || d < TODAY) p = done;
+    else if (pick[d]) p = [...run, ...(pick[d] === 'rest' ? [] : [pick[d]])];
     else {
       const gapL = lifts.length ? diff(lifts[lifts.length - 1], d) : 9, inL = lifts.filter(x => diff(x, d) < 7).length;
       const gapM = mobs.length ? diff(mobs[mobs.length - 1], d) : 9, inM = mobs.filter(x => diff(x, d) < 7).length;
-      p = gapL >= 2 && inL < 3 ? [nextLift] : gapM >= 2 && inM < 2 ? [nextMob] : [];
+      p = [...run, ...(gapL >= 2 && inL < 3 ? [nextLift] : gapM >= 2 && inM < 2 ? [nextMob] : [])];
     }
     for (const x of p) {
       if (ROT.includes(x)) { lifts.push(d); nextLift = ROT[(ROT.indexOf(x) + 1) % 3]; }
@@ -400,9 +401,10 @@ function drawDay() {
   const k = sel;
   $('dayT').textContent = `${DOW[dow(k)]} ${dateOf(k).getDate()} ${MONTH[dateOf(k).getMonth()]}${k === TODAY ? ', today' : ''}`;
   const open = started(k) && k >= TODAY && !SCHED[k]?.done;
-  const now = planOf(k).filter(x => x !== 'stretch');
+  const now = planOf(k).filter(x => x !== 'stretch' && x !== 'run');
   const chooser = open ? `<div class="chips pick" aria-label="Do another session">${[...ROT, ...MOBS, 'rest'].map(x => `<button type="button" class="chip" data-pick="${x}" aria-pressed="${x === 'rest' ? !now.length : now.includes(x)}">${x === 'rest' ? 'Rest' : LABEL[x]}</button>`).join('')}</div>` : '';
-  $('dayBody').innerHTML = chooser + planOf(k).map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
+  const runs = of(k, 'run').map(r => `<div class="card sess"><div class="sess-h"><b>Run</b><span>${r.km} km · ${mmss(r.pace)} /km · ${r.dplus || 0} m D+</span></div></div>`).join('');
+  $('dayBody').innerHTML = chooser + runs + planOf(k).filter(s => s !== 'run').map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
 }
 
 function drawSync() {
@@ -411,7 +413,19 @@ function drawSync() {
   $('copy').disabled = !n;
 }
 
-function drawAll() { SCHED = schedule(add(ANCHOR, 120)); drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
+/* ── runs: when I want, just tracked: distance, pace, elevation ───── */
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const toSec = t => { const m = String(t).trim().match(/^(\d{1,2})[:'.,](\d{1,2})$/) || String(t).trim().match(/^(\d{1,2})$/); return m ? +m[1] * 60 + (+m[2] || 0) : NaN; };
+function drawRuns() {
+  const runs = entries().filter(e => e.session === 'run').reverse();
+  const month = TODAY.slice(0, 7), km = runs.filter(r => r.day.startsWith(month)).reduce((a, r) => a + r.km, 0);
+  const best = runs.filter(r => r.km >= 5).sort((a, b) => a.pace - b.pace)[0];
+  $('runSum').textContent = `${Math.round(km * 10) / 10} km this month${best ? ` · best pace on 5 km or more: ${mmss(best.pace)} /km` : ''}`;
+  $('runList').innerHTML = runs.length ? runs.slice(0, 12).map(r => `<tr><th scope="row">${short(r.day)}</th><td>${r.km} km</td><td>${mmss(r.pace)} /km</td><td>${r.dplus || 0} m</td><td>${Math.floor(r.km * r.pace / 3600) ? Math.floor(r.km * r.pace / 3600) + 'h' : ''}${mmss(r.km * r.pace % 3600)}</td></tr>`).join('') : '<tr><td colspan="5" class="dim">No run yet</td></tr>';
+  if (!$('runDay').value) $('runDay').value = TODAY;
+}
+
+function drawAll() { SCHED = schedule(add(ANCHOR, 120)); drawRuns(); drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
 
 /* ── actions ────────────────────────────────────────────────────────── */
 function save(k, s, items) {
@@ -428,6 +442,12 @@ document.addEventListener('click', e => {
   if (pc) { prog = pc.dataset.prog; drawProg(); return; }
   const d = t.closest('.wd');
   if (d) { sel = d.dataset.k; drawWeek(); drawDay(); return; }
+  if (t.closest('#runSave')) {
+    const day = $('runDay').value, km = Number($('runKm').value), pace = toSec($('runPace').value), dplus = Math.round(Number($('runD').value) || 0);
+    if (!day || day > TODAY) { $('runMsg').textContent = 'Pick a day up to today.'; return; }
+    if (!(km > 0 && km < 100) || !(pace >= 120 && pace <= 1200)) { $('runMsg').textContent = 'Distance in km, pace as min:s per km, like 5:30.'; return; }
+    save(day, 'run', [{ km, pace, dplus }]); drawAll(); $('runMsg').textContent = 'Saved.'; return;
+  }
   const pk = t.closest('[data-pick]');
   if (pk) { pick[sel] = pk.dataset.pick; drawAll(); return; }
   if (t.closest('#toToday')) { sel = ANCHOR; drawWeek(); drawDay(); return; }
@@ -480,7 +500,7 @@ document.addEventListener('click', e => {
   const dn = t.closest('[data-done]');
   if (dn) { const s = dn.dataset.done; save(sel, s, doneOn(sel, s) ? [] : [{ done: true }]); drawAll(); return; }
   if (t.closest('#copy')) {
-    const txt = local.map(e => e.move ? `${e.day} ${LABEL[e.session]}: ${MOVE[e.move].label} ${MOVE[e.move].txt(e.v)}, ${e.feel}` : e.lift ? `${e.day} ${e.session}: ${NAME[e.lift]} ${e.kg} kg × ${e.reps}${/-iso$/.test(e.lift) ? ' s' : ''}${e.feel ? ', ' + e.feel : ''}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
+    const txt = local.map(e => e.session === 'run' ? `${e.day} run: ${e.km} km at ${mmss(e.pace)} /km, ${e.dplus || 0} m up` : e.move ? `${e.day} ${LABEL[e.session]}: ${MOVE[e.move].label} ${MOVE[e.move].txt(e.v)}, ${e.feel}` : e.lift ? `${e.day} ${e.session}: ${NAME[e.lift]} ${e.kg} kg × ${e.reps}${/-iso$/.test(e.lift) ? ' s' : ''}${e.feel ? ', ' + e.feel : ''}` : `${e.day} ${LABEL[e.session]} done`).join('\n');
     const ok = () => { $('syncMsg').textContent = 'Copied. Paste it in the Claude chat.'; };
     navigator.clipboard?.writeText(txt).then(ok, () => { $('syncMsg').textContent = txt; }) ?? ($('syncMsg').textContent = txt);
   }
