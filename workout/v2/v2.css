@@ -105,3 +105,7 @@
 /* a note under a row, on its own line */
 .mv .sets { flex-basis: 100%; order: 3; margin-top: -2px; font-size: 13px; color: var(--muted); }
 .mv .mv-in { order: 2; }
+/* the weight lifted on the estimated max chart: big amber dots */
+.chart .real-d { fill: #f59e0b; stroke: var(--card); stroke-width: 2; }
+.lg-real { width: 12px !important; height: 12px !important; border-radius: 50%; background: #f59e0b; }
+.v2-leg { margin: 0 0 6px; }

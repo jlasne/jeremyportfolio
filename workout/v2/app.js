@@ -212,24 +212,35 @@ function drawTrip() {
 let prog = 'total';
 function drawProg() {
   const v1 = Object.keys(RECORD).map(Number).sort((a, b) => a - b);
-  const best = {}, pts = [];
-  const take = (l, kg, reps) => { if (reps <= 12) best[l.id] = Math.max(best[l.id] ?? 0, est(l, kg, reps)); };
+  /* best: the estimated max so far; lift: the heaviest set of the week (a lift
+     not reported keeps its last set: not reported means done the same) */
+  const best = {}, lift = {}, pts = [];
+  let wk = {};
+  const take = (l, kg, reps) => {
+    if (reps <= 12) best[l.id] = Math.max(best[l.id] ?? 0, est(l, kg, reps));
+    const h = wk[l.id];
+    if (!h || kg > h.kg || (kg === h.kg && reps > h.reps)) wk[l.id] = { kg, reps };
+  };
+  const close = (t, w) => { Object.assign(lift, wk); pts.push({ t, w, v: { ...best }, r: { ...lift }, fresh: { ...wk } }); wk = {}; };
   for (const w of v1) {
     for (const l of LIFTS) for (const [kg, reps] of RECORD[w][l.id] || []) take(l, kg, reps);
-    pts.push({ t: w - 1, w: `W${w}` });
-    pts[pts.length - 1].v = { ...best };
+    close(w - 1, `W${w}`);
   }
   const now = started(TODAY) ? weekIdx(TODAY) : -1;
   for (let i = 0; i <= now; i++) {
     const a = add(START, i * 7), b = add(a, 7);
     for (const e of entries()) if (e.lift && LIFT.get(e.lift) && e.day >= a && e.day < b) take(LIFT.get(e.lift), e.kg, e.reps || 1);
-    pts.push({ t: 11 + i, w: `v2 w${i + 1}`, v: { ...best } });
+    close(11 + i, `v2 w${i + 1}`);
   }
   const val = p => prog === 'total' ? LIFTS.reduce((s, l) => s + (p.v[l.id] || 0), 0) : p.v[prog] || 0;
   const l = prog === 'total' ? null : LIFT.get(prog);
+  /* the weight lifted: one lift's heaviest set, or the 5 of them added up */
+  const real = p => l ? (p.fresh[l.id] ? p.fresh[l.id].kg : null) : (LIFTS.every(x => p.r[x.id]) ? LIFTS.reduce((s, x) => s + p.r[x.id].kg, 0) : null);
+  const realTip = p => l ? `${p.w}: lifted ${kgText(l, p.fresh[l.id].kg)} × ${p.fresh[l.id].reps}` : `${p.w}: lifted ${LIFTS.map(x => `${x.name} ${kgText(x, p.r[x.id].kg)} × ${p.r[x.id].reps}${p.fresh[x.id] ? '' : ' (same)'}`).join(', ')}`;
+  const rp = pts.filter(p => real(p) != null);
   const T1 = Math.max(11 + 11, 11 + now + 3), box = $('prog');
   const Wd = Math.max(300, Math.round(box.clientWidth) || 700), H = Wd < 520 ? 200 : 240, L = 44, R = 12, Tp = 22, B = 30;
-  const ys = pts.map(val), step = prog === 'total' ? 10 : 5;
+  const ys = [...pts.map(val), ...rp.map(real)], step = prog === 'total' ? 20 : 5;
   const lo = Math.floor(Math.min(...ys) / step) * step - step, hi = Math.ceil(Math.max(...ys) / step) * step + step;
   const x = t => L + t / T1 * (Wd - L - R), y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
   const gap = (hi - lo) / step > 5 ? step * 2 : step, ticks = [];
@@ -243,7 +254,9 @@ function drawProg() {
     <line class="test-l" x1="${x(11)}" x2="${x(11)}" y1="${H - B}" y2="${H - B + 6}"></line>
     <text class="ax" x="${x(0)}" y="${H - 8}">11 weeks</text><text class="ax" x="${x(11)}" y="${H - 8}">v2</text>
     <path class="ac" d="${pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(val(p)).toFixed(1)}`).join('')}"></path>
-    ${pts.map(p => `<circle class="ac-d" cx="${x(p.t)}" cy="${y(val(p))}" r="4" data-tip="${p.w}: ${fmt(val(p))}"></circle>`).join('')}
+    ${pts.map(p => `<circle class="ac-d" cx="${x(p.t)}" cy="${y(val(p))}" r="4" data-tip="${p.w}: estimated max ${fmt(val(p))}"></circle>`).join('')}
+    ${rp.map(p => `<circle class="real-d" cx="${x(p.t)}" cy="${y(real(p))}" r="6" data-tip="${esc(realTip(p))}"></circle>`).join('')}
+    ${rp.length ? `<text class="gl-t" x="${x(rp[rp.length - 1].t) + 10}" y="${y(real(rp[rp.length - 1])) + 4}">${fmt(real(rp[rp.length - 1]))}</text>` : ''}
     <text class="gl-t" x="${x(last.t) + 8}" y="${y(val(last)) - 8}">${fmt(val(last))}</text>
   </svg>`;
   $('progChips').innerHTML = [['total', 'Total'], ...LIFTS.map(x => [x.id, x.name])].map(([id, n]) => `<button type="button" class="chip" data-prog="${id}" aria-pressed="${prog === id}">${n}</button>`).join('');
