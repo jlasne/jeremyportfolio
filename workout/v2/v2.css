@@ -102,3 +102,6 @@
 .road td.done.f-hard { color: #dc2626; }
 .road td:not(.done) { color: var(--fg2); font-weight: 500; }
 /* the sets around the top set */
+/* a note under a row, on its own line */
+.mv .sets { flex-basis: 100%; order: 3; margin-top: -2px; font-size: 13px; color: var(--muted); }
+.mv .mv-in { order: 2; }

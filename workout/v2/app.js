@@ -38,7 +38,7 @@ const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's', kg: 0, n: 30, body: true }, 'Dips, iso hold': { id: 'dip-iso', unit: 's', kg: 0, n: 30, body: true },
   'Bench, iso hold': { id: 'bench-iso', unit: 's', n: 30 }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
   'Hip thrust': { id: 'hip-thrust', unit: 'reps', n: 8 }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
-  [WRIST]: { id: 'wrist', label: 'Wrist warm-up', unit: 'reps', kg: 6, n: 15 }, [CORE]: { id: 'core', label: 'Core (gainage)', unit: 's', kg: 0, n: 60 },
+  [WRIST]: { id: 'wrist', label: 'Wrist warm-up', unit: 'reps', kg: 6, n: 15, sets: 4, how: '1 set per arm and per way: up right, up left, down right, down left' }, [CORE]: { id: 'core', label: 'Core (gainage)', unit: 's', kg: 0, n: 60 },
 };
 /* the three lifting sessions of v2: T a complement I log, W a warm-up or finisher */
 const T = 't', W = 'w';
@@ -285,7 +285,7 @@ function liftCard(k, s) {
       const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), t = cTarget(tr, k), u = tr.unit === 's' ? 's' : 'reps';
       const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? t.kg ?? '', reps: e?.reps ?? t.n, feel: e?.feel || '' };
       return `<div class="mv log-row log-c" data-c="${tr.id}">
-        <div class="mv-h"><b>${esc(tr.label || n)}</b><span class="goal">3 &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>
+        <div class="mv-h"><b>${esc(tr.label || n)}</b><span class="goal">${tr.sets || 3} &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>${tr.how ? `<p class="sets">${esc(tr.how)}</p>` : ''}
         <div class="mv-in">
           <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="kg" aria-label="${esc(n)} kg"><span>kg</span></label>
           <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${t.n}" aria-label="${esc(n)} ${u === 's' ? 'seconds' : 'reps'}"><span>${u}</span></label>
