@@ -39,7 +39,7 @@ const HEAVY = { 'pull-up': UP, dip: UP, bench: UP, squat: LOW, deadlift: LOW };
 const WORK = 3;   /* working sets */
 const TRACK = {
   'Pull-up, iso hold': { id: 'pull-up-iso', unit: 's', kg: 0, n: 30, body: true }, 'Dips, iso hold': { id: 'dip-iso', unit: 's', kg: 0, n: 30, body: true },
-  'Bench, iso hold': { id: 'bench-iso', unit: 's', n: 30 }, 'Barbell row': { id: 'row', unit: 'reps', kg: 50, n: 8 },
+  'Bench, iso hold': { id: 'bench-iso', unit: 's', n: 30 }, 'Barbell row': { id: 'row', unit: 'reps', kg: 60, n: 8 },
   'Hip thrust': { id: 'hip-thrust', unit: 'reps', n: 8 }, 'Overhead press': { id: 'ohp', unit: 'reps', kg: 40, n: 8 },
   [WRIST]: { id: 'wrist', label: 'Wrist warm-up', unit: 'reps', kg: 6, n: 15, sets: 4, how: '1 set per arm and per way: up right, up left, down right, down left' }, [CORE]: { id: 'core', label: 'Core (gainage)', unit: 's', kg: 0, n: 60 },
 };

@@ -22,7 +22,7 @@ const C = 'c', M = 'max';
 const WRIST = 'Wrist warm-up, 6 kg', CORE = 'Core (gainage), 3 × 1 min';
 const DAYS = [
   { id: 'pull', name: 'Pull', lifts: ['pull-up', 'deadlift'], list: [
-    [WRIST, C], ['Pull-up', M], ['Pull-up, iso hold', C], ['Deadlift', M], ['Barbell row', C, 'Sets of 8, currently 50 kg'], [CORE, C]] },
+    [WRIST, C], ['Pull-up', M], ['Pull-up, iso hold', C], ['Deadlift', M], ['Barbell row', C, 'Sets of 8, currently 60 kg'], [CORE, C]] },
   { id: 'push', name: 'Push', lifts: ['dip', 'bench'], list: [
     [WRIST, C], ['Push-ups, a few'], ['Dips', M], ['Dips, iso hold', C], ['Bench', M], ['Bench, iso hold', C], [CORE, C]] },
   { id: 'leg', name: 'Legs', lifts: ['squat'], list: [
