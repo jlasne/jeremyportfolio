@@ -3,18 +3,19 @@
 Landing page and waitlist for openrate.email, the agentic email list.
 
 - `site/`: the one-screen hero (static, hosted on Cloudflare Pages).
-- `backend/`: Convex waitlist. One row per email in the `waitlist` table.
+- Waitlist backend: lives in `wellness-api/` (Convex deployment fiery-eel-944), table `waitlist`.
 - `brand/`: white logo, square versions.
 
 ## Deploy the waitlist (Convex, deployment fiery-eel-944)
 
-The production deploy key is stored in the cloud environment as the variable `BACKEND`.
+The waitlist shares one Convex deployment with `/wellness`. A deploy replaces every function on it, so deploy only from `wellness-api/`.
 
-1. `cd openrate/backend && npm install`
+1. `cd wellness-api && npm install`
 2. `CONVEX_DEPLOY_KEY="$BACKEND" npx convex deploy`
-3. Test: POST `{"email":"test@example.com"}` to `https://fiery-eel-944.convex.site/waitlist`. Expect `{"status":"added"}`.
+3. Test: POST `{"email":"test@example.com"}` to `https://fiery-eel-944.eu-west-1.convex.site/waitlist`. Expect `{"status":"added"}`.
+4. Delete a test row: `npx convex run waitlist:remove '{"email":"test@example.com"}'`.
 
-The form in `site/index.html` already posts to that address.
+Use the address with `eu-west-1`. The short address returns 404.
 
 ## Host the page
 

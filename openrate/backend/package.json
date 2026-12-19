@@ -1,7 +1,0 @@
-{
-  "name": "openrate-waitlist",
-  "private": true,
-  "scripts": { "dev": "convex dev", "deploy": "convex deploy" },
-  "dependencies": { "convex": "^1.17.0" },
-  "devDependencies": { "typescript": "^5.6.0" }
-}

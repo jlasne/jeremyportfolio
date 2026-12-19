@@ -21,3 +21,17 @@ export const count = query({
   args: {},
   handler: async (ctx) => (await ctx.db.query("waitlist").collect()).length,
 });
+
+// Removes one email. Internal only: run from the CLI to clean test rows.
+export const remove = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, { email }) => {
+    const row = await ctx.db
+      .query("waitlist")
+      .withIndex("by_email", (q) => q.eq("email", email.trim().toLowerCase()))
+      .unique();
+    if (!row) return { status: "missing" as const };
+    await ctx.db.delete(row._id);
+    return { status: "removed" as const };
+  },
+});

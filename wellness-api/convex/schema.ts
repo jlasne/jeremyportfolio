@@ -373,4 +373,11 @@ export default defineSchema({
     items: v.array(v.object({ label: v.string(), value: v.string() })),
     updatedAt: v.number(),
   }).index("by_key", ["key"]),
+  // openrate.email waitlist: one row per email.
+  waitlist: defineTable({
+    email: v.string(),
+    source: v.optional(v.string()),
+    referrer: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_email", ["email"]),
 });

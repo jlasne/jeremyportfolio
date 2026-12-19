@@ -1,6 +1,6 @@
 import { httpRouter } from "convex/server";
 import { httpAction, type ActionCtx } from "./_generated/server";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 
 /**
  * One endpoint for /wellness and /wellness/exp0.
@@ -106,6 +106,39 @@ http.route({
     h["Access-Control-Allow-Origin"] = allowFor(request.headers.get("Origin"));
     return new Response(null, { status: 204, headers: h });
   }),
+});
+
+/* openrate.email waitlist: POST {email} at /waitlist. */
+const WL_ALLOWED = ["https://openrate.email", "https://www.openrate.email"];
+const wlCors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin":
+    origin && (WL_ALLOWED.includes(origin) || origin.endsWith(".pages.dev")) ? origin : WL_ALLOWED[0],
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  Vary: "Origin",
+});
+const WL_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+http.route({
+  path: "/waitlist",
+  method: "POST",
+  handler: httpAction(async (ctx, req) => {
+    const h = { ...wlCors(req.headers.get("Origin")), "Content-Type": "application/json" };
+    let body: { email?: unknown; source?: unknown; referrer?: unknown };
+    try { body = await req.json(); } catch { return new Response('{"error":"bad json"}', { status: 400, headers: h }); }
+    const email = typeof body.email === "string" ? body.email.slice(0, 254) : "";
+    if (!WL_EMAIL.test(email)) return new Response('{"error":"invalid email"}', { status: 400, headers: h });
+    const result = await ctx.runMutation(internal.waitlist.join, {
+      email,
+      source: typeof body.source === "string" ? body.source.slice(0, 100) : undefined,
+      referrer: typeof body.referrer === "string" ? body.referrer.slice(0, 500) : undefined,
+    });
+    return new Response(JSON.stringify(result), { status: 200, headers: h });
+  }),
+});
+http.route({
+  path: "/waitlist",
+  method: "OPTIONS",
+  handler: httpAction(async (_ctx, req) => new Response(null, { status: 204, headers: wlCors(req.headers.get("Origin")) })),
 });
 
 export default http;
