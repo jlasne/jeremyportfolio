@@ -83,6 +83,8 @@
   .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
   .bio strong { font-weight: 700; }
+  .bio .rot { display: inline-block; font-weight: 600; transition: opacity .25s, transform .25s var(--out); }
+  .bio .rot.out { opacity: 0; transform: translateY(4px); }
   .bio a.ln { color: var(--fg); text-decoration: none; transition: color .15s; }
   .bio a.ln .go { white-space: nowrap; }
   .bio a.ln:hover { color: var(--link); }
@@ -164,6 +166,7 @@
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
         <p><strong>I am the operator behind apps for wellness creators.</strong></p>
+        <p><a class="u" href="https://openrate.email" target="_blank" rel="noopener"><span class="go">openrate.email<span class="arr">↗</span></span></a>: agentic <span class="rot" aria-live="polite">email list</span> management, open source.</p>
       </div>
     </div>
 
@@ -180,6 +183,14 @@
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
 <script>
+  (function () {
+    var el = document.querySelector(".rot"), words = ["email list", "newsletter", "contact"], i = 0;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(function () {
+      el.classList.add("out");
+      setTimeout(function () { i = (i + 1) % words.length; el.textContent = words[i]; el.classList.remove("out"); }, 250);
+    }, 2200);
+  })();
   document.querySelector(".coin").addEventListener("click", function () { this.classList.toggle("on"); });
   document.querySelector(".theme").addEventListener("click", function () {
     var d = document.documentElement, next = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
