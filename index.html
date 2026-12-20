@@ -83,6 +83,19 @@
   .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
   .bio strong { font-weight: 700; }
+  .bio ul.stealth { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .bio ul.stealth li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .bio ul.stealth i { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 5px; border: 1.5px dashed var(--muted); opacity: .6; }
+  .bio p.ph { margin: 20px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .bio a.or .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 8px; }
+  .ct { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; cursor: pointer; }
+  .pop { border: 0; border-radius: 18px; padding: 24px; width: min(340px, calc(100vw - 40px)); background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 20px 50px rgba(0,0,0,.18); }
+  .pop::backdrop { background: rgba(0,0,0,.35); }
+  .pop-h { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  .pop-mail { display: block; font-size: 20px; font-weight: 700; color: var(--fg); text-decoration: none; word-break: break-all; }
+  .pop-b { display: flex; gap: 8px; margin-top: 18px; }
+  .pop-b button { flex: 1; min-height: 44px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--tile); color: var(--fg); }
+  .pop-b .pop-copy { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .bio a.or { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
   .bio a.or:hover { text-decoration-thickness: 2.5px; }
   .bio .rot { display: inline-block; font-weight: 600; perspective: 400px; }
@@ -169,20 +182,31 @@
       <button class="coin rise" type="button" aria-label="Flip the coin"><span class="coin-in"><img class="face" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high"><span class="face back" aria-hidden="true">JL</span></span></button>
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
-        <p><strong>I am the operator behind apps for wellness creators.</strong></p>
-        <p><a class="or" href="https://openrate.email" target="_blank" rel="noopener">openrate.email</a>: agentic <span class="rot" aria-live="polite"><i>email list</i></span> management, open source.</p>
+        <p><strong>I am the operator behind apps for wellness creators.</strong> <button class="ct" type="button">Contact me</button></p>
+        <p class="ph">3 projects ongoing</p>
+        <ul class="stealth">
+          <li><i aria-hidden="true"></i><span>Stealth health app with a 200k creator: in preview</span></li>
+          <li><i aria-hidden="true"></i><span>Niche fitness app with a 36k coach: building</span></li>
+          <li><i aria-hidden="true"></i><span>Niche wellness app with a 54k creator: structuring</span></li>
+        </ul>
+        <p><a class="or" href="https://openrate.email" target="_blank" rel="noopener"><img class="lg" src="/media/logos/openrate.png" alt="" width="18" height="18">openrate.email</a>: agentic <span class="rot" aria-live="polite"><i>email list</i></span> management, open source.</p>
       </div>
     </div>
 
-    <div class="work rise" style="--d:280">
-      <a class="cta" href="mailto:hey@jeremylasne.com?subject=Let's%20build%20my%20app"><b>Are you a creator? Let's build your app together.</b><span>Email me</span></a>
-    </div>
     <ul class="socials rise" style="--d:220">
         <li><a href="https://x.com/jeremylasne" target="_blank" rel="noopener">X</a></li>
         <li><a href="https://www.youtube.com/@jeremyfounder" target="_blank" rel="noopener">YouTube</a></li>
         <li><a href="mailto:hey@jeremylasne.com">Email</a></li>
       </ul>
   </main>
+  <dialog class="pop" aria-label="Contact">
+    <p class="pop-h">Email me</p>
+    <a class="pop-mail" href="mailto:hey@jeremylasne.com">hey@jeremylasne.com</a>
+    <div class="pop-b">
+      <button class="pop-copy" type="button">Copy</button>
+      <button class="pop-x" type="button">Close</button>
+    </div>
+  </dialog>
 
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
@@ -197,6 +221,15 @@
         el.classList.replace("out", "in"); el.offsetWidth; el.classList.remove("in");
       }, 350);
     }, 2200);
+  })();
+  (function () {
+    var d = document.querySelector(".pop"), c = d.querySelector(".pop-copy");
+    document.querySelector(".ct").addEventListener("click", function () { c.textContent = "Copy"; d.showModal(); });
+    d.querySelector(".pop-x").addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    c.addEventListener("click", function () {
+      navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { c.textContent = "Copied"; });
+    });
   })();
   document.querySelector(".coin").addEventListener("click", function () { this.classList.toggle("on"); });
   document.querySelector(".theme").addEventListener("click", function () {
