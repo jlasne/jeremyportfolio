@@ -83,8 +83,12 @@
   .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
   .bio a.u:hover .arr { transform: translate(2px, -2px); }
   .bio strong { font-weight: 700; }
-  .bio .rot { display: inline-block; font-weight: 600; transition: opacity .25s, transform .25s var(--out); }
-  .bio .rot.out { opacity: 0; transform: translateY(4px); }
+  .bio a.or { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .bio a.or:hover { text-decoration-thickness: 2.5px; }
+  .bio .rot { display: inline-block; font-weight: 600; perspective: 400px; }
+  .bio .rot i { display: inline-block; font-style: normal; transform-origin: 50% 50% -.5em; transition: transform .35s var(--out), opacity .35s; }
+  .bio .rot.out i { transform: rotateX(90deg); opacity: 0; }
+  .bio .rot.in i { transform: rotateX(-90deg); opacity: 0; transition: none; }
   .bio a.ln { color: var(--fg); text-decoration: none; transition: color .15s; }
   .bio a.ln .go { white-space: nowrap; }
   .bio a.ln:hover { color: var(--link); }
@@ -166,7 +170,7 @@
       <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
       <div class="bio rise" style="--d:160">
         <p><strong>I am the operator behind apps for wellness creators.</strong></p>
-        <p><a class="u" href="https://openrate.email" target="_blank" rel="noopener"><span class="go">openrate.email<span class="arr">↗</span></span></a>: agentic <span class="rot" aria-live="polite">email list</span> management, open source.</p>
+        <p><a class="or" href="https://openrate.email" target="_blank" rel="noopener">openrate.email</a>: agentic <span class="rot" aria-live="polite"><i>email list</i></span> management, open source.</p>
       </div>
     </div>
 
@@ -188,7 +192,10 @@
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setInterval(function () {
       el.classList.add("out");
-      setTimeout(function () { i = (i + 1) % words.length; el.textContent = words[i]; el.classList.remove("out"); }, 250);
+      setTimeout(function () {
+        i = (i + 1) % words.length; el.firstChild.textContent = words[i];
+        el.classList.replace("out", "in"); el.offsetWidth; el.classList.remove("in");
+      }, 350);
     }, 2200);
   })();
   document.querySelector(".coin").addEventListener("click", function () { this.classList.toggle("on"); });
