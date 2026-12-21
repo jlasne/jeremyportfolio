@@ -36,7 +36,7 @@ function read(c) {
 const total = e => e.groups.reduce((t, g) => ({ sent: t.sent + g[1], open: t.open + g[2], click: t.click + g[3], reply: t.reply + g[4] }), { sent: 0, open: 0, click: 0, reply: 0 });
 
 /* ---------- State ---------- */
-const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), filter: 'All', find: '', loaded: new Set(), scroll: {} };
+const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), filter: 'All', find: '', mode: 'once', run: -1, running: false, show: 'after', limit: 80, answers: {}, on: { reply: 1, send: 1, week: 0 }, loaded: new Set(), scroll: {} };
 const byId = id => CONTACTS.find(c => c.id === id);
 
 /* ---------- Optimistic actions: the screen changes now, the server hears after the undo window ---------- */
@@ -183,12 +183,59 @@ function email(n, ready) {
     <section><h2>The rest</h2><dl><dt>Sent</dt><dd>${day(e.date)}, 12:00 New York, ${t.sent.toLocaleString('en-US')} people</dd><dt>Tested</dt><dd>${e.test}</dd><dt>Offer</dt><dd>${e.offer}</dd><dt>Sales</dt><dd>${e.sales}, $${e.money}</dd><dt>Left the list</dt><dd>${e.unsub}</dd><dt>Spam reports</dt><dd>${e.spam}, ${(e.spam / t.sent * 100).toFixed(2)}%</dd></dl></section></div></div>`;
 }
 
+/* ---------- Enrich: once on the whole list, or automatic ---------- */
+const CHECKS = [['1 action', e => e.links.length === 1, 'More than 1 link'], ['Short subject', e => e.subject.length <= 40, 'Subject over 40 characters'], ['Useful first', e => !/offer/i.test(e.test), 'The offer came first'], ['Few people left', e => e.unsub <= 5, e => `${e.unsub} people left`], ['Few spam reports', e => e.spam / total(e).sent < .0008, 'Spam reports over 0.08%']];
+const raw = x => typeof x === 'string' ? byId(x) : x;
+function rawRow(x, i) {
+  const c = raw(x), at = state.run, before = at < i || state.show === 'before' || at < 0, busy = at === i && state.running && state.show === 'after';
+  if (busy) return `<div class="er sk" data-i="${i}"><div class="id"><span class="av sq s"></span><div><h2>${c.email}</h2><p>Reading</p></div></div>${[60, 56, 74, 120].map(w => `<span class="w">${bone(w + 'px')}</span>`).join('')}</div>`;
+  if (before) return `<div class="er raw" data-i="${i}"><div class="id"><span class="av sq s"></span><div><h2>${c.email}</h2><p>Joined ${day(c.joined)}</p></div></div><span class="w dim">Subscribed</span></div>`;
+  if (c.issue) return `<div class="er ${state.running && i === at - 1 ? 'in' : ''}" data-i="${i}"><div class="id"><span class="av sq s"></span><div><h2 class="soft" style="text-decoration:line-through">${c.email}</h2><p>${c.issue}</p></div></div><span class="w bad">Clean up</span><span class="w"></span><span class="w"></span><span class="w soft">${c.fix}</span></div>`;
+  const r = read(c), can = Object.keys(r.offers).filter(k => r.offers[k][0]);
+  return `<a class="er ${state.running && i === at - 1 ? 'in' : ''}" data-i="${i}" href="#/contacts/${c.id}"><div class="id">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.summary}</p></div></div><span class="w">${r.group}</span><span class="m"><i class="dot ${r.intent.toLowerCase()}"></i>${r.intent}</span><span class="w">${can[0] ? can[0] + (can.length > 1 ? ` +${can.length - 1}` : '') : '<span class="dim">None now</span>'}</span><span class="w soft">${c.next}</span></a>`;
+}
+const people = RAW.filter(x => typeof x === 'string'), dirty = RAW.length - people.length;
+function found() {
+  const done = state.run >= RAW.length, hot = people.filter(id => read(byId(id)).intent === 'Hot').length, back = people.filter(id => read(byId(id)).group === 'Second chance').length;
+  if (state.running) return `<p><b class="num">${state.run}</b> of ${RAW.length} read</p>`;
+  if (!done) return `<p>${RAW.length} addresses, and 1 thing known about each: they subscribed.</p><button class="btn main" data-run>Enrich the list</button>`;
+  return `<p>${hot} look ready to buy. ${count(back, 'person', 'people')} to win back. ${count(dirty, 'address', 'addresses')} to clean.</p><div class="seg" role="group" aria-label="Compare">${['before', 'after'].map(s => `<button data-show="${s}" aria-pressed="${state.show === s}">${s === 'before' ? 'Before' : 'After'}</button>`).join('')}</div>`;
+}
+const ehead = `<div class="er head"><span>Contact</span><span class="w">Group</span><span>Intent</span><span class="w">Can receive</span><span class="w">Next step</span></div>`;
+const modes = () => `<h1 tabindex="-1">Enrich your list</h1><p class="lead">Know who to email, and what to send them. Run it once, or let it run every day.</p>
+  <div class="modes" role="group" aria-label="Mode">${[['once', 'Once', '$29', 'The full list, today'], ['auto', 'Automatic', '$99', 'Each reply and send, for 12 months']].map(m => `<button class="sq" data-mode="${m[0]}" aria-pressed="${state.mode === m[0]}"><span><b>${m[1]}</b><b>${m[2]}</b></span><small>${m[3]}</small></button>`).join('')}</div>`;
+function once() {
+  const done = state.run >= RAW.length && !state.running;
+  return `<div class="found" id="found">${found()}</div>${ehead}<div id="raw">${RAW.map(rawRow).join('')}</div>
+  <section class="checks"><h2>Past emails</h2><p class="soft">Each email goes through 5 checks. ${done ? 'What failed becomes a rule for the next one.' : 'The scores arrive with the run.'}</p>${done ? [...EMAILS].reverse().map(e => { const bad = CHECKS.filter(k => !k[1](e)); return `<a class="ck" href="#/emails/${e.n}"><span data-vt="${e.n}:name">${e.subject}</span><span class="soft">${bad.map(b => typeof b[2] === 'string' ? b[2] : b[2](e)).map((t, i) => i ? t[0].toLowerCase() + t.slice(1) : t).join(', ') || 'All good'}</span><span class="num">${5 - bad.length} of 5</span></a>`; }).join('') : ''}</section>`;
+}
+const RUNS = [['reply', 'When someone replies', 'Reads the reply and updates the tags'], ['send', 'Before each send', 'Checks the draft and the group'], ['week', 'Every Monday', 'Reviews everyone active in the last 30 days']];
+function decisions() {
+  const open = DECISIONS.filter(d => !(d.id in state.answers)), low = open.filter(d => d.p < state.limit), high = open.filter(d => d.p >= state.limit), own = DECISIONS.filter(d => d.id in state.answers);
+  const line = (d, end) => { const c = byId(d.who); return `<div class="dec"><a class="id" href="#/contacts/${c.id}">${avatar(c)}<div><h2>${end ? d.tag : d.ask}</h2><p>${first(c)}: "${d.from}"</p></div></a><span class="num">${d.p}%</span>${end || `<span class="yn"><button class="btn" data-yes="${d.id}">Yes</button><button class="btn" data-no="${d.id}">No</button></span>`}</div>`; };
+  return `<section><h2>For you to check</h2>${low.map(d => line(d)).join('') || '<p class="soft">Nothing to check.</p>'}</section>
+    <section><h2>Tagged on its own</h2>${high.map(d => line(d, '<span class="yn dim ap">Applied</span>')).join('') || '<p class="soft">Nothing passes this limit.</p>'}</section>
+    ${own.length ? `<section><h2>Your answers</h2>${own.map(d => line(d, `<span class="yn dim">${state.answers[d.id] ? 'Yes' : 'No'}</span>`)).join('')}</section>` : ''}`;
+}
+const auto = () => `<div class="cols" style="margin-top:36px"><div id="dec">${decisions()}</div><div>
+  <section><h2>When it runs</h2>${RUNS.map(r => `<div class="run"><div><p>${r[1]}</p><p class="dim">${r[2]}</p></div><button class="sw" role="switch" aria-checked="${!!state.on[r[0]]}" aria-label="${r[1]}" data-on="${r[0]}"><i></i></button></div>`).join('')}</section>
+  <section><h2>How sure before it tags alone</h2><div class="lim"><input type="range" min="50" max="99" value="${state.limit}" aria-label="Limit in percent"><output class="num">${state.limit}%</output></div><p class="dim">Lower means fewer questions for you. Higher means fewer wrong tags.</p></section></div></div>`;
+const enrich = () => modes() + (state.mode === 'once' ? once() : auto());
+const enrichSk = () => `<div class="sk" aria-busy="true">${modes()}<div class="found">${bone('46%')}<span class="bone" style="width:136px;height:40px"></span></div>${ehead}${RAW.map((_, i) => `<div class="er"><div class="id"><span class="av sq s"></span><div style="flex:1;display:grid;gap:9px">${bone(30 + i * 7 % 20 + '%')}${bone('22%')}</div></div><span class="w">${bone('70px')}</span></div>`).join('')}</div>`;
+function step() {
+  const here = () => route.key === 'enrich' && state.mode === 'once' && $('#raw');
+  const draw = i => { if (here() && RAW[i]) $(`#raw [data-i="${i}"]`).outerHTML = rawRow(RAW[i], i); };
+  if (state.run >= RAW.length) { state.running = false; return act({ label: `${people.length} contacts enriched, ${dirty} to clean`, run() {}, undo() { state.run = -1; } }); }
+  draw(state.run); if (here()) $('#found').innerHTML = found();
+  setTimeout(() => { state.run++; draw(state.run - 1); step(); }, calm.matches ? 60 : 190);
+}
+
 /* ---------- Routes, skeletons and shared elements ---------- */
 let route = null;
-const parse = () => { const [, tab = 'today', id] = location.hash.split('/'); const t = ['today', 'contacts', 'emails'].includes(tab) ? tab : 'today'; const ok = t === 'contacts' ? byId(id) : t === 'emails' ? EMAILS.find(e => e.n == id) : 0; return { tab: t, id: ok ? id : null, key: ok ? `${t}/${id}` : t }; };
+const parse = () => { const [, tab = 'today', id] = location.hash.split('/'); const t = ['today', 'contacts', 'emails', 'enrich'].includes(tab) ? tab : 'today'; const ok = t === 'contacts' ? byId(id) : t === 'emails' ? EMAILS.find(e => e.n == id) : 0; return { tab: t, id: ok ? id : null, key: ok ? `${t}/${id}` : t }; };
 function paint(ready = true) {
   const { tab, id } = route;
-  view.innerHTML = id ? (tab === 'emails' ? email(id, ready) : contact(id, ready)) : { today: ready ? today : todaySk, contacts: ready ? contacts : contactsSk, emails: ready ? emails : emailsSk }[tab]();
+  view.innerHTML = id ? (tab === 'emails' ? email(id, ready) : contact(id, ready)) : { today: ready ? today : todaySk, contacts: ready ? contacts : contactsSk, emails: ready ? emails : emailsSk, enrich: ready ? enrich : enrichSk }[tab]();
   $('#left').textContent = state.queue.length || ''; const active = id && state.from && !state.from.includes('/') ? state.from : tab;
   $$('[data-tab]').forEach(a => a.dataset.tab === active ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   images();
@@ -214,8 +261,14 @@ view.addEventListener('click', e => {
   if (d.send || d.skip) { const id = d.send || d.skip; leaveQueue(id, d.send ? 'send' : 'skip'); }
   if (d.filter) { state.filter = d.filter; $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rows').innerHTML = rows(); }
   if (d.untag) { const c = byId(route.id), at = c.tags.indexOf(d.untag); act({ label: `Removed "${d.untag}"`, run() { c.tags.splice(at, 1); }, undo() { c.tags.splice(at, 0, d.untag); } }); }
+  if (d.mode && d.mode !== state.mode) { state.mode = d.mode; const sw = () => paint(); document.startViewTransition && !calm.matches ? document.startViewTransition(sw) : sw(); }
+  if ('run' in d) { settle(); state.run = 0; state.running = true; state.show = 'after'; step(); }
+  if (d.show) { state.show = d.show; $('#raw').innerHTML = RAW.map(rawRow).join(''); $$('[data-show]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  if (d.on) { const was = state.on[d.on], n = RUNS.find(r => r[0] === d.on)[1]; act({ label: `${n}: ${was ? 'off' : 'on'}`, run() { state.on[d.on] = !was; }, undo() { state.on[d.on] = was; } }); }
+  if (d.yes || d.no) { const q = DECISIONS.find(x => x.id === (d.yes || d.no)), c = byId(q.who), add = d.yes && !c.tags.includes(q.tag); act({ label: d.yes ? `${first(c)} is tagged "${q.tag}"` : `No tag for ${first(c)}`, run() { state.answers[q.id] = !!d.yes; if (add) c.tags.push(q.tag); }, undo() { delete state.answers[q.id]; if (add) c.tags = c.tags.filter(t => t !== q.tag); } }); }
   if (d.rule) { const at = state.rules.indexOf(d.rule), r = RULES.find(x => x.id === d.rule); act({ label: `"${r.text}" is off`, run() { state.rules.splice(at, 1); }, undo() { state.rules.splice(at, 0, d.rule); } }); }
 });
 view.addEventListener('submit', e => { e.preventDefault(); const c = byId(route.id), t = $('input', e.target).value.trim().toLowerCase(); if (!t || c.tags.includes(t)) return; act({ label: `Added "${t}"`, run() { c.tags.push(t); }, undo() { c.tags = c.tags.filter(x => x !== t); } }); $('[data-tag] input').focus({ preventScroll: true }); });
-view.addEventListener('input', e => { if (e.target.matches('.find')) { state.find = e.target.value; $('#rows').innerHTML = rows(); } if (e.target.dataset.draft) byId(e.target.dataset.draft).draft = e.target.value; });
+view.addEventListener('input', e => { if (e.target.matches('.find')) { state.find = e.target.value; $('#rows').innerHTML = rows(); }  if (e.target.type === 'range') { state.limit = +e.target.value; $('.lim output').textContent = state.limit + '%'; $('#dec').innerHTML = decisions(); }
+  if (e.target.dataset.draft) byId(e.target.dataset.draft).draft = e.target.value; });
 go();

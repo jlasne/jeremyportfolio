@@ -96,6 +96,23 @@ dl{ display:grid; grid-template-columns:128px minmax(0,1fr) } dt,dd{ padding:9px
 table{ width:100%; border-collapse:collapse } th{ font-weight:400; color:var(--dim); font-size:13px; text-align:left } td,th{ padding:9px 0; border-bottom:1px solid var(--line) } td.num,th.num{ padding-left:14px; text-align:right }
 .lk{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; padding:8px 0 } .lk i{ grid-column:1/-1; height:3px; background:#d6d6d6; border-radius:2px }
 
+/* Enrich */
+.modes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:760px }
+.modes button{ display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; text-align:left; padding:16px 20px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); color:var(--soft); transition:transform .15s var(--ease) } .modes button:active{ transform:scale(.985) }
+.modes span{ display:flex; justify-content:space-between } .modes b{ font-weight:600; font-size:17px } .modes small{ font-size:14px; color:var(--dim) }
+.modes [aria-pressed=true]{ background:var(--lift); box-shadow:inset 0 0 0 1.5px #fff; color:var(--ink) } .modes [aria-pressed=true] small{ color:var(--soft) }
+.found{ display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:44px; margin:36px 0 22px; font-size:17px } .found .num{ display:inline-block; min-width:2ch }
+.seg{ display:flex; padding:3px; background:var(--card); border-radius:var(--r-s); font-size:15px } .seg button{ min-height:36px; padding:0 14px; color:var(--soft); border-radius:calc(var(--r-s) - 3px) } .seg [aria-pressed=true]{ background:#2a2a2a; color:var(--ink) }
+.seg,.seg button,.sw,.sw i{ corner-shape:squircle }
+.er{ display:grid; grid-template-columns:minmax(0,1fr) 110px 100px 120px 190px; gap:18px; align-items:center; min-height:69px; border-bottom:1px solid var(--line) } .er.head{ min-height:0; padding-bottom:9px; color:var(--dim); font-size:13px }
+.er .id h2{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .er.raw h2{ font-weight:400; color:var(--soft) } a.er:hover h2,.ck:hover span:first-child{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px }
+.er.in>*{ animation:clear .34s var(--ease) both } .er.in>:nth-child(n+3){ animation-delay:.05s } @keyframes clear{ from{ opacity:0; filter:blur(5px) } }
+.checks{ margin-top:52px } .checks>p{ margin:-8px 0 12px } .ck{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px; gap:18px; align-items:center; min-height:48px; border-bottom:1px solid var(--line) }
+.dec{ display:grid; grid-template-columns:minmax(0,1fr) 44px 124px; gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line) } .dec .id p{ white-space:normal } .yn{ display:flex; gap:6px; justify-content:flex-end }
+.run{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:11px 0; border-bottom:1px solid var(--line) }
+.sw{ flex:none; position:relative; width:50px; height:30px; background:#333; border-radius:14px; transition:background .2s } .sw::after{ content:""; position:absolute; inset:-7px } .sw i{ position:absolute; top:3px; left:3px; width:24px; height:24px; background:#aaa; border-radius:11px; transition:transform .22s var(--ease),background .2s } .sw[aria-checked=true]{ background:#fff } .sw[aria-checked=true] i{ transform:translateX(20px); background:#000 }
+.lim{ display:flex; align-items:center; gap:16px } .lim input{ flex:1; height:44px; accent-color:#fff } .lim output{ min-width:4ch; font-size:20px; font-weight:600 }
+
 /* Skeletons use the real layout, with bones in place of text. */
 .sk{ pointer-events:none } .bone{ display:block; height:12px; border-radius:5px; background:#1b1b1b; animation:breathe 1.3s ease-in-out infinite alternate } .bone.t{ height:16px } .sk .av,.sk .cover{ background:#1b1b1b; animation:breathe 1.3s ease-in-out infinite alternate }
 @keyframes breathe{ to{ background:#282828 } }
@@ -111,6 +128,7 @@ table{ width:100%; border-collapse:collapse } th{ font-weight:400; color:var(--d
 ::view-transition-old(vt-cover),::view-transition-new(vt-cover),::view-transition-old(vt-avatar),::view-transition-new(vt-avatar){ height:100%; object-fit:cover; overflow:clip }
 
 @media (max-width:980px){
+  .er{ grid-template-columns:minmax(0,1fr) 100px } .er .w{ display:none } .er.raw .w{ display:block }
   .row{ grid-template-columns:minmax(0,1fr) 76px 92px 48px } .row .w{ display:none }
   .mail{ grid-template-columns:120px minmax(0,1fr) 62px 62px } .mail .w{ display:none }
 }
@@ -129,6 +147,10 @@ table{ width:100%; border-collapse:collapse } th{ font-weight:400; color:var(--d
   blockquote{ font-size:19px } dl{ grid-template-columns:112px minmax(0,1fr) }
   .rules li{ grid-template-columns:44px minmax(0,1fr) auto; padding:10px 0 } .rules .pf{ grid-column:2; grid-row:2; margin-top:-12px } .rules .btn{ grid-column:3; grid-row:1/3 }
   .mail{ grid-template-columns:84px minmax(0,1fr); gap:14px } .mail .cover{ width:84px } .mail .m,.mail.head{ display:none }
+  .modes button{ padding:14px 16px } .found{ align-items:stretch; flex-direction:column; margin:26px 0 18px; font-size:16px } .seg button{ flex:1; min-height:44px }
+  .er{ grid-template-columns:minmax(0,1fr) auto; gap:14px } .er .w,.er.head{ display:none } .ck{ grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; padding:11px 0 } .ck span:nth-child(2){ grid-row:2; font-size:14px }
+  .dec{ grid-template-columns:minmax(0,1fr) auto } .dec .yn{ grid-column:1/-1; justify-content:flex-start; padding-left:55px }
+  .dec .ap{ display:none }
   .only-m{ display:block!important } .tag,.tag button,.tags input{ min-height:44px } .tag button{ width:44px }
 }
 .only-m{ display:none }

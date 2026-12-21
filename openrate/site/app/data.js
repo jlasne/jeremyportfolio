@@ -53,13 +53,13 @@ const RULES = [
 // strip: last 8 emails, oldest first. r replied, c clicked, o opened, . sent and not opened, space = not on the list yet.
 const CONTACTS = [
   { id: 'daniel', name: 'Daniel Okafor', email: 'daniel@example.com', strip: 'occo.oor', source: 'Podcast link', joined: '2026-04-12', country: 'United Kingdom', told: 'Trains for a first marathon', hour: '07:10', format: 'Drawings',
-    owns: ['Injury'], since: '2026-05-03', spent: 720, renews: '3 Jan', lastOffer: '2026-11-04', partner: true, tags: ['marathon', 'coaching'],
+    owns: ['Injury'], since: '2026-05-03', spent: 720, renews: '3 Jan', lastOffer: '2026-11-04', partner: true, tags: ['marathon', 'coaching', 'urgent'],
     problem: true, summary: 'Coaching client for 7 months. Charged twice in December and waiting for an answer.',
     reply: { n: 48, text: 'I was charged twice for December. Can someone look at this?', need: 'A refund of $90', objection: 'None', mood: 'Annoyed', answered: false },
     next: 'Answer him', why: 'He wrote yesterday about a double charge.',
     draft: 'Hi Daniel,\n\nYou are right, December went through twice. I am sorry about that.\n\nThe second $90 is on its way back to your card. Is your long run still on Sunday?' },
   { id: 'ines', name: 'Ines Moreau', email: 'ines@example.com', strip: 'cooc.ocr', source: 'Page: weak calves', joined: '2026-08-19', country: 'France', told: 'Half marathon on 14 March', hour: '18:40', format: 'Step by step',
-    owns: [], spent: 0, lastOffer: '2026-10-28', partner: true, tags: ['half marathon', 'calves'],
+    owns: [], spent: 0, lastOffer: '2026-10-28', partner: true, tags: ['half marathon', 'calves', 'ready to buy'],
     summary: 'Clicked 3 strength emails, then asked where to start. Races on 14 March.',
     reply: { n: 48, text: 'I have a half on 14 March and my calves give up at 15 km. Where do I start?', need: 'Calf strength in 12 weeks', objection: 'None', mood: 'Motivated', answered: false },
     next: 'Offer the Strength course', why: '3 strength clicks, and a race in 12 weeks.',
@@ -71,7 +71,7 @@ const CONTACTS = [
     next: 'Offer the Race day guide', why: 'He named his next race, and clicked race day twice.',
     draft: 'Hi Tomasz,\n\nUnder 50! What was the last kilometer like?\n\nRotterdam deserves a plan for the morning too. The Race day guide covers breakfast, the start pen and the first 5 km. Shall I send it over?' },
   { id: 'priya', name: 'Priya Raman', email: 'priya@example.com', strip: 'oooocorc', source: 'Page: easy pace', joined: '2026-07-30', country: 'India', told: 'Runs 3 times a week', hour: '21:15', format: 'Numbers',
-    owns: [], spent: 0, lastOffer: '2026-10-07', partner: true, tags: ['price', 'gym'],
+    owns: [], spent: 0, lastOffer: '2026-10-07', partner: true, tags: ['objection: price', 'gym'],
     summary: 'Wants the Plan and finds $12 a month high on top of her gym.',
     reply: { n: 47, text: 'The plan looks right for me, but $12 a month on top of the gym is a lot.', need: 'A pacing plan', objection: 'Price', mood: 'Open', answered: true },
     next: 'Give a free first month', why: 'Price is her only objection. Last promo: 75 days ago.',
@@ -109,3 +109,16 @@ const BLUR = {
 "47": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/wAALCAAIABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AHL4iRQRuAz6rn+tIPEEPcmkPiCL/Jr/2Q==",
 "48": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/wAALCAAIABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AF/4SCEDIb8Ke3iOF1G5sEdsVGfEEXZv0Nf/2Q=="
 };
+
+// The list as it arrives, before openrate. Strings are contact ids, objects are addresses to clean.
+const RAW = ['priya', 'yuki', 'ines', { email: 'ines.moreau@example.com', joined: '2026-09-02', issue: 'Duplicate', fix: 'Merge with Ines Moreau' }, 'luca', 'daniel', 'chloe', 'samir', { email: 'karl@exmaple.example', joined: '2026-07-11', issue: 'Bounced twice', fix: 'Remove from sends' }, 'marit', 'tomasz', 'hannah'];
+
+// Decisions made by the qualifier. p is how clearly it prefers this answer, in percent.
+const DECISIONS = [
+  { id: 'd1', who: 'daniel', ask: 'Does he need an answer today?', tag: 'urgent', p: 97, from: 'I was charged twice for December.' },
+  { id: 'd2', who: 'ines', ask: 'Is she ready to buy?', tag: 'ready to buy', p: 91, from: 'My calves give up at 15 km. Where do I start?' },
+  { id: 'd3', who: 'priya', ask: 'Is price her objection?', tag: 'objection: price', p: 88, from: '$12 a month on top of the gym is a lot.' },
+  { id: 'd4', who: 'tomasz', ask: 'Can we ask him for a testimonial?', tag: 'testimonial', p: 76, from: 'Ran my first 10 km under 50 minutes thanks to the plan.' },
+  { id: 'd5', who: 'priya', ask: 'Would a free month change her mind?', tag: 'free month', p: 71, from: 'The plan looks right for me.' },
+  { id: 'd6', who: 'daniel', ask: 'Is he about to cancel?', tag: 'may cancel', p: 58, from: 'Can someone look at this?' }
+];
