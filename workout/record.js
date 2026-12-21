@@ -20,7 +20,8 @@ export const RECORD = {
        dip: [[33.75, 7], [37.5, 5], [35, 7]], /* 14 Dec */
        bench: [[77.5, 7]], squat: [[92.5, 7]] },
   9: { 'pull-up': [[22.5, 5], [25, 3]], /* 19 Dec */
-       deadlift: [[120, 5]], dip: [[42.5, 5], [47.5, 3], [43.75, 5]] },
+       deadlift: [[120, 5]], dip: [[42.5, 5], [47.5, 3], [43.75, 5]],
+       bench: [[87.5, 5], [87.5, 3]] },
 };
 
 /* the goals of the test day, week 11: one rep each. */
