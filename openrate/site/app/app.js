@@ -52,8 +52,33 @@ MORE.forEach(c => {
   CONTACTS.push(c);
 });
 
+/* ---------- Smart tags: as many as the facts allow, each with its reason ---------- */
+const cache = {};
+function smart(c) {
+  if (cache[c.id]) return cache[c.id];
+  const r = read(c), t = [], add = (kind, ok, tag, why) => ok && t.push({ kind, tag, why }), on = p => [...p].filter(x => 'ocr'.includes(x)).length;
+  const h = parseInt(c.hour), swing = on(c.strip.slice(4)) - on(c.strip.slice(0, 4)), rep = c.reply;
+  add('Intent', 1, small(r.intent), `Score of ${r.score}`);
+  Object.entries(r.offers).forEach(([k, [ok, why]]) => add('Ready for', ok, small(k) + ' ok', why));
+  if (rep) { add('Replies', 1, 'replied', `Email ${rep.n}`); add('Replies', !rep.answered, 'waiting for an answer', 'Reply still open'); add('Replies', rep.objection !== 'None', 'objection: ' + small(rep.objection), rep.text); add('Replies', 1, 'mood: ' + small(rep.mood), rep.text); add('Replies', 1, 'needs: ' + small(rep.need), rep.text); }
+  Object.entries(r.topics).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => add('Interests', 1, small(k), count(n, 'click')));
+  add('Interests', r.clicks && c.format !== 'Unknown', 'likes ' + small(c.format), 'From the links clicked');
+  add('Activity', 1, small(r.group), 'From the last 8 emails'); add('Activity', 1, r.activity === 'Never' ? 'never opens' : `opens ${small(r.activity)}`, `${r.opens} of ${r.got} emails`);
+  add('Activity', r.clicks > 1, 'clicker', count(r.clicks, 'click')); add('Activity', r.opens && !r.clicks && !r.replies, 'opens only', '0 clicks, 0 replies');
+  add('Activity', r.got === 8 && swing > 1, 'rising', 'More opens in the last 4 emails'); add('Activity', r.got === 8 && swing < -1, 'fading', 'Fewer opens in the last 4 emails');
+  add('Activity', !isNaN(h), h < 5 || h > 21 ? 'night reader' : h < 11 ? 'morning reader' : h < 17 ? 'day reader' : 'evening reader', `Usually around ${c.hour}`);
+  add('Customer', 1, r.pays ? 'customer' : c.former ? 'former customer' : 'free', r.pays ? `Since ${day(c.since)}` : c.former ? `Had the ${c.former}` : 'Owns nothing yet');
+  c.owns.forEach(o => add('Customer', 1, 'has ' + PRODUCTS[o].name, PRODUCTS[o].price)); add('Customer', c.owns.some(o => /month/.test(PRODUCTS[o].price)), 'pays monthly', `Renews ${c.renews}`); add('Customer', c.spent >= 100, 'spent $100+', `$${c.spent}`);
+  add('Profile', 1, c.country, 'Country'); add('Profile', 1, 'from ' + (/^Page/.test(c.source) ? 'the site' : /^Friend/.test(c.source) ? 'a friend' : /Podcast/.test(c.source) ? 'the podcast' : small(c.source)), c.source); add('Profile', c.partner, 'partner emails', 'Said yes to partner emails');
+  return cache[c.id] = t;
+}
+const small = s => s[0].toLowerCase() + s.slice(1);
+const mine = c => c.tags.filter(t => !smart(c).some(x => x.tag === t));
+const tagsOf = c => [...smart(c).map(x => x.tag), ...mine(c)];
+const short = c => { const k = kind => smart(c).filter(x => x.kind === kind).map(x => x.tag); return [...new Set([...k('Intent'), ...k('Ready for').slice(0, 1), ...k('Interests').slice(0, 1), ...mine(c).slice(0, 1), ...k('Activity')])].slice(0, 3); };
+
 /* ---------- State ---------- */
-const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), filter: 'All', find: '', mode: 'once', run: -1, running: false, show: 'after', limit: 80, answers: {}, on: { reply: 1, send: 1, week: 0 }, loaded: new Set(), scroll: {} };
+const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), pick: [], find: '', mode: 'once', run: -1, running: false, show: 'after', limit: 80, answers: {}, on: { reply: 1, send: 1, week: 0 }, loaded: new Set(), scroll: {} };
 const byId = id => CONTACTS.find(c => c.id === id);
 
 /* ---------- Optimistic actions: the screen changes now, the server hears after the undo window ---------- */
@@ -147,16 +172,23 @@ function leaveQueue(id, how) {
 }
 
 /* ---------- Contacts ---------- */
-const FILTERS = { All: () => 1, Hot: c => read(c).intent === 'Hot', Customers: c => read(c).pays, Sale: c => read(c).offers.Sale[0], Upsell: c => read(c).offers.Upsell[0], 'Cross-sell': c => read(c).offers['Cross-sell'][0], Promo: c => read(c).offers.Promo[0], Sponsor: c => read(c).offers.Sponsor[0], 'Win back': c => read(c).group === 'Second chance' };
-function rows() {
-  const q = state.find.toLowerCase(), list = CONTACTS.filter(FILTERS[state.filter]).filter(c => (c.name + c.summary + c.tags.join() + c.source).toLowerCase().includes(q)).sort((a, b) => read(b).score - read(a).score);
-  if (!list.length) return `<p class="soft" style="padding:28px 0">No contact matches${q ? ` "${esc(state.find)}"` : ''}. Try another word or another group.</p>`;
-  return list.map(c => { const r = read(c); return `<a class="row" href="#/contacts/${c.id}"><div class="id">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.summary}</p></div></div>${strip(c)}<span class="m">${r.activity}</span><span class="w">${r.top ? r.top[0] : '<span class="dim">Unknown</span>'}</span><span class="w"><i class="dot ${r.intent.toLowerCase()}"></i>${r.intent}</span><span class="num">${r.score}</span><span class="w soft">${c.next}</span></a>`; }).join('');
+const USUAL = ['hot', 'curious', 'customer', 'replied', 'sale ok', 'upsell ok', 'cross-sell ok', 'promo ok', 'sponsor ok', 'testimonial ok', 'second chance', 'fading', 'strength', 'race day', 'pacing', 'injury', 'marathon', 'half marathon', 'opens often', 'morning reader', 'evening reader'];
+const matching = () => { const q = state.find.trim().toLowerCase(); return CONTACTS.filter(c => { const t = tagsOf(c); return state.pick.every(p => t.includes(p)) && (c.name + ' ' + c.summary + ' ' + c.source + ' ' + t.join(' ')).toLowerCase().includes(q); }).sort((a, b) => read(b).score - read(a).score); };
+function chips() {
+  const list = matching(), n = t => list.filter(c => tagsOf(c).includes(t)).length, all = [...state.pick, ...USUAL.filter(t => !state.pick.includes(t) && n(t))];
+  return `<button data-pick="" aria-pressed="${!state.pick.length}">All<b>${CONTACTS.length}</b></button>` + all.map(t => `<button data-pick="${esc(t)}" aria-pressed="${state.pick.includes(t)}">${esc(t)}<b>${n(t)}</b></button>`).join('');
 }
-const chead = `<div class="row head"><span>Contact</span><span>Last 8</span><span>Opens</span><span class="w">Topic</span><span class="w">Intent</span><span class="num">Score</span><span class="w">Next step</span></div>`;
+function rows() {
+  const list = matching();
+  if (!list.length) return `<p class="soft" style="padding:28px 0">No contact has all of this. Remove a tag or change the search.</p>`;
+  return list.map(c => { const r = read(c), s = short(c), more = tagsOf(c).length - s.length; return `<a class="row" href="#/contacts/${c.id}"><div class="id">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.summary}</p><p class="only-m soft">${esc(s.join(', '))} +${more}</p></div></div>${strip(c)}<span class="w mini">${s.map(t => `<span class="tag">${esc(t)}</span>`).join('')}<span class="dim num">+${more}</span></span><span class="num">${r.score}</span><span class="w soft">${c.next}</span></a>`; }).join('');
+}
+const said = () => { const n = matching().length; return state.pick.length || state.find ? `${count(n, 'contact')} with ${state.pick.length > 1 ? 'all these tags' : state.pick.length ? 'this tag' : 'this search'}` : 'Tap several tags to combine them'; };
+const refresh = () => { $('.chips').innerHTML = chips(); $('#rows').innerHTML = rows(); $('#said').textContent = said(); };
+const chead = `<div class="row head"><span>Contact</span><span>Last 8</span><span class="w">Tags</span><span class="num">Score</span><span class="w">Next step</span></div>`;
 const contacts = () => `<h1 tabindex="-1">Contacts</h1><p class="lead">Who they are, what they did, and what to send them next.</p>
-  <div class="tools"><input class="find" type="search" placeholder="Name, tag or page" aria-label="Search contacts" value="${esc(state.find)}"><div class="chips">${Object.keys(FILTERS).map(f => `<button aria-pressed="${f === state.filter}" data-filter="${f}">${f}<b>${CONTACTS.filter(FILTERS[f]).length}</b></button>`).join('')}</div></div>${chead}<div id="rows">${rows()}</div>${key}`;
-const contactsSk = () => `<div class="sk" aria-busy="true"><h1>Contacts</h1><p class="lead">Who they are, what they did, and what to send them next.</p><div class="tools"><span class="find"></span><div class="chips">${Object.keys(FILTERS).map(f => `<button tabindex="-1">${f}<b>0</b></button>`).join('')}</div></div>${chead}${CONTACTS.map((c, i) => `<div class="row"><div class="id"><span class="av sq s"></span><div style="flex:1;display:grid;gap:9px">${bone(26 + i * 7 % 18 + '%')}${bone(60 + i * 11 % 30 + '%')}</div></div>${bone('68px')}<span class="m">${bone('56px')}</span><span class="w">${bone('64px')}</span><span class="w">${bone('58px')}</span>${bone('26px')}<span class="w">${bone('80%')}</span></div>`).join('')}</div>`;
+  <div class="tools"><input class="find" type="search" placeholder="Name, tag or page" aria-label="Search contacts" value="${esc(state.find)}"><span class="dim" id="said" role="status">${said()}</span></div><div class="chips">${chips()}</div>${chead}<div id="rows">${rows()}</div>${key}`;
+const contactsSk = () => `<div class="sk" aria-busy="true"><h1>Contacts</h1><p class="lead">Who they are, what they did, and what to send them next.</p><div class="tools"><span class="find"></span></div><div class="chips">${chips()}</div>${chead}${CONTACTS.slice(0, 12).map((c, i) => `<div class="row"><div class="id"><span class="av sq s"></span><div style="flex:1;display:grid;gap:9px">${bone(26 + i * 7 % 18 + '%')}${bone(60 + i * 11 % 30 + '%')}</div></div>${bone('68px')}<span class="w">${bone(56 + i * 9 % 34 + '%')}</span>${bone('26px')}<span class="w">${bone('80%')}</span></div>`).join('')}</div>`;
 
 function contact(id, ready) {
   const c = byId(id), r = read(c), rep = c.reply, dt = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
@@ -170,7 +202,8 @@ function contact(id, ready) {
     ${sent ? `<div class="write sq"><p style="white-space:pre-line">${esc(sent)}</p><p class="dim" style="margin-top:14px">Sent today</p></div>` : wait ? `<div class="write sq"><textarea aria-label="Email to ${c.name}" data-draft="${id}">${esc(c.draft)}</textarea><div class="acts"><button class="btn main" data-send="${id}">Send to ${first(c)}</button><button class="btn" data-skip="${id}">Skip</button></div></div>` : ''}</section>
     <section><h2>History</h2><ul class="time">${log.map(([e, x]) => `<li><span class="dim">${day(e.date)}</span><span>${{ o: 'Opened', c: 'Clicked', r: 'Replied' }[x]}</span><a href="#/emails/${e.n}">${x === 'c' ? e.link : e.subject}</a></li>`).join('')}<li><span class="dim">${day(c.joined)}</span><span>Joined</span><span>${c.source}</span></li></ul></section>
     <section><h2>Activity</h2><dl>${dt('Group', r.group)}${dt('Opens', `${r.activity}, ${r.opens} of ${r.got}`)}${dt('Best topic', r.top ? `${r.top[0]}, ${r.top[1]} ${r.top[1] > 1 ? 'clicks' : 'click'}` : 'Unknown')}${dt('Usual hour', c.hour)}${dt('Likes', c.format)}</dl></section></div>
-  <div><section><h2>Tags</h2><div class="tags">${c.tags.map(t => `<span class="tag">${esc(t)}<button aria-label="Remove ${esc(t)}" data-untag="${esc(t)}">×</button></span>`).join('')}<form data-tag><input placeholder="Add a tag" aria-label="Add a tag" maxlength="24"></form></div></section>
+  <div><section><h2>${tagsOf(c).length} tags</h2>${['Intent', 'Ready for', 'Replies', 'Interests', 'Activity', 'Customer', 'Profile'].map(k => [k, smart(c).filter(x => x.kind === k)]).filter(g => g[1].length).map(([k, t]) => `<div class="tg"><span class="dim">${k}</span><div class="tags">${t.map(x => `<button class="tag" data-go="${esc(x.tag)}" title="${esc(x.why)}">${esc(x.tag)}</button>`).join('')}</div></div>`).join('')}
+    <div class="tg"><span class="dim">Yours</span><div class="tags">${mine(c).map(t => `<span class="tag own">${esc(t)}<button aria-label="Remove ${esc(t)}" data-untag="${esc(t)}">×</button></span>`).join('')}<form data-tag><input placeholder="Add a tag" aria-label="Add a tag" maxlength="24"></form></div></div></section>
     <section><h2>What ${first(c)} can receive</h2><ul class="offers">${Object.entries(r.offers).map(([k, [ok, why]]) => `<li class="${ok ? '' : 'no'}"><span>${k}</span><span>${ok ? 'Yes' : 'No'}</span><span class="${ok ? 'soft' : ''}">${why}</span></li>`).join('')}</ul></section>
     <section><h2>Intent</h2><dl>${dt('Level', `<i class="dot ${r.intent.toLowerCase()}"></i>${r.intent}`)}${dt('Score', `${r.score}<br><span class="dim">${r.points.filter(p => p[1]).map(p => `${p[0]} +${p[1]}`).join('<br>') || 'No sign of life yet'}</span>`)}${rep ? dt('Need', rep.need) + dt('Objection', rep.objection) + dt('Mood', rep.mood) : ''}</dl></section>
     <section><h2>Customer</h2><dl>${dt('Owns', c.owns.map(o => PRODUCTS[o].name).join(', ') || (c.former ? `Nothing now, had the ${c.former}` : 'Nothing yet'))}${dt('Spent', '$' + c.spent)}${c.renews ? dt('Renews', c.renews) : ''}${dt('Last offer', c.lastOffer ? `${r.since} days ago` : 'None yet')}</dl></section>
@@ -216,7 +249,7 @@ function found() {
   const done = state.run >= RAW.length, hot = people.filter(id => read(byId(id)).intent === 'Hot').length, back = people.filter(id => read(byId(id)).group === 'Second chance').length;
   if (state.running) return `<p><b class="num">${state.run}</b> of ${RAW.length} read</p>`;
   if (!done) return `<p>${RAW.length} addresses, and 1 thing known about each: they subscribed.</p><button class="btn main" data-run>Enrich the list</button>`;
-  return `<p>${hot} look ready to buy. ${count(back, 'person', 'people')} to win back. ${count(dirty, 'address', 'addresses')} to clean.</p><div class="seg" role="group" aria-label="Compare">${['before', 'after'].map(s => `<button data-show="${s}" aria-pressed="${state.show === s}">${s === 'before' ? 'Before' : 'After'}</button>`).join('')}</div>`;
+  return `<p>${people.reduce((n, id) => n + tagsOf(byId(id)).length, 0).toLocaleString('en-US')} tags added. ${hot} look ready to buy. ${count(back, 'person', 'people')} to win back. ${count(dirty, 'address', 'addresses')} to clean.</p><div class="seg" role="group" aria-label="Compare">${['before', 'after'].map(s => `<button data-show="${s}" aria-pressed="${state.show === s}">${s === 'before' ? 'Before' : 'After'}</button>`).join('')}</div>`;
 }
 const ehead = `<div class="er head"><span>Contact</span><span class="w">Group</span><span>Intent</span><span class="w">Can receive</span><span class="w">Next step</span></div>`;
 const modes = () => `<h1 tabindex="-1">Enrich your list</h1><p class="lead">Know who to email, and what to send them. Run it once, or let it run every day.</p>
@@ -276,7 +309,8 @@ addEventListener('hashchange', go);
 view.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.send || d.skip) { const id = d.send || d.skip; leaveQueue(id, d.send ? 'send' : 'skip'); }
-  if (d.filter) { state.filter = d.filter; $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rows').innerHTML = rows(); }
+  if ('pick' in d) { state.pick = !d.pick ? [] : state.pick.includes(d.pick) ? state.pick.filter(t => t !== d.pick) : [...state.pick, d.pick]; refresh(); const f = $(`[data-pick="${CSS.escape(d.pick)}"]`); f && f.focus({ preventScroll: true }); }
+  if (d.go) { state.pick = [d.go]; state.find = ''; state.scroll.contacts = 0; location.hash = '#/contacts'; }
   if (d.untag) { const c = byId(route.id), at = c.tags.indexOf(d.untag); act({ label: `Removed "${d.untag}"`, run() { c.tags.splice(at, 1); }, undo() { c.tags.splice(at, 0, d.untag); } }); }
   if (d.mode && d.mode !== state.mode) { state.mode = d.mode; const sw = () => paint(); document.startViewTransition && !calm.matches ? document.startViewTransition(sw) : sw(); }
   if ('run' in d) { settle(); state.run = 0; state.running = true; state.show = 'after'; step(); }
@@ -285,7 +319,7 @@ view.addEventListener('click', e => {
   if (d.yes || d.no) { const q = DECISIONS.find(x => x.id === (d.yes || d.no)), c = byId(q.who), add = d.yes && !c.tags.includes(q.tag); act({ label: d.yes ? `${first(c)} is tagged "${q.tag}"` : `No tag for ${first(c)}`, run() { state.answers[q.id] = !!d.yes; if (add) c.tags.push(q.tag); }, undo() { delete state.answers[q.id]; if (add) c.tags = c.tags.filter(t => t !== q.tag); } }); }
   if (d.rule) { const at = state.rules.indexOf(d.rule), r = RULES.find(x => x.id === d.rule); act({ label: `"${r.text}" is off`, run() { state.rules.splice(at, 1); }, undo() { state.rules.splice(at, 0, d.rule); } }); }
 });
-view.addEventListener('submit', e => { e.preventDefault(); const c = byId(route.id), t = $('input', e.target).value.trim().toLowerCase(); if (!t || c.tags.includes(t)) return; act({ label: `Added "${t}"`, run() { c.tags.push(t); }, undo() { c.tags = c.tags.filter(x => x !== t); } }); $('[data-tag] input').focus({ preventScroll: true }); });
-view.addEventListener('input', e => { if (e.target.matches('.find')) { state.find = e.target.value; $('#rows').innerHTML = rows(); }  if (e.target.type === 'range') { state.limit = +e.target.value; $('.lim output').textContent = state.limit + '%'; $('#dec').innerHTML = decisions(); }
+view.addEventListener('submit', e => { e.preventDefault(); const c = byId(route.id), t = $('input', e.target).value.trim().toLowerCase(); if (!t || tagsOf(c).includes(t)) return; act({ label: `Added "${t}"`, run() { c.tags.push(t); }, undo() { c.tags = c.tags.filter(x => x !== t); } }); $('[data-tag] input').focus({ preventScroll: true }); });
+view.addEventListener('input', e => { if (e.target.matches('.find')) { state.find = e.target.value; refresh(); }  if (e.target.type === 'range') { state.limit = +e.target.value; $('.lim output').textContent = state.limit + '%'; $('#dec').innerHTML = decisions(); }
   if (e.target.dataset.draft) byId(e.target.dataset.draft).draft = e.target.value; });
 go();
