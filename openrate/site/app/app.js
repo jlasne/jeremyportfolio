@@ -1,0 +1,221 @@
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const view = $('#view'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const days = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
+const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const pct = (a, b) => (a / b * 100).toFixed(1) + '%';
+const first = c => c.name.split(' ')[0];
+
+/* ---------- Rules: every label is computed from what the person did ---------- */
+function read(c) {
+  const got = [...c.strip].filter(x => x !== ' '), n = k => got.filter(x => x === k).length;
+  const clicks = n('c'), replies = n('r'), opens = got.length - n('.'), topics = {};
+  [...c.strip].forEach((x, i) => { if (x === 'c') topics[EMAILS[i].topic] = (topics[EMAILS[i].topic] || 0) + 1; });
+  const top = Object.entries(topics).sort((a, b) => b[1] - a[1])[0];
+  const points = [[count(opens, 'open'), opens * 2], [count(clicks, 'click'), clicks * 8], [count(replies, 'reply', 'replies'), replies * 15], ['2 clicks on one topic', top && top[1] > 1 ? 10 : 0]];
+  const score = points.reduce((s, p) => s + p[1], 0), rate = opens / got.length;
+  const silent = got.length >= 4 && got.slice(-4).every(x => x === '.');
+  const group = days(c.joined) < 14 ? 'New' : opens === 0 ? 'Email list' : silent ? 'Second chance' : clicks >= 2 || replies ? 'Fan' : 'Reader';
+  const activity = rate >= .75 ? 'Often' : rate >= .25 ? 'Sometimes' : opens ? 'Rarely' : 'Never';
+  const intent = score >= 60 ? 'Hot' : score >= 30 ? 'Curious' : 'Cold';
+  const pays = !!c.owns.length, since = c.lastOffer ? days(c.lastOffer) : null, happy = c.reply && c.reply.mood === 'Happy';
+  const block = c.problem ? 'Open problem, answer first' : since !== null && since < 7 ? `Last offer ${since} days ago` : '';
+  const cross = Object.keys(topics).find(t => topics[t] > 1 && !c.owns.includes(t));
+  const rule = (ok, yes, no) => block ? [false, block] : [ok, ok ? yes : no];
+  const offers = {
+    Sale: rule(!pays && intent === 'Hot', `Hot, and owns nothing yet`, pays ? 'Already a customer' : `Intent is ${intent.toLowerCase()}`),
+    Upsell: rule(pays && group === 'Fan' && days(c.since) >= 30, `Customer for ${days(c.since)} days, and active`, pays ? 'Too quiet for now' : 'Owns nothing yet'),
+    'Cross-sell': rule(pays && !!cross, cross && `${topics[cross]} clicks on ${cross.toLowerCase()}`, pays ? 'No strong second topic' : 'Owns nothing yet'),
+    Promo: rule(!pays && intent === 'Curious' && since > 60, `Curious, last offer ${since} days ago`, pays ? 'Already a customer' : intent !== 'Curious' ? `Intent is ${intent.toLowerCase()}` : 'An offer in the last 60 days'),
+    Sponsor: rule(c.partner && group === 'Fan', 'Accepts partner emails, and clicks', c.partner ? 'Too quiet for now' : 'Said no to partner emails'),
+    Testimonial: rule(pays && happy, 'Customer with a happy reply', pays ? 'No happy reply yet' : 'Owns nothing yet')
+  };
+  return { clicks, replies, opens, got: got.length, topics, top, points, score, group, activity, intent, pays, offers, since };
+}
+const total = e => e.groups.reduce((t, g) => ({ sent: t.sent + g[1], open: t.open + g[2], click: t.click + g[3], reply: t.reply + g[4] }), { sent: 0, open: 0, click: 0, reply: 0 });
+
+/* ---------- State ---------- */
+const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), filter: 'All', find: '', loaded: new Set(), scroll: {} };
+const byId = id => CONTACTS.find(c => c.id === id);
+
+/* ---------- Optimistic actions: the screen changes now, the server hears after the undo window ---------- */
+let pending = null;
+function act({ label, run, undo, fail }) {
+  settle(); run(); paint();
+  pending = { undo, fail }; toast(label, 'Undo', takeBack);
+}
+function takeBack() { if (!pending) return; const p = pending; pending = null; closeToast(); p.undo(); paint(); }
+function settle() {
+  if (!pending) return; const p = pending; pending = null; closeToast();
+  save().catch(() => { p.undo(); paint(); toast(p.fail || 'That did not save. Everything is back as it was.', 'OK', closeToast); });
+}
+const save = () => new Promise((ok, no) => setTimeout(() => navigator.onLine ? ok() : no(), 300));
+
+let timer;
+function toast(text, button, onButton) {
+  const box = $('#toast'); box.innerHTML = `<div class="toast sq"><span>${esc(text)}</span><button>${button}</button></div>`;
+  const el = box.firstChild, start = () => { clearTimeout(timer); timer = setTimeout(leave, 6000); }, leave = () => pending ? settle() : closeToast();
+  $('button', el).onclick = onButton; start();
+  el.onpointerenter = () => clearTimeout(timer); el.onpointerleave = start; el.onfocusin = () => clearTimeout(timer); el.onfocusout = start;
+  swipe(el, { both: true, done: leave });
+}
+function closeToast() { clearTimeout(timer); $('#toast').innerHTML = ''; }
+addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z' && pending && !typing) { e.preventDefault(); takeBack(); }
+  if (e.key === 'Escape' && $('.back')) $('.back').click();
+  if (e.key === '/' && !typing && $('.find')) { e.preventDefault(); $('.find').focus(); }
+});
+
+/* ---------- Swipe to dismiss: follows the finger, leaves on distance or speed ---------- */
+function swipe(el, { done, move, both, skip }) {
+  let x0, y0, t0, dx = 0, on = false;
+  el.addEventListener('pointerdown', e => { if (e.button || (skip && e.target.closest(skip))) return; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; on = false; });
+  el.addEventListener('pointermove', e => {
+    if (x0 === undefined) return; dx = e.clientX - x0;
+    if (!on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; on = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} el.style.transition = 'none'; }
+    if (!both) dx = Math.max(0, dx);
+    el.style.transform = `translateX(${dx}px)`; move && move(dx);
+  });
+  const end = e => {
+    if (x0 === undefined) return; const speed = Math.abs(dx) / Math.max(1, e.timeStamp - t0); x0 = undefined; if (!on) return;
+    addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 60);
+    el.style.transition = calm.matches ? 'none' : 'transform .26s cubic-bezier(.22,.8,.26,1)';
+    if (e.type === 'pointerup' && (Math.abs(dx) > Math.min(140, el.offsetWidth * .35) || (speed > .6 && Math.abs(dx) > 30))) { el.style.transform = `translateX(${dx < 0 ? -110 : 110}%)`; setTimeout(done, calm.matches ? 0 : 200); }
+    else { el.style.transform = ''; move && move(0); }
+  };
+  const stop = e => { e.preventDefault(); e.stopPropagation(); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('dragstart', e => e.preventDefault());
+}
+
+/* ---------- Pieces ---------- */
+const strip = c => { const w = { '.': 'was sent it', o: 'opened', c: 'clicked', r: 'replied' }, r = read(c);
+  return `<span class="strip" role="img" aria-label="Last ${r.got} emails: ${r.opens} opened, ${r.clicks} clicked, ${r.replies} replied" title="${[...c.strip].map((x, i) => x === ' ' ? '' : `${day(EMAILS[i].date)}: ${w[x]}`).filter(Boolean).join('\n')}">${[...c.strip].map(x => `<i class="${x === ' ' ? 'x' : x === '.' ? '' : x}"></i>`).join('')}</span>`; };
+const avatar = (c, big) => `<span class="av sq ${big ? 'big' : 's'}" data-vt="${c.id}:avatar" aria-hidden="true">${c.name.split(' ').map(w => w[0]).join('')}</span>`;
+const cover = (e, eager) => `<div class="cover sq s" data-vt="${e.n}:cover"><img class="lq" src="${BLUR[e.n]}" alt=""><img class="hq" data-src="covers/${e.n}.jpg" alt="" ${eager ? '' : 'loading="lazy"'}></div>`;
+const seen = new Set();
+function images() {
+  $$('.hq[data-src]').forEach(i => { const s = i.dataset.src; i.removeAttribute('data-src');
+    if (seen.has(s)) { i.style.transition = 'none'; i.classList.add('in'); i.src = s; return; }
+    setTimeout(() => { i.onload = () => { i.classList.add('in'); seen.add(s); }; i.src = s; }, 450); }); // 450 ms of fake network
+}
+const bone = (w, t) => `<span class="bone ${t ? 't' : ''}" style="width:${w}"></span>`;
+const key = `<div class="key" aria-hidden="true"><span><i class="strip"><i></i></i>Sent</span><span><i class="strip"><i class="o"></i></i>Opened</span><span><i class="strip"><i class="c"></i></i>Clicked</span><span><i class="strip"><i class="r"></i></i>Replied</span></div>`;
+
+/* ---------- Today ---------- */
+function today() {
+  const left = state.queue.map(byId);
+  const n = ['No one', 'One person', 'Two people', 'Three people', 'Four people', 'Five people'][left.length];
+  return `<h1 tabindex="-1">${n} to write to today</h1><p class="lead">${left.length ? 'Each draft is ready. Send it, change it, or swipe it away until tomorrow.' : 'The next list is ready tomorrow at 7:00.'}</p>
+  <div class="queue">${left.map(c => `<div class="slot sq" data-id="${c.id}"><article class="person sq">
+    <a class="top" href="#/contacts/${c.id}" draggable="false">${avatar(c)}<div class="who"><h2 data-vt="${c.id}:name">${c.name}</h2><p class="${c.problem ? 'bad' : 'soft'}">${c.why}</p></div>${strip(c)}</a>
+    <p class="say">${esc(c.draft.split('\n\n').slice(1).join(' '))}</p>
+    <div class="acts"><button class="btn main" data-send="${c.id}">Send to ${first(c)}</button><button class="btn" data-skip="${c.id}">Skip</button></div></article></div>`).join('')}</div>
+  ${left.length ? key : `<div class="empty sq"><h2>You are done for today</h2><p>Your contacts keep updating as people open, click and reply.</p><a class="btn" style="display:inline-grid;place-items:center" href="#/contacts">See contacts</a></div>`}`;
+}
+const todaySk = () => `<div class="sk" aria-busy="true"><h1>Five people to write to today</h1><p class="lead">Each draft is ready. Send it, change it, or swipe it away until tomorrow.</p><div class="queue">${state.queue.map(() => `<div class="slot sq"><div class="person sq"><div class="top"><span class="av sq s"></span><div class="who" style="display:grid;gap:12px;padding:5px 0 7px">${bone('34%', 1)}${bone('58%')}</div></div><div class="say" style="display:grid;gap:11px;padding:5px 0">${bone('94%')}${bone('70%')}</div><div class="acts"><span class="bone" style="width:132px;height:40px"></span><span class="bone" style="width:66px;height:40px"></span></div></div></div>`).join('')}</div></div>`;
+function leaveQueue(id, how) {
+  const c = byId(id), at = state.queue.indexOf(id); if (at < 0) return;
+  const slot = $(`.slot[data-id="${id}"]`), go = () => act({
+    label: how === 'send' ? `Sent to ${first(c)}` : `${first(c)} is back tomorrow`,
+    fail: `The email to ${first(c)} did not go out. It is back in your list.`,
+    run() { state.queue.splice(at, 1); if (how === 'send') state.sent[id] = c.draft; },
+    undo() { state.queue.splice(at, 0, id); delete state.sent[id]; state.enter = id; }
+  });
+  if (!slot || calm.matches) return go();
+  const p = slot.firstElementChild; if (!p.style.transform) { p.animate([{ transform: 'none', opacity: 1 }, { transform: how === 'send' ? 'translateY(-14px)' : 'translateX(-60px)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }); }
+  slot.style.pointerEvents = 'none';
+  slot.animate([{ height: slot.offsetHeight + 'px', marginBottom: '10px' }, { height: 0, marginBottom: 0 }], { duration: 240, delay: 90, easing: 'cubic-bezier(.22,.8,.26,1)', fill: 'forwards' }).onfinish = go;
+}
+
+/* ---------- Contacts ---------- */
+const FILTERS = { All: () => 1, Hot: c => read(c).intent === 'Hot', Customers: c => read(c).pays, Sale: c => read(c).offers.Sale[0], Upsell: c => read(c).offers.Upsell[0], 'Cross-sell': c => read(c).offers['Cross-sell'][0], Promo: c => read(c).offers.Promo[0], Sponsor: c => read(c).offers.Sponsor[0], 'Win back': c => read(c).group === 'Second chance' };
+function rows() {
+  const q = state.find.toLowerCase(), list = CONTACTS.filter(FILTERS[state.filter]).filter(c => (c.name + c.summary + c.tags.join() + c.source).toLowerCase().includes(q)).sort((a, b) => read(b).score - read(a).score);
+  if (!list.length) return `<p class="soft" style="padding:28px 0">No contact matches${q ? ` "${esc(state.find)}"` : ''}. Try another word or another group.</p>`;
+  return list.map(c => { const r = read(c); return `<a class="row" href="#/contacts/${c.id}"><div class="id">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.summary}</p></div></div>${strip(c)}<span class="m">${r.activity}</span><span class="w">${r.top ? r.top[0] : '<span class="dim">Unknown</span>'}</span><span class="w"><i class="dot ${r.intent.toLowerCase()}"></i>${r.intent}</span><span class="num">${r.score}</span><span class="w soft">${c.next}</span></a>`; }).join('');
+}
+const chead = `<div class="row head"><span>Contact</span><span>Last 8</span><span>Opens</span><span class="w">Topic</span><span class="w">Intent</span><span class="num">Score</span><span class="w">Next step</span></div>`;
+const contacts = () => `<h1 tabindex="-1">Contacts</h1><p class="lead">Who they are, what they did, and what to send them next.</p>
+  <div class="tools"><input class="find" type="search" placeholder="Name, tag or page" aria-label="Search contacts" value="${esc(state.find)}"><div class="chips">${Object.keys(FILTERS).map(f => `<button aria-pressed="${f === state.filter}" data-filter="${f}">${f}<b>${CONTACTS.filter(FILTERS[f]).length}</b></button>`).join('')}</div></div>${chead}<div id="rows">${rows()}</div>${key}`;
+const contactsSk = () => `<div class="sk" aria-busy="true"><h1>Contacts</h1><p class="lead">Who they are, what they did, and what to send them next.</p><div class="tools"><span class="find"></span><div class="chips">${Object.keys(FILTERS).map(f => `<button tabindex="-1">${f}<b>0</b></button>`).join('')}</div></div>${chead}${CONTACTS.map((c, i) => `<div class="row"><div class="id"><span class="av sq s"></span><div style="flex:1;display:grid;gap:9px">${bone(26 + i * 7 % 18 + '%')}${bone(60 + i * 11 % 30 + '%')}</div></div>${bone('68px')}<span class="m">${bone('56px')}</span><span class="w">${bone('64px')}</span><span class="w">${bone('58px')}</span>${bone('26px')}<span class="w">${bone('80%')}</span></div>`).join('')}</div>`;
+
+function contact(id, ready) {
+  const c = byId(id), r = read(c), rep = c.reply, dt = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
+  const head = `<a class="back" href="#/${state.from || 'contacts'}">Back</a><div class="idh">${avatar(c, 1)}<div><h1 tabindex="-1" data-vt="${id}:name" style="width:fit-content">${c.name}</h1><p class="soft">${c.summary}</p></div>${strip(c)}</div>`;
+  if (!ready) return head + `<div class="cols sk" aria-busy="true"><div>${[0, 1].map(() => `<section style="display:grid;gap:14px">${bone('30%', 1)}${bone('92%')}${bone('84%')}${bone('60%')}</section>`).join('')}</div><div style="display:grid;gap:22px;align-content:start">${[0, 1, 2, 3, 4, 5].map(i => bone(88 - i * 7 + '%')).join('')}</div></div>`;
+  const wait = state.queue.includes(id), sent = state.sent[id];
+  const log = [...c.strip].map((x, i) => [EMAILS[i], x]).filter(p => 'ocr'.includes(p[1])).reverse();
+  return head + `<div class="cols"><div>
+    ${rep ? `<section><h2>In ${first(c)}'s words</h2><blockquote>${rep.text}</blockquote><p class="dim">Reply to "${EMAILS.find(e => e.n === rep.n).subject}", ${day(EMAILS.find(e => e.n === rep.n).date)}${rep.answered || sent ? ', answered' : ', waiting for an answer'}</p></section>` : ''}
+    <section><h2>${c.next}</h2><p class="soft" style="margin:-8px 0 14px">${c.why}</p>
+    ${sent ? `<div class="write sq"><p style="white-space:pre-line">${esc(sent)}</p><p class="dim" style="margin-top:14px">Sent today</p></div>` : wait ? `<div class="write sq"><textarea aria-label="Email to ${c.name}" data-draft="${id}">${esc(c.draft)}</textarea><div class="acts"><button class="btn main" data-send="${id}">Send to ${first(c)}</button><button class="btn" data-skip="${id}">Skip</button></div></div>` : ''}</section>
+    <section><h2>History</h2><ul class="time">${log.map(([e, x]) => `<li><span class="dim">${day(e.date)}</span><span>${{ o: 'Opened', c: 'Clicked', r: 'Replied' }[x]}</span><a href="#/emails/${e.n}">${x === 'c' ? e.link : e.subject}</a></li>`).join('')}<li><span class="dim">${day(c.joined)}</span><span>Joined</span><span>${c.source}</span></li></ul></section>
+    <section><h2>Activity</h2><dl>${dt('Group', r.group)}${dt('Opens', `${r.activity}, ${r.opens} of ${r.got}`)}${dt('Best topic', r.top ? `${r.top[0]}, ${r.top[1]} ${r.top[1] > 1 ? 'clicks' : 'click'}` : 'Unknown')}${dt('Usual hour', c.hour)}${dt('Likes', c.format)}</dl></section></div>
+  <div><section><h2>Tags</h2><div class="tags">${c.tags.map(t => `<span class="tag">${esc(t)}<button aria-label="Remove ${esc(t)}" data-untag="${esc(t)}">×</button></span>`).join('')}<form data-tag><input placeholder="Add a tag" aria-label="Add a tag" maxlength="24"></form></div></section>
+    <section><h2>What ${first(c)} can receive</h2><ul class="offers">${Object.entries(r.offers).map(([k, [ok, why]]) => `<li class="${ok ? '' : 'no'}"><span>${k}</span><span>${ok ? 'Yes' : 'No'}</span><span class="${ok ? 'soft' : ''}">${why}</span></li>`).join('')}</ul></section>
+    <section><h2>Intent</h2><dl>${dt('Level', `<i class="dot ${r.intent.toLowerCase()}"></i>${r.intent}`)}${dt('Score', `${r.score}<br><span class="dim">${r.points.filter(p => p[1]).map(p => `${p[0]} +${p[1]}`).join('<br>') || 'No sign of life yet'}</span>`)}${rep ? dt('Need', rep.need) + dt('Objection', rep.objection) + dt('Mood', rep.mood) : ''}</dl></section>
+    <section><h2>Customer</h2><dl>${dt('Owns', c.owns.map(o => PRODUCTS[o].name).join(', ') || (c.former ? `Nothing now, had the ${c.former}` : 'Nothing yet'))}${dt('Spent', '$' + c.spent)}${c.renews ? dt('Renews', c.renews) : ''}${dt('Last offer', c.lastOffer ? `${r.since} days ago` : 'None yet')}</dl></section>
+    <section><h2>Profile</h2><dl>${dt('Email', c.email)}${dt('Country', c.country)}${dt('Came from', c.source)}${dt('Told us', c.told)}${dt('Partner emails', c.partner ? 'Accepts' : 'Refuses')}</dl></section></div></div>`;
+}
+
+/* ---------- Emails ---------- */
+const mhead = `<div class="mail head"><span>Email</span><span></span><span class="num">Opened</span><span class="num">Clicked</span><span class="num w">Replies</span><span class="w">Lesson</span></div>`;
+function emails() {
+  const on = RULES.filter(r => state.rules.includes(r.id));
+  return `<h1 tabindex="-1">Emails</h1><p class="lead">Each email tests one thing. What wins becomes a rule for the next one.</p>
+  <section class="rules"><h2>Rules for Wednesday's email</h2><ul>${on.map(r => `<li><b style="font-weight:600">${r.verdict}</b><span>${r.text}</span><span class="dim pf">${r.proof}</span><button class="btn" data-rule="${r.id}" aria-label="Turn off: ${r.text}">Turn off</button></li>`).join('') || '<li style="display:block;padding:14px 0" class="soft">Every rule is off. Wednesday\'s email uses your brand voice only.</li>'}</ul></section>
+  ${mhead}${[...EMAILS].reverse().map(e => { const t = total(e); return `<a class="mail" href="#/emails/${e.n}">${cover(e)}<div><h2 data-vt="${e.n}:name">${e.subject}</h2><p>${day(e.date)}, ${e.topic.toLowerCase()}</p><p class="only-m">${pct(t.open, t.sent)} opened, ${pct(t.click, t.sent)} clicked</p></div><span class="num m">${pct(t.open, t.sent)}</span><span class="num m">${pct(t.click, t.sent)}</span><span class="num w">${t.reply}</span><span class="w ${e.verdict === 'Settling' ? 'dim' : ''}">${e.verdict}${e.state === 'Proven' ? ', proven' : ''}</span></a>`; }).join('')}`;
+}
+const emailsSk = () => `<div class="sk" aria-busy="true"><h1>Emails</h1><p class="lead">Each email tests one thing. What wins becomes a rule for the next one.</p><section class="rules"><h2>Rules for Wednesday's email</h2><ul>${RULES.map((_, i) => `<li>${bone('36px')}${bone(40 + i * 8 + '%')}<span class="pf">${bone('190px')}</span><span></span></li>`).join('')}</ul></section>${mhead}${EMAILS.map((e, i) => `<div class="mail"><div class="cover sq s"></div><div style="display:grid;gap:10px">${bone(44 + i * 9 % 30 + '%')}${bone('24%')}</div><span class="m">${bone('100%')}</span><span class="m">${bone('100%')}</span><span class="w">${bone('100%')}</span><span class="w">${bone('70%')}</span></div>`).join('')}</div>`;
+function email(n, ready) {
+  const e = EMAILS.find(x => x.n == n), t = total(e), max = e.links[0][1];
+  const head = `<a class="back" href="#/${state.from || 'emails'}">Back</a><div style="max-width:760px">${cover(e, 1)}<h1 tabindex="-1" data-vt="${n}:name" style="margin-top:24px;width:fit-content">${e.subject}</h1><p class="soft" style="margin-top:6px">${e.preview}</p></div>`;
+  if (!ready) return head + `<div class="cols sk" aria-busy="true"><div style="display:grid;gap:16px;align-content:start">${[92, 96, 70, 94, 88, 52].map(w => bone(w + '%')).join('')}</div><div style="display:grid;gap:22px;align-content:start">${bone('90%', 1)}${bone('70%')}${bone('84%')}${bone('60%')}</div></div>`;
+  const who = CONTACTS.filter(c => 'cr'.includes(c.strip[EMAILS.indexOf(e)]));
+  return head + `<div class="cols"><div><section class="letter">${e.body.map(p => `<p>${p}</p>`).join('')}<p class="cta">${e.link}</p></section>
+    <section><h2>Who acted</h2>${who.map(c => `<a class="id" style="padding:9px 0" href="#/contacts/${c.id}">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.strip[EMAILS.indexOf(e)] === 'r' ? 'Replied' : 'Clicked'}</p></div></a>`).join('') || '<p class="soft">Nobody from the sample contacts.</p>'}</section>
+    <section><h2>By group</h2><table><thead><tr><th>Group</th><th class="num">Sent</th><th class="num">Opened</th><th class="num">Clicked</th><th class="num">Replies</th></tr></thead><tbody>${e.groups.map(g => `<tr><td>${g[0]}</td><td class="num">${g[1]}</td><td class="num">${pct(g[2], g[1])}</td><td class="num">${pct(g[3], g[1])}</td><td class="num">${g[4]}</td></tr>`).join('')}</tbody></table></section></div>
+  <div><section><div class="trio"><div><b>${pct(t.open, t.sent)}</b><span class="dim">opened</span></div><div><b>${pct(t.click, t.sent)}</b><span class="dim">clicked</span></div><div><b>${t.reply}</b><span class="dim">replies</span></div></div></section>
+    <section><h2>${e.verdict === 'Settling' ? 'Lesson on the way' : e.verdict + ': ' + e.test.toLowerCase()}</h2><p class="soft">${e.lesson}</p>${e.verdict === 'Settling' ? '' : `<p class="dim">${e.state}</p>`}</section>
+    <section><h2>Clicks per link</h2>${e.links.map(l => `<div class="lk"><span>${l[0]}</span><span class="num">${l[1]}</span><i style="width:${l[1] / max * 100}%"></i></div>`).join('')}</section>
+    <section><h2>The rest</h2><dl><dt>Sent</dt><dd>${day(e.date)}, 12:00 New York, ${t.sent.toLocaleString('en-US')} people</dd><dt>Tested</dt><dd>${e.test}</dd><dt>Offer</dt><dd>${e.offer}</dd><dt>Sales</dt><dd>${e.sales}, $${e.money}</dd><dt>Left the list</dt><dd>${e.unsub}</dd><dt>Spam reports</dt><dd>${e.spam}, ${(e.spam / t.sent * 100).toFixed(2)}%</dd></dl></section></div></div>`;
+}
+
+/* ---------- Routes, skeletons and shared elements ---------- */
+let route = null;
+const parse = () => { const [, tab = 'today', id] = location.hash.split('/'); const t = ['today', 'contacts', 'emails'].includes(tab) ? tab : 'today'; const ok = t === 'contacts' ? byId(id) : t === 'emails' ? EMAILS.find(e => e.n == id) : 0; return { tab: t, id: ok ? id : null, key: ok ? `${t}/${id}` : t }; };
+function paint(ready = true) {
+  const { tab, id } = route;
+  view.innerHTML = id ? (tab === 'emails' ? email(id, ready) : contact(id, ready)) : { today: ready ? today : todaySk, contacts: ready ? contacts : contactsSk, emails: ready ? emails : emailsSk }[tab]();
+  $('#left').textContent = state.queue.length || ''; const active = id && state.from && !state.from.includes('/') ? state.from : tab;
+  $$('[data-tab]').forEach(a => a.dataset.tab === active ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  images();
+  $$('.slot[data-id]').forEach(s => swipe(s.firstElementChild, { both: true, move: dx => { s.classList.toggle('drag', !!dx); s.classList.toggle('left', dx > 0); }, done: () => leaveQueue(s.dataset.id, 'skip') }));
+  if (state.enter && !calm.matches) { const s = $(`.slot[data-id="${state.enter}"]`); if (s) s.animate([{ height: 0, opacity: 0 }, { height: s.offsetHeight + 'px', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,.8,.26,1)' }); } state.enter = null;
+}
+const name = (id, set) => $$(`[data-vt^="${id}:"]`).forEach(el => { const b = el.getBoundingClientRect(); if (!set || (b.bottom > 0 && b.top < innerHeight)) el.style.viewTransitionName = set ? 'vt-' + el.dataset.vt.split(':')[1] : ''; });
+async function go() {
+  const next = parse(), prev = route; if (prev && prev.key === next.key) return;
+  if (prev) state.scroll[prev.key] = scrollY;
+  if (next.id && prev && prev.key !== state.from) { if (!prev.id || next.tab !== prev.tab) state.from = prev.key; } if (!next.id) state.from = null;
+  const shared = next.id || (prev && prev.id), fresh = !state.loaded.has(next.key), backTo = prev && prev.id && !next.id;
+  const swap = () => { route = next; paint(!fresh); scrollTo(0, backTo ? state.scroll[next.key] || 0 : 0); if (shared) name(shared, 1); };
+  if (prev && document.startViewTransition && !calm.matches) { if (shared) name(shared, 1); const v = document.startViewTransition(swap); await v.finished.catch(() => {}); if (shared) name(shared, 0); } else swap();
+  if (fresh) setTimeout(() => { state.loaded.add(next.key); if (route.key === next.key) { paint(); focus(); } }, next.id ? 260 : 700); // fake network
+  else focus();
+  function focus() { if (prev && !$('#toast:focus-within')) { const h = $('h1', view); h && h.focus({ preventScroll: true }); } }
+}
+addEventListener('hashchange', go);
+
+view.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.send || d.skip) { const id = d.send || d.skip; leaveQueue(id, d.send ? 'send' : 'skip'); }
+  if (d.filter) { state.filter = d.filter; $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rows').innerHTML = rows(); }
+  if (d.untag) { const c = byId(route.id), at = c.tags.indexOf(d.untag); act({ label: `Removed "${d.untag}"`, run() { c.tags.splice(at, 1); }, undo() { c.tags.splice(at, 0, d.untag); } }); }
+  if (d.rule) { const at = state.rules.indexOf(d.rule), r = RULES.find(x => x.id === d.rule); act({ label: `"${r.text}" is off`, run() { state.rules.splice(at, 1); }, undo() { state.rules.splice(at, 0, d.rule); } }); }
+});
+view.addEventListener('submit', e => { e.preventDefault(); const c = byId(route.id), t = $('input', e.target).value.trim().toLowerCase(); if (!t || c.tags.includes(t)) return; act({ label: `Added "${t}"`, run() { c.tags.push(t); }, undo() { c.tags = c.tags.filter(x => x !== t); } }); $('[data-tag] input').focus({ preventScroll: true }); });
+view.addEventListener('input', e => { if (e.target.matches('.find')) { state.find = e.target.value; $('#rows').innerHTML = rows(); } if (e.target.dataset.draft) byId(e.target.dataset.draft).draft = e.target.value; });
+go();

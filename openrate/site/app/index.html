@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>openrate app</title>
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/today" aria-label="openrate, today"><img src="../logo.png" alt=""><span>openrate</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#/today" data-tab="today">Today <b id="left"></b></a>
+    <a href="#/contacts" data-tab="contacts">Contacts</a>
+    <a href="#/emails" data-tab="emails">Emails</a>
+  </nav>
+  <span class="sample">Sample data</span>
+</header>
+<main id="view"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
