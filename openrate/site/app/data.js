@@ -122,3 +122,106 @@ const DECISIONS = [
   { id: 'd5', who: 'priya', ask: 'Would a free month change her mind?', tag: 'free month', p: 71, from: 'The plan looks right for me.' },
   { id: 'd6', who: 'daniel', ask: 'Is he about to cancel?', tag: 'may cancel', p: 58, from: 'Can someone look at this?' }
 ];
+
+// 90 more invented people, compact: name | last 8 emails | source | joined | country | told us | hour | owns:since | last offer | partner emails | tags | reply email number, text, need, objection, mood
+const MORE = `
+Aisha Bello|cc.cocor|Page: weak calves|2026-05-11|Nigeria|First half marathon in May|06:40||2026-10-11|1|half marathon|48;Is the Strength course fine if I only have one pair of dumbbells?;Strength at home;Equipment;Curious
+Ben Carter|oocooooo|Podcast link|2026-03-22|United States|Runs before work|05:50|Pacing:2026-06-14|2026-11-10|1|early runner|
+Camille Roux|.o.oc.oc|Page: easy pace|2026-08-02|France|Back after a break of 2 years|20:15||2026-09-30|0|comeback|
+Diego Alvarez|ocoo.coo|Friend: Lena|2026-06-19|Spain|Marathon in Valencia|07:30|Strength:2026-08-01|2026-11-20|1|marathon|
+Elif Demir|o.......|Giveaway|2026-04-04|Turkey|Unknown|Unknown||2026-08-12|0|giveaway|
+Fatima Zahra|coococoo|Page: marathon|2026-07-08|Morocco|Runs with her sister|18:20||2026-10-02|1|marathon, family|
+George Papas|oo.oo.oo|Newsletter swap|2026-09-21|Greece|Unknown|09:10||2026-10-28|0||
+Hana Kovac|ocrccocc|Page: sore knee|2026-02-27|Croatia|Coach of a school team|13:00|Injury:2026-09-10|2026-11-02|1|coach, team|43;The cadence test worked for 3 of my students. Can I share it with parents?;Material to share;None;Happy
+Ivan Petrov|........|Page: race calendar|2026-01-30|Bulgaria|Unknown|Unknown||2026-06-10|0||
+Jade Nguyen|c.cooc.o|Page: first 5 km|2026-10-01|Vietnam|First 10 km in April|21:40||2026-10-28|1|beginner|
+Kwame Mensah|ooococoo|Podcast link|2026-05-29|Ghana|Runs trails on Sunday|06:15|Race day:2026-10-02|2026-11-29|1|trail|
+Lena Fischer|cooccocr|Friend: Diego|2026-04-18|Germany|Under 1:45 on the half|19:05|Pacing:2026-07-01, Strength:2026-10-20|2026-12-02|1|half marathon, referrer|48;Yes! Out at 7 with my dad, then pancakes. Best plan I have paid for.;A spring race;None;Happy
+Mateo Silva|o.oo.o..|Newsletter swap|2026-08-24|Portugal|Unknown|23:10||2026-10-28|0||
+Nadia Haddou|oc.ooc..|Page: race day|2026-09-06|Algeria|10 km in Paris|12:30||2026-10-15|1|10 km|
+Oscar Lind|ooo.....|Page: weak calves|2026-03-15|Sweden|Unknown|08:45|Strength:2026-04-22|2026-11-08|0|customer|
+Paula Costa|cocooooc|Page: marathon|2026-06-30|Brazil|Marathon in Porto Alegre|05:30|Pacing:2026-08-15|2026-11-24|1|marathon|
+Quentin Dubois|oooooo.o|Podcast link|2026-10-12|Belgium|Unknown|07:55|||0||
+Rosa Marino|.co.coor|Page: sore knee|2026-05-07|Italy|Runs to clear her head|17:45||2026-09-20|1|knee|48;I would love coaching, but I travel 2 weeks a month. Does it still work?;Flexible coaching;Time;Open
+Sven Olsen|o.o.o.o.|Newsletter swap|2026-07-19|Denmark|Unknown|10:20||2026-10-28|0||
+Tara Singh|      oc|Page: easy pace|2026-12-12|India|First race in 2027|20:50||||beginner|
+Umar Farooq|cc.coco.|Page: weak calves|2026-06-11|Pakistan|Plays football too|22:00||2026-10-09|1|football|
+Valerie Blanc|oocooroo|Page: race day|2026-02-08|Switzerland|Trail runner, 52|06:55|Race day:2026-05-30, Injury:2026-10-05|2026-11-15|1|trail, coaching|46;The start pen routine calmed me down. First race without a sprint start!;Race calm;None;Happy
+Will Turner|...o..o.|Giveaway|2026-05-02|Australia|Unknown|04:30||2026-08-12|0|giveaway|
+Xenia Popova|occoccoo|Page: race calendar|2026-08-14|Romania|2 races in spring|18:10||2026-10-04|1|race day|
+Yann Le Goff|co.oooo.|Friend: Ines|2026-09-28|France|Runs on the beach|11:15||2026-10-28|1||
+Zoe Adams|c..o....|Page: first 5 km|2026-07-03|United Kingdom|Unknown|Unknown||2026-10-28|0|beginner|
+Arjun Mehta|oooocooc|Page: easy pace|2026-04-26|India|Sub 4 hours marathon|05:45|Pacing:2026-05-20|2026-11-01|1|marathon|
+Bianca Weber|ocoo.r.o|Podcast link|2026-06-06|Austria|Runs with a stroller|14:30||2026-10-06|0|parent|46;The offer at the top put me off a bit. I come for the drawings.;Drawings;Too many offers;Annoyed
+Carlos Ruiz|      .o|Page: marathon|2026-12-11|Mexico|Marathon in 2027|07:20||||marathon|
+Dina Aslan|cooo.oco|Page: weak calves|2026-07-25|Turkey|Returning after surgery|16:40||2026-10-12|1|comeback|
+Erik Johansson|occrcooc|Friend: Lena|2026-01-19|Sweden|Club captain|06:05|Race day:2026-03-02, Pacing:2026-04-10|2026-11-18|1|club, captain|44;Left 41, right 19. Now the whole club is doing the test.;A plan for the club;None;Happy
+Freya Lund|oo.....o|Newsletter swap|2026-10-19|Norway|Unknown|21:05|||0||
+Gabriel Martin|o..co..o|Page: sore knee|2026-08-30|Canada|Runs on a treadmill|22:25||2026-10-28|1|treadmill|
+Hiro Sato|cooco.cc|Page: race day|2026-03-29|Japan|Tokyo in March|05:20|Strength:2026-06-18|2026-10-30|1|marathon, Tokyo|
+Isla Murray|oooooooo|Page: easy pace|2026-05-16|Ireland|Unknown|09:35||2026-10-28|0||
+Jonas Beck|.c.oc...|Podcast link|2026-06-23|Germany|Triathlon|06:30||2026-09-14|1|triathlon|
+Kira Novak|r.ococoo|Page: weak calves|2026-07-15|Czechia|Nurse, runs after night shifts|15:10||2026-10-03|1|night shift|41;I did both lifts in the break room. My colleagues joined in!;Short sessions;Time;Happy
+Leo Santos|o.oocooo|Friend: Paula|2026-09-12|Brazil|Runs with Paula|05:35||2026-10-28|0||
+Adele Fontaine|rocoo.oc|Page: easy pace|2026-02-27|France|Half marathon in April|06:25||2026-10-28|0|half marathon|41;Is there a version of the two lifts for a hotel room?;Travel workouts;Equipment;Curious
+Bruno Keller|oo..oooo|Page: easy pace|2026-10-04|Switzerland|Half marathon in April|22:50||2026-09-20|0|half marathon|
+Clara Jensen|.c......|Page: easy pace|2026-04-02|Denmark|Half marathon in April|07:20||2026-10-28|1|half marathon|
+Dmitri Volkov|ocooooco|Page: weak calves|2026-09-23|Latvia|Runs at lunch|21:00||2026-08-12|0|lunch runner|
+Emma Clarke|......oo|Page: weak calves|2026-10-10|United Kingdom|Runs twice a week|19:25||2026-10-28|0||
+Farid Nasser|      oc|Podcast link|2026-12-12|Lebanon|Unknown|17:10|||0||
+Greta Holm|oocorcoo|Newsletter swap|2026-04-03|Sweden|Runs at lunch|06:20|Pacing:2026-09-08|2026-11-29|1|lunch runner, customer|45;The talk test works. I ran 9 km without stopping!;A longer run;None;Happy
+Hugo Perrin|..o...co|Podcast link|2026-06-01|France|First 10 km in spring|17:10||2026-10-15|0|10 km|
+Ingrid Dahl|coco...o|Newsletter swap|2026-07-18|Norway|Unknown|07:30||2026-10-02|0||
+Jorge Molina|      oo|Podcast link|2026-12-12|Chile|Runs at lunch|07:05|||1|lunch runner|
+Karim Saidi|ooco....|Page: sore knee|2026-01-05|Tunisia|First 10 km in spring|20:25||2026-10-15|0|10 km|
+Lucia Romano|      oc|Page: easy pace|2026-12-14|Italy|Runs with a club|22:40|||1|club|
+Malik Johnson|ooccocor|Page: weak calves|2026-03-20|United States|Unknown|06:00|Strength:2026-11-03|2026-08-12|0|customer|48;Going out at 6. What comes after the 20 minutes?;A weekly plan;None;Motivated
+Nina Petrovic|oooooooc|Page: first 5 km|2026-10-12|Serbia|First 10 km in spring|06:05||2026-10-15|0|10 km|
+Owen Hughes|...oooc.|Newsletter swap|2026-03-17|United Kingdom|First 10 km in spring|08:40||2026-08-12|1|10 km|
+Pilar Ortega|c.o.co.c|Page: first 5 km|2026-03-12|Spain|First 10 km in spring|08:40||2026-11-29|1|10 km|
+Rafael Pinto|ooo.cooo|Page: first 5 km|2026-01-01|Portugal|Runs with a dog|12:35||2026-11-29|1|dog|
+Sofia Lopez|cooro.oc|Page: marathon|2026-06-07|Argentina|Runs with a dog|21:45||2026-10-15|0|dog|44;Left 28, right 11. Is that bad?;Balance work;None;Curious
+Theo Janssen|cocoocoo|Podcast link|2026-06-03|Netherlands|Unknown|18:35||2026-11-29|1||
+Ulla Virtanen|ooooo.co|Newsletter swap|2026-06-05|Finland|Wants to run for an hour|20:10||2026-10-28|1||
+Victor Ionescu|..oococc|Page: easy pace|2026-03-07|Romania|Runs twice a week|20:15|Race day:2026-07-04|2026-10-02|0|customer|
+Wanda Kowalska|      .o|Page: race day|2026-12-11|Poland|Half marathon in April|17:35|||0|half marathon|
+Ximena Rojas|.o.o..o.|Page: easy pace|2026-03-06|Colombia|Unknown|19:45||2026-09-20|0||
+Yara Khalil|cooooooo|Page: marathon|2026-05-02|Egypt|Runs twice a week|06:40||2026-11-29|1||
+Zack Miller|........|Page: first 5 km|2026-10-17|United States|Runs with a dog|Unknown||2026-10-28|1|dog|
+Amara Diallo|occoccro|Page: marathon|2026-08-05|Senegal|Runs with a club|06:30||2026-10-15|1|club|47;The calf plan is hard to fit around two kids.;Short sessions;Time;Open
+Boris Horvat|........|Page: weak calves|2026-04-22|Slovenia|Half marathon in April|Unknown||2026-10-02|0|half marathon|
+Celine Girard|ccccoco.|Page: weak calves|2026-04-16|Canada|Runs twice a week|22:15|Pacing:2026-10-10|2026-09-20|1|customer|
+Dario Conti|..o..oc.|Page: first 5 km|2026-09-15|Italy|Unknown|05:30||2026-10-15|1||
+Esther Cohen|ocoooooo|Page: sore knee|2026-03-27|Israel|Unknown|22:20||2026-10-15|1||
+Felix Bauer|c.o.oco.|Page: sore knee|2026-01-21|Austria|Unknown|12:05||2026-08-12|0||
+Gloria Mwangi|cococcor|Podcast link|2026-03-20|Kenya|Runs at lunch|05:40|Strength:2026-05-12, Pacing:2026-08-01|2026-09-20|0|lunch runner, customer|48;Yes, 12 km with my group. We all read you now!;A plan for the group;None;Happy
+Henrik Larsen|coooccco|Page: sore knee|2026-08-17|Denmark|Runs twice a week|07:20||2026-11-08|1||
+Imani Brown|o.......|Page: easy pace|2026-01-24|United States|Unknown|20:15||2026-10-28|1||
+Joon Park|      oo|Podcast link|2026-12-16|South Korea|Unknown|19:40|||0||
+Katya Orlova|cooooccc|Podcast link|2026-03-02|Estonia|Unknown|07:00|Injury:2026-11-02|2026-11-29|1|customer|
+Liam Byrne|oooocooc|Page: marathon|2026-05-02|Ireland|First 10 km in spring|07:10||2026-10-15|1|10 km|
+Mina Farahani|o.......|Page: first 5 km|2026-04-02|Iran|Runs at lunch|08:25||2026-10-02|1|lunch runner|
+Noah Schmidt|oo.oor.o|Page: sore knee|2026-09-21|Germany|Runs with a dog|08:40||2026-09-20|0|dog|46;Do I need the guide if I only race once a year?;Race day basics;Price;Open
+Olga Marin|........|Podcast link|2026-10-02|Moldova|Unknown|Unknown||2026-10-15|1||
+Pedro Alves|      oc|Page: race day|2026-12-16|Brazil|Unknown|21:30|||0||
+Rina Watanabe|o.c.cooc|Podcast link|2026-02-17|Japan|Runs with a club|20:45|Race day:2026-09-19|2026-11-29|0|club, customer|
+Simon Lefevre|oooocco.|Page: easy pace|2026-01-21|Belgium|Runs with a dog|22:15||2026-10-28|1|dog|
+Talia Green|........|Page: weak calves|2026-09-03|Australia|Runs with a club|Unknown||2026-11-08|0|club|
+Uma Reddy|      oc|Page: marathon|2026-12-16|India|First 10 km in spring|08:15|||0|10 km|
+Vera Lang|.o.c.o.c|Page: marathon|2026-02-20|Germany|Marathon in autumn|17:20||2026-09-20|0|marathon|
+Walid Mansour|o.o.ccoc|Newsletter swap|2026-03-23|Morocco|Runs twice a week|12:35|Strength:2026-09-25|2026-10-28|1|customer|
+Yusuf Kaya|co.oc.oo|Page: sore knee|2026-07-07|Turkey|Runs with a dog|06:45||2026-09-20|1|dog|
+Anita Desai|ooocoooc|Page: marathon|2026-08-16|India|Runs at lunch|05:10||2026-10-15|1|lunch runner|
+Bastien Moulin|..co....|Page: first 5 km|2026-01-11|France|Unknown|17:30||2026-11-29|1||
+Cora Evans|.ooooooc|Page: weak calves|2026-06-14|United States|Wants to run for an hour|12:00||2026-11-29|1||
+Dennis Vos|.c......|Page: race day|2026-04-09|Netherlands|First 10 km in spring|20:25||2026-10-15|1|10 km|
+`.trim().split('\n').map(l => {
+  const [name, strip, source, joined, country, told, hour, owns, lastOffer, partner, tags, reply] = l.split('|'), own = owns ? owns.split(', ').map(o => o.split(':')) : [];
+  const [n, text, need, objection, mood] = reply ? reply.split(';') : [], id = name.toLowerCase().replace(/ .*/, '');
+  return { id, name, email: `${id}@example.com`, strip, source, joined, country, told, hour, format: { 0: 'Drawings', 1: 'Short', 2: 'Step by step', 3: 'Numbers' }[name.length % 4], own, owns: own.map(o => o[0]), since: own.length ? own[0][1] : undefined,
+    lastOffer: lastOffer || undefined, partner: partner === '1', tags: tags ? tags.split(', ') : [], reply: text ? { n: +n, text, need, objection, mood, answered: true } : undefined };
+});
+RAW.splice(4, 0, ...MORE.slice(0, 13).map(c => c.id), { email: 'info@runclub.example', joined: '2026-04-30', issue: 'Shared inbox', fix: 'Ask for a personal address' });
+RAW.splice(24, 0, ...MORE.slice(13, 26).map(c => c.id), { email: 'lena.f@example.com', joined: '2026-06-21', issue: 'Duplicate', fix: 'Merge with Lena Fischer' });
+RAW.push(...MORE.slice(26).map(c => c.id));
+RAW.splice(70, 0, { email: 'noah.schmidt@exmaple.example', joined: '2026-09-04', issue: 'Bounced twice', fix: 'Remove from sends' });

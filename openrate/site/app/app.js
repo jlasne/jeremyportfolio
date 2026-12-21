@@ -35,6 +35,23 @@ function read(c) {
 }
 const total = e => e.groups.reduce((t, g) => ({ sent: t.sent + g[1], open: t.open + g[2], click: t.click + g[3], reply: t.reply + g[4] }), { sent: 0, open: 0, click: 0, reply: 0 });
 
+/* The rest of the list: money, next step and summary come from the same rules */
+const months = d => Math.floor(days(d) / 30.4) + 1;
+MORE.forEach(c => {
+  c.spent = c.own.reduce((s, [p, d]) => s + ({ Strength: 39, 'Race day': 19 }[p] || { Pacing: 12, Injury: 90 }[p] * months(d)), 0);
+  const sub = c.own.find(o => o[0] === 'Pacing' || o[0] === 'Injury'); if (sub) { const n = +sub[1].slice(8); c.renews = `${n} ${n > 21 ? 'Dec' : 'Jan'}`; }
+  const r = read(c), yes = k => r.offers[k][0], topic = r.top && r.top[0], cross = Object.keys(r.topics).find(t => r.topics[t] > 1 && !c.owns.includes(t));
+  [c.next, c.why] = r.group === 'New' ? ['Ask what they train for', `Joined ${days(c.joined)} days ago.`]
+    : r.group === 'Email list' ? ['Rare offers only', 'No sign of life in 8 emails.'] : r.group === 'Second chance' ? ['Send the last chance email', '4 emails in a row without an open.']
+    : c.reply && c.reply.mood === 'Annoyed' ? ['Pause offers for 30 days', 'Did not like the offer at the top.']
+    : yes('Cross-sell') ? [`Offer the ${PRODUCTS[cross].name}`, `${r.topics[cross]} clicks on ${cross.toLowerCase()}.`] : yes('Testimonial') ? ['Ask for a testimonial', 'Happy customer.']
+    : yes('Sale') ? [`Offer the ${PRODUCTS[topic].name}`, `Score of ${r.score}, and owns nothing yet.`] : yes('Promo') ? [topic === 'Pacing' ? 'Give a free first month' : `Discount the ${PRODUCTS[topic].name}`, `Curious, last offer ${r.since} days ago.`]
+    : r.opens > 5 && !r.clicks ? ['Ask 1 easy question', `${r.opens} opens, 0 clicks.`] : ['Keep sending', `${r.opens} of the last ${r.got} emails opened.`];
+  const has = c.owns.map(o => PRODUCTS[o].name).join(' and ');
+  c.summary = `${c.told === 'Unknown' ? '' : c.told + '. '}${has ? `Owns the ${has}. ` : ''}${r.clicks ? `${count(r.clicks, 'click')}, best on ${topic.toLowerCase()}.` : r.opens ? `Opened ${r.opens} of ${r.got}, clicked none.` : 'Silent for 8 emails.'}`;
+  CONTACTS.push(c);
+});
+
 /* ---------- State ---------- */
 const state = { queue: ['daniel', 'ines', 'tomasz', 'priya', 'marit'], sent: {}, rules: RULES.map(r => r.id), filter: 'All', find: '', mode: 'once', run: -1, running: false, show: 'after', limit: 80, answers: {}, on: { reply: 1, send: 1, week: 0 }, loaded: new Set(), scroll: {} };
 const byId = id => CONTACTS.find(c => c.id === id);
@@ -173,9 +190,9 @@ function email(n, ready) {
   const e = EMAILS.find(x => x.n == n), t = total(e), max = e.links[0][1];
   const head = `<a class="back" href="#/${state.from || 'emails'}">Back</a><div style="max-width:760px">${cover(e, 1)}<h1 tabindex="-1" data-vt="${n}:name" style="margin-top:24px;width:fit-content">${e.subject}</h1><p class="soft" style="margin-top:6px">${e.preview}</p></div>`;
   if (!ready) return head + `<div class="cols sk" aria-busy="true"><div style="display:grid;gap:16px;align-content:start">${[92, 96, 70, 94, 88, 52].map(w => bone(w + '%')).join('')}</div><div style="display:grid;gap:22px;align-content:start">${bone('90%', 1)}${bone('70%')}${bone('84%')}${bone('60%')}</div></div>`;
-  const who = CONTACTS.filter(c => 'cr'.includes(c.strip[EMAILS.indexOf(e)]));
+  const all = CONTACTS.filter(c => 'cr'.includes(c.strip[EMAILS.indexOf(e)])).sort((a, b) => read(b).score - read(a).score), who = all.slice(0, 6);
   return head + `<div class="cols"><div><section class="letter">${e.body.map(p => `<p>${p}</p>`).join('')}<p class="cta">${e.link}</p></section>
-    <section><h2>Who acted</h2>${who.map(c => `<a class="id" style="padding:9px 0" href="#/contacts/${c.id}">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.strip[EMAILS.indexOf(e)] === 'r' ? 'Replied' : 'Clicked'}</p></div></a>`).join('') || '<p class="soft">Nobody from the sample contacts.</p>'}</section>
+    <section><h2>Who acted</h2>${who.map(c => `<a class="id" style="padding:9px 0" href="#/contacts/${c.id}">${avatar(c)}<div><h2 data-vt="${c.id}:name">${c.name}</h2><p>${c.strip[EMAILS.indexOf(e)] === 'r' ? 'Replied' : 'Clicked'}</p></div></a>`).join('') || '<p class="soft">Nobody from the sample contacts.</p>'}${all.length > 6 ? `<p class="dim" style="padding-top:9px">And ${all.length - 6} more</p>` : ''}</section>
     <section><h2>By group</h2><table><thead><tr><th>Group</th><th class="num">Sent</th><th class="num">Opened</th><th class="num">Clicked</th><th class="num">Replies</th></tr></thead><tbody>${e.groups.map(g => `<tr><td>${g[0]}</td><td class="num">${g[1]}</td><td class="num">${pct(g[2], g[1])}</td><td class="num">${pct(g[3], g[1])}</td><td class="num">${g[4]}</td></tr>`).join('')}</tbody></table></section></div>
   <div><section><div class="trio"><div><b>${pct(t.open, t.sent)}</b><span class="dim">opened</span></div><div><b>${pct(t.click, t.sent)}</b><span class="dim">clicked</span></div><div><b>${t.reply}</b><span class="dim">replies</span></div></div></section>
     <section><h2>${e.verdict === 'Settling' ? 'Lesson on the way' : e.verdict + ': ' + e.test.toLowerCase()}</h2><p class="soft">${e.lesson}</p>${e.verdict === 'Settling' ? '' : `<p class="dim">${e.state}</p>`}</section>
@@ -227,7 +244,7 @@ function step() {
   const draw = i => { if (here() && RAW[i]) $(`#raw [data-i="${i}"]`).outerHTML = rawRow(RAW[i], i); };
   if (state.run >= RAW.length) { state.running = false; return act({ label: `${people.length} contacts enriched, ${dirty} to clean`, run() {}, undo() { state.run = -1; } }); }
   draw(state.run); if (here()) $('#found').innerHTML = found();
-  setTimeout(() => { state.run++; draw(state.run - 1); step(); }, calm.matches ? 60 : 190);
+  setTimeout(() => { state.run++; draw(state.run - 1); step(); }, calm.matches ? 10 : 45);
 }
 
 /* ---------- Routes, skeletons and shared elements ---------- */
