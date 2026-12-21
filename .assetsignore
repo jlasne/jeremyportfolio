@@ -14,4 +14,6 @@ node_modules
 cloudflare
 scripts
 wellness-api
-openrate
+# openrate: only the mockup is served here. The landing page lives at openrate.email.
+openrate/brand
+openrate/site/index.html
