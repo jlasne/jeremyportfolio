@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "openrate",
+  "display_name": "OpenRate",
+  "version": "0.1.0",
+  "description": "Plug your AI into your email list. It reads the rules, qualifies every contact and writes the next email.",
+  "author": { "name": "Jeremy Lasne", "url": "https://openrate.email" },
+  "homepage": "https://openrate.email",
+  "icon": "icon.png",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server.js"],
+      "env": { "MAILCHEAP_API_KEY": "${user_config.mailcheap_api_key}", "MAILCHEAP_NEWSLETTER": "${user_config.newsletter}" }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "mailcheap_api_key": { "type": "string", "title": "MailCheap API key", "description": "Optional. Reads your contacts and past emails, and creates drafts. Leave empty to use a CSV export or the demo.", "sensitive": true, "required": false, "default": "" },
+    "newsletter": { "type": "string", "title": "Newsletter", "description": "Optional. Its short name in MailCheap, when you have more than one.", "required": false, "default": "" }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=20" } }
+}

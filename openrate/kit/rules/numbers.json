@@ -1,0 +1,10 @@
+{
+  "new_days": 14,
+  "hot_days": 30,
+  "warm_days": 60,
+  "cold_days": 90,
+  "rest_between_offers_days": 14,
+  "subject_max": 50,
+  "sentence_max_words": 25,
+  "small_list": 200
+}

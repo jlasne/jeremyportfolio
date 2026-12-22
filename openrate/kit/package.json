@@ -1,0 +1,12 @@
+{
+  "name": "openrate",
+  "version": "0.1.0",
+  "description": "Plug your AI into your email list. It reads the rules, qualifies every contact and writes the next email.",
+  "type": "module",
+  "bin": { "openrate": "server.js" },
+  "files": ["server.js", "lib", "rules", "LICENSE", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "pack": "node scripts/pack.mjs" },
+  "license": "MIT",
+  "homepage": "https://openrate.email"
+}

@@ -1,8 +1,10 @@
 # openrate.email
 
-Landing page and waitlist for openrate.email, the agentic email list.
+Plug your AI into your email list, then talk to it.
 
-- `site/`: the one-screen hero (static, hosted on Cloudflare Pages).
+- `kit/`: the product. An MCP server with the rules and the memory of the list. See `kit/README.md`.
+- `site/`: the page, with the 2 install files built by `cd kit && npm run pack` (`openrate.mcpb`, `openrate.tgz`).
+- `site/app/`: the first mockup, a dashboard. Kept for reference.
 - Waitlist backend: lives in `wellness-api/` (Convex deployment fiery-eel-944), table `waitlist`.
 - `brand/`: white logo, square versions.
 
@@ -19,4 +21,4 @@ Use the address with `eu-west-1`. The short address returns 404.
 
 ## Host the page
 
-Upload the 3 files in `site/` to Cloudflare Pages (project "openrate"), then add the custom domains openrate.email and www.openrate.email.
+Upload everything in `site/` to Cloudflare Pages (project "openrate"), then add the custom domains openrate.email and www.openrate.email.
