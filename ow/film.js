@@ -1,4 +1,4 @@
-// Film récap 1080 x 1920, 70 s (équipe : 1 min 56 en 3 chapitres), calé sur musique.mp3 (120 bpm). Tout est dessiné à partir du temps t.
+// Film récap 1080 x 1920, 76 s (équipe : 1 min 56 en 3 chapitres), calé sur musique.mp3 (120 bpm). Tout est dessiné à partir du temps t.
 const FILM=(()=>{
 const W=1080,H=1920,NAVY='#1b2342',ROSE='#ff5c9a',JAUNE='#ffd34d',VERT='#5fd6a2',BLEU='#7db4ff',ORANGE='#ff9a5c',LILAS='#c3a6ff',CLAIR='#ffdfea';
 const IMG={};let x;
@@ -120,6 +120,13 @@ profil(t,P,D){fond('#fff3c9');cercles(W/2,800,t,'#fff',.4);titre('Ton style de j
  x.save();x.globalAlpha=seg(t,2.6,3);x.setLineDash([4,20]);x.lineCap='round';x.strokeStyle='#5b6282';x.lineWidth=7;tr(i=>P.rad[i].m);x.stroke();x.restore();
  P.rad.forEach((a,i)=>{const[X,Y]=pt(a.r*Math.max(.02,k(i))*pu,i),[lx,ly]=pt(1.13,i),K=seg(t,.7+i*.28,1+i*.28);if(k(i)>0){x.beginPath();x.arc(X,Y,a.g===1?26:17,0,7);x.fillStyle=P.c;x.fill();x.lineWidth=7;x.strokeStyle='#fff';x.stroke()}const al=i%3===0?'center':i<3?'left':'right',Lx=al==='center'?lx:al==='left'?Math.min(lx-30,W-215):Math.max(lx+30,215),Ly=ly+(i===0?-32:i===3?34:i===1||i===5?-84:84);txt(a.n,Lx,Ly,60,{al,a:K,w:700,max:195});});
  pop(back(seg(t,3.1,3.6)),W/2,1520,()=>{rr(70,1410,W-140,220,90,NAVY);txt(P.pw.t,W/2,1526,116,{c:JAUNE,max:840})});if(t>3.2)confettis(t-3.2,70);},
+// Et après ? La courbe continue à la vitesse moyenne depuis les débuts
+futur(t,P,D){fond('#dcebff');cercles(W/2,800,t,'#fff',.4);titre('À cette vitesse, tu seras',t,270,NAVY,88);const C=P.G,F=P.fut,k0=C[0].k,z=C[C.length-1],vs=C.map(c=>c.v).concat(F.map(f=>f.v)),lo=Math.min(...vs)-1.5,hi=Math.max(...vs)+3,x0=215,x1=935,y0=430,y1=1290,X=k=>lerp(x0,x1,(k-k0)/(37-k0)),Y=v=>lerp(y1,y0,(v-lo)/(hi-lo));
+ rr(50,y0-40,W-100,y1-y0+80,60,'#fff');x.save();x.beginPath();x.roundRect(50,y0-40,W-100,y1-y0+80,60);x.clip();[...D.ORD].forEach((L,i)=>{const a=Y(i*5+5),b=Y(i*5);x.fillStyle=D.CO[L];x.globalAlpha=.24;x.fillRect(50,a,W-100,b-a-3);x.globalAlpha=1});x.fillStyle='#fff';x.globalAlpha=.8;x.fillRect(50,y0-40,100,y1-y0+80);x.globalAlpha=1;[...D.ORD].forEach((L,i)=>{const y=Y(i*5+2.5);if(y>y0-10&&y<y1+10)embleme(L,100,y,34,D)});
+ const f=g=>{let i=0;while(i<C.length-2&&C[i+1].k<g)i++;const a=C[i],b=C[i+1]||a,u=cl((g-a.k)/((b.k-a.k)||1));return lerp(a.v,b.v,u*u*(3-2*u))},q=lerp(k0,z.k,inout(seg(t,.4,1.7)));x.beginPath();for(let i=0;i<=200;i++){const g=lerp(k0,q,i/200);x.lineTo(X(g),Y(f(g)))}x.lineCap=x.lineJoin='round';x.strokeStyle=ROSE;x.lineWidth=14;x.stroke();
+ const g=t<3?inout(seg(t,1.8,2.7))*.5:.5+.5*inout(seg(t,3.2,4.1)),gx=lerp(X(z.k),X(37),g),gy=lerp(Y(z.v),Y(F[1].v),g);if(g>0){x.save();x.beginPath();x.rect(0,0,gx,H);x.clip();x.setLineDash([2,30]);x.beginPath();x.moveTo(X(z.k),Y(z.v));x.lineTo(X(37),Y(F[1].v));x.lineWidth=16;x.stroke();x.restore()}x.setLineDash([]);
+ if(z.h)pop(back(seg(t,1.4,1.8)),X(z.k),Y(z.v),()=>tete(z.h,X(z.k),Y(z.v),46,D));if(g>0&&g<1&&g!==.5){x.beginPath();x.arc(gx,gy,20,0,7);x.fillStyle=NAVY;x.fill()}x.restore();
+ F.forEach((e,i)=>{const T=i?4.05:2.65,k=back(seg(t,T,T+.45)),a=lerp(z.v,F[1].v,i?1:(31-z.k)/(37-z.k)),px=X(e.k),py=Y(a);pop(k,px,py,()=>embleme(D.vL(e.v),px,py,i?62:50,D));const bx=i?W/2+15:60,cx=bx+232;pop(k,cx,1580,()=>{rr(bx,1385,465,390,64,i?JAUNE:'#fff');txt(e.n,cx,1450,56,{w:600});embleme(D.vL(e.v),cx,1572,72,D);txt(e.t,cx,1705,76,{max:420})})});if(t>4.1)confettis(t-4.1,100)},
 suite(t,P,D){fond(VERT);cercles(W/2,820,t,'#fff',.16);titre('Prochain palier',t,290,NAVY,110);const p=seg(t,.7,2),q=P.nx.p*inout(p),r=300,Y=820;
  embleme(P.nx.L,W/2,Y,r,D,{gris:1});x.save();x.beginPath();x.rect(0,Y+r*1.12-2*r*1.12*q,W,2000);x.clip();embleme(P.nx.L,W/2,Y,r,D);x.restore();
  txt(P.nx.t,W/2,1290,200,{a:seg(t,.3,.6),max:940});const n=5,g=P.nx.f;for(let i=0;i<n;i++){const on=i<g&&t>1+i*.2;rr(170+i*152,1430,132,46,23,on?NAVY:'rgba(255,255,255,.6)')}
@@ -182,7 +189,7 @@ prix(t,Q,D,i){const p=Q.P[i],c=p.c,e=enc(c);fond(c);rayons(W/2,640,t,'#fff',.2);
 fin(t,Q,D){fond(ROSE);rayons(W/2,900,t,'#fff',.16);titre('AUBERGINE',t,240,'#fff',140);txt('DU NUAGE',W/2,390,140,{c:JAUNE,a:seg(t,.35,.6)});
  Q.P.forEach((p,i)=>{const X=W/2+(i%2?235:-235),Y=690+Math.floor(i/2)*390,k=back(seg(t,.4+i*.18,.85+i*.18));pop(k,X,Y,()=>{tete(p.H[0][0],X,Y-Math.max(0,Math.sin(t*6.28-i))*22,132,D,{bord:p.c,anneau:18});pill(p.n,X,Y+170,50,'#fff',NAVY)})});if(t>1.6)confettis(t-1.6,120);pop(back(seg(t,2.2,2.6)),W/2,1780,()=>pill('Rendez-vous la saison prochaine',W/2,1780,50,NAVY,'#fff'))}
 };
-const PLAN=[['intro',4],['victoires',4],['declic',6],['retour',4],['progression',10],['sommet',4],['annees',8],['periode',4],['records',4],['profil',6],['forts',6],['fierte',4],['fin',6]];
+const PLAN=[['intro',4],['victoires',4],['declic',6],['retour',4],['progression',10],['sommet',4],['annees',8],['periode',4],['records',4],['profil',6],['forts',6],['fierte',4],['futur',6],['fin',6]];
 const PLANE=[['intro',4],['chap',2,0],...[2,3,2,3,3,3,3,2,3,3,2,3,3,3,3,2,3,3,3].map((d,i)=>['hist',d,i]),['course',10],['chap',2,1],...[0,1,2,3,4,5].map(i=>['prix',3,i]),['chap',2,2],['roles',10],['compos',9],['fin',7]];
 // Chapitres : nom, début et fin. Le premier commence avec le film
 const chapitres=d=>{const p=plan(d),b=bornes(d),D=dureeDe(d),l=d.equipe?NOMC.map((n,i)=>({n,a:i?b[p.findIndex(s=>s[0]==='chap'&&s[2]===i)][0]:0})):[['Ta carrière','intro'],['Tes saisons','annees'],['Ton style','records']].map(([n,s])=>({n,a:b[p.findIndex(q=>q[0]===s)][0]}));return l.map((c,i)=>({...c,b:l[i+1]?l[i+1].a:D}))};
