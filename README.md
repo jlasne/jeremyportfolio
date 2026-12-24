@@ -14,7 +14,7 @@ with the theme switch. `site.css` holds the rules for every page.
 - **`/` · home.** One screen: "Hey, I'm", then "Jeremy (my face) / Lasne" as big as the
   screen allows (72, 120 or 168 px), "Design with taste. Decide with data. Build with
   creators." typed out letter by letter ("taste", "data" and "creators" in pink), the 3
-  apps as phone icons (Kaught, Fogmate, HealthClass), then X, the email and CreatorMatch
+  apps as phone icons (Kaught, Fogmate, HealthClass), then the email and CreatorMatch
   (wellness creators). The icons land the way they do when a phone unlocks; a tap opens
   the app from its icon, in the app's colour. A tap on the email copies it and opens a
   popup: "Copied", the address, and "Write an email" for the mail app. The home loads
