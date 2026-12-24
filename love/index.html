@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Door</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4d060d">
+<style>html,body{margin:0;height:100%;background:#4d060d;color:#fdf7f3;font:500 20px/1.4 Georgia,serif}#d{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px}</style></head>
+<body><p id="d"></p><noscript>This page needs JavaScript.</noscript>
+<script>
+(async()=>{const say=t=>{const d=document.getElementById('d');if(d)d.textContent=t};
+try{const h=location.hash.slice(1).split('&')[0];if(h.length<43){say('This door opens with its full link.');return}
+const raw=Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const base=location.pathname.replace(/\/?(index\.html)?$/,'/');
+let store=null;try{store=await caches.open('door')}catch{}
+// every file: from the phone if it is already there, else from the site, again and again until it is whole
+const get=async(n,tick)=>{const u=base+n,ad=new TextEncoder().encode(n),unlock=b=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:ad},key,b.subarray(12)),first=n==='0.bin',keep=first?null:store;
+if(keep){try{const r=await keep.match(u);if(r){const b=new Uint8Array(await r.arrayBuffer()),x=await unlock(b);tick&&tick(b.length);return x}}catch{keep.delete(u).catch(()=>{})}}
+for(let t=0,bad=false;;t++){let w,s=0;try{const c=new AbortController(),arm=()=>{clearTimeout(w);w=setTimeout(()=>c.abort(),25000)};arm();const r=await fetch(u,{cache:first?'no-cache':bad?'reload':'force-cache',signal:c.signal});if(!r.ok)throw new Error(r.status);let b;
+if(tick&&r.body){const R=r.body.getReader(),L=[];for(;;){const{done,value}=await R.read();arm();if(done)break;L.push(value);s+=value.length;tick(value.length)}b=new Uint8Array(s);let o=0;for(const l of L){b.set(l,o);o+=l.length}}else b=new Uint8Array(await r.arrayBuffer());
+clearTimeout(w);const x=await unlock(b);if(keep)keep.put(u,new Response(b)).catch(()=>{});return x}
+catch(e){clearTimeout(w);if(s&&tick)tick(-s);bad=e.name==='OperationError';if((first&&bad)||t>8)throw e;await new Promise(r=>setTimeout(r,Math.min(5000,900*(t+1))))}}};
+const p=JSON.parse(new TextDecoder().decode(await get('0.bin'))),st=document.createElement('style');st.textContent=p.css;document.head.append(st);document.body.innerHTML=p.body;const s=document.createElement('script');s.textContent=p.js;document.body.append(s);await window.BOOT(get)}
+catch(e){console.error(e);const d=document.getElementById('d');if(d)say(e.name==='OperationError'?'This door opens with its full link.':'The door is stuck. Reload the page.');else{const b=document.getElementById('go'),n=document.getElementById('note');if(b){b.disabled=false;if(n)n.textContent='The film did not load. Tap to try again.';b.onclick=()=>location.reload()}}}})();
+</script></body></html>
