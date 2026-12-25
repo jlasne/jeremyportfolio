@@ -1,0 +1,45 @@
+/* land.css: the first screen of /workout and /workout/v2. The line and the big type are drawn on a canvas (land.js);
+   the words here are the same ones as text, for a screen reader, for a page without scripts, and to press. */
+
+html { overflow-x: clip; }
+/* once the type is drawn, the bar has no ground at the top of the page: the type passes behind it, and its words turn
+   light over the ink */
+.page:has(.land.on) .top:not(.on) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; mix-blend-mode: difference; color: #fff; }
+.page:has(.land.on) .top:not(.on) :is(nav a, .theme) { color: rgb(255 255 255 / .62); }
+.page:has(.land.on) .top:not(.on) :is(nav a:hover, nav a[aria-current], .theme:hover) { color: #fff; }
+
+.land { position: relative; flex: none; height: 100svh; min-height: 300px; margin: calc(-68px - var(--st)) calc(50% - 50vw) 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.land canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.land button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.land button:focus-visible { outline-offset: -8px; }
+/* the plain text only shows when the scripts are off, or 3 s late */
+@media (scripting: enabled) { .land:not(.on) :is(.land-n, .land-w, .land-q) { animation: late 1ms 3s both; } }
+@keyframes late { from { visibility: hidden; } to { visibility: visible; } }
+
+/* the number: text until the type is drawn, then only the place to press */
+.land-n { position: absolute; left: 50%; top: 40%; translate: -50% 0; width: min(100%, 1100px); border: 0; background: none; color: inherit; cursor: pointer; font: 900 clamp(96px, 34vw, 420px)/.8 var(--sans); letter-spacing: -.04em; text-align: center; border-radius: 18px; }
+.land.on .land-n { color: transparent; font-size: 0; }
+
+/* the three answers, the same way */
+.land-w { position: absolute; border: 0; background: none; color: inherit; cursor: pointer; font: 700 clamp(64px, 20vmin, 160px)/1 var(--sans); letter-spacing: -.03em; border-radius: 18px; }
+.land.on .land-w { color: transparent; font-size: 0; }
+.land:not(.on):has(.land-w) { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.land:not(.on) .land-w { position: static; }
+.land-q { position: absolute; left: max(calc(16px + var(--sl)), calc(50vw - 504px)); top: calc(72px + var(--st)); color: #fff; mix-blend-mode: difference; font-size: clamp(17px, 2.1vmin + 9px, 28px); line-height: 1.3; letter-spacing: -.01em; pointer-events: none; }
+.land-q b { font-weight: 700; }
+
+/* what hangs under the line */
+.land-c { position: absolute; left: 0; top: 0; margin: 0; color: var(--link); font: 600 clamp(17px, 2.1vmin + 9px, 28px)/1.2 var(--sans); letter-spacing: -.01em; white-space: nowrap; opacity: 0; transition: opacity .16s; pointer-events: none; }
+.land-c.on { opacity: 1; }
+
+/* the foot: who, what, and the way down */
+.land-f { position: absolute; inset: auto max(calc(16px + var(--sr)), calc(50vw - 504px)) calc(20px + var(--sb)) max(calc(16px + var(--sl)), calc(50vw - 504px)); display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.land-f h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.015em; }
+.land-f p { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.land-f a { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 -10px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.land-f a svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--out); }
+@media (hover: hover) { .land-f a:hover svg { transform: translateY(3px); } }
+
+/* under the first screen */
+.land-p { margin: 0 4px 20px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+[id="program"], [id="day"] { scroll-margin-top: calc(88px + var(--st)); }

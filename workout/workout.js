@@ -9,6 +9,7 @@
 import { load, today, allSessions, esc, short } from '/wellness/data.js';
 import { exercises, daysBetween, shift } from '/wellness/spec.js';
 import { RECORD, FINAL, WEEK } from '/workout/record.js';
+import { total as land } from '/workout/total.js';
 import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid } from '/workout/program.js';
 
 /* the Monday of week 1 */
@@ -293,6 +294,7 @@ function drawAll() {
   drawDays();
   drawTotal();
   drawMaxes();
+  land(ctx.theory.map(p => ({ w: p.w, kg: half(p.kg) })));
 }
 drawAll();
 load('').then(drawAll, () => {});

@@ -35,6 +35,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/workout/workout.css">
 <link rel="stylesheet" href="/workout/v2/v2.css">
+<link rel="stylesheet" href="/workout/land.css">
+<link rel="modulepreload" href="/workout/program.js">
+<link rel="modulepreload" href="/workout/record.js">
+<link rel="modulepreload" href="/workout/v2/plan.js">
+<link rel="modulepreload" href="/workout/v2/feel.js">
+<link rel="modulepreload" href="/workout/land.js">
+<link rel="modulepreload" href="/workout/glyphs.js">
+<script type="module" src="/workout/v2/app.js" blocking="render"></script>
 </head>
 <body class="workout v2">
 <div class="page">
@@ -50,13 +58,21 @@
     </nav>
   </div>
 
-  <main>
-    <header class="head">
-      <h1 class="rise">Workout v2</h1>
-      <p class="updated rise" style="--d:60" id="status">&nbsp;</p>
-    </header>
+  <header class="land" id="land">
+    <p class="land-q" id="ask">How did it feel?</p>
+    <button class="land-w" id="easy" type="button">Easy</button><p class="land-c"></p>
+    <button class="land-w" id="right" type="button">Right</button><p class="land-c"></p>
+    <button class="land-w" id="hard" type="button">Hard</button><p class="land-c"></p>
+    <div class="land-f">
+      <div><h1>Workout v2</h1><p id="status">&nbsp;</p></div>
+      <a href="#day" id="down">Today<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+    </div>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+  </header>
 
-    <section class="blk rise" style="--d:100" aria-labelledby="wk-h">
+  <main>
+
+    <section class="blk rise" style="--d:100" id="day" aria-labelledby="wk-h">
       <h2 class="sr-only" id="wk-h">The week</h2>
       <div class="card week">
         <div class="wk-h"><b id="wkT">&nbsp;</b></div>
@@ -118,6 +134,5 @@
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
 </script>
-<script type="module" src="/workout/v2/app.js"></script>
 </body>
 </html>

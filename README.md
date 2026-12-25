@@ -36,7 +36,12 @@ with the theme switch. `site.css` holds the rules for every page.
   One chart per lift: the theory line for 1 to 10 reps, the actual best at each
   rep count, and the goals of this week and the next. A goal is the exact theory weight
   for that week's reps from my max today (to 0.05 kg). The page is read only: I give each week's top sets in a
-  Claude Code chat and they go into `workout/record.js`
+  Claude Code chat and they go into `workout/record.js`.
+  The first screen is my estimated total on one elastic line: week 1 falls in, the line throws it up, and this
+  week's total lands and bends it. A tap goes one week on
+- **`/workout/v2` · Workout v2.** The plan after the 11 weeks, from 4 Jan 2027: 3 lifting days that take turns, and a
+  weight that moves with my answer after each lift, easy, right or hard. The first screen asks it for my next squat.
+  Each word stands on the line as heavy as it felt, and a tap turns it into the weight of the session after
 - `/creators` redirects (308) to creatormatch.app
 
 ### The newsletter
@@ -89,6 +94,11 @@ no framework, no bundler. Open it and edit it.
   font and takes the ocean as its background; the ridge photo stays for
   `/wellness/exp0` only
 - The CreatorMatch, Knowledge, Kaught and Claude Portfolio logos are in `media/logos`, with my face in `media/avatar.webp`
+- The first screen of the 2 workout pages is a canvas and 4 files. `workout/land.js` holds the line, the letters and
+  the clock; `workout/total.js` and `workout/v2/feel.js` are the 2 scenes, each with its storyboard at the top.
+  `workout/glyphs.js` has Figtree's outlines for the 23 characters in use (`scripts/glyphs.py` writes it).
+  The weight of a letter is the force it puts on the line: thin in the air, black on impact. The clock stops when
+  nothing moves. With less motion: the same states, still
 - `og-image.png` is generated, not hand-drawn: the home page rendered at
   1200×630 with larger text and screenshotted by `scripts/og-image.cjs`. Rerun it
   when the hello changes, and bump `?v=` in the meta tags

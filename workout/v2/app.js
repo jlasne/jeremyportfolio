@@ -32,6 +32,7 @@
 import { LIFTS, LIFT, EXTRA, DAILY, M, WRIST, CORE, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
 import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
+import { ask } from '/workout/v2/feel.js';
 
 /* weeks 1 to 4: the reps of each working set, and the reps the weight is read at on the curve */
 const UP = { reps: [6, 5, 4, 3], at: [9, 8, 6, 5] }, LOW = { reps: [3, 3, 3, 3], at: [7, 6, 5, 4] };
@@ -229,7 +230,17 @@ function drawHead() {
   const w = where(add(TODAY, 1));
   $('status').textContent = started(TODAY)
     ? `Block ${w.block}, week ${w.week} of 6`
-    : `Starts ${short(START)}, after the max test of week 11`;
+    : `Starts ${short(START)}`;
+  $('down').firstChild.data = started(TODAY) ? 'Today' : 'First session';
+  drawAsk();
+}
+/* the first screen: my next squat, and what each answer makes of the one after. The taper and the test
+   move nothing, so the question skips to the next block */
+function drawAsk() {
+  const l = LIFT.get('squat'), s = { ...stateBefore(add(TODAY, 1)).squat };
+  while (s.n % 6 > 2) { const t = targetFrom(l, s); apply(l, s, t.kg, t.reps, 'right'); }
+  const t = targetFrom(l, s), after = f => { const n = { ...s }; apply(l, n, t.kg, t.reps, f); return targetFrom(l, n).kg; };
+  ask({ lift: l.name, kg: t.kg, next: { easy: after('easy'), right: after('right'), hard: after('hard') } });
 }
 
 /* the road plan: when the taper and the test should come with the plan as
@@ -339,7 +350,7 @@ function drawWeek() {
     return `<button type="button" class="wd${k === sel ? ' sel' : ''}${k === TODAY ? ' today' : ''}${k > TODAY || (k === TODAY && !done) ? ' sug' : ''}" data-k="${k}">
       <span class="wd-d">${DOW[dow(k)].slice(0, 1)}</span><b>${dateOf(k).getDate()}</b><span class="wd-s">${p.length ? p.map(x => LABEL[x]).join(' + ') : k < TODAY || k < START ? '·' : 'Rest'}</span>${SCHED[k]?.done ? '<i class="cal-ok"></i>' : ''}</button>`;
   }).join('');
-  const on = document.querySelector('.wd.sel'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const on = document.querySelector('.wd.sel'), box = $('wkDays'); if (on) box.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - box.getBoundingClientRect().left - box.clientWidth / 2;
 }
 
 function liftCard(k, s) {

@@ -36,6 +36,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/workout/workout.css">
+<link rel="stylesheet" href="/workout/land.css">
+<link rel="modulepreload" href="/wellness/data.js">
+<link rel="modulepreload" href="/wellness/spec.js">
+<link rel="modulepreload" href="/workout/program.js">
+<link rel="modulepreload" href="/workout/record.js">
+<link rel="modulepreload" href="/workout/total.js">
+<link rel="modulepreload" href="/workout/land.js">
+<link rel="modulepreload" href="/workout/glyphs.js">
+<script type="module" src="/workout/workout.js" blocking="render"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jeremy Lasne","url":"https://www.jeremylasne.com/","email":"mailto:hey@jeremylasne.com","jobTitle":"Founder","sameAs":["https://x.com/jeremylasne","https://www.youtube.com/@jeremyfounder"]}
 </script>
@@ -53,11 +62,18 @@
     </nav>
   </div>
 
+  <header class="land" id="land">
+    <button class="land-n" id="num" type="button">462</button>
+    <p class="land-c" id="cap"></p>
+    <div class="land-f">
+      <div><h1>Workout</h1><p id="lab">Estimated total</p></div>
+      <a href="#program">The program<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+    </div>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+  </header>
+
   <main>
-    <header class="head">
-      <h1 class="rise">Workout</h1>
-      <p class="updated rise" style="--d:60">3 sessions a week, 11 weeks, 5 lifts to max</p>
-    </header>
+    <p class="land-p" id="program">3 sessions a week, 11 weeks, 5 lifts to max</p>
 
     <section class="blk rise" style="--d:100" id="total" aria-labelledby="total-t">
       <div class="blk-h"><h2 id="total-t">The goal: my total</h2><span>5 lifts</span></div>
@@ -155,6 +171,5 @@
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
 </script>
-<script type="module" src="/workout/workout.js"></script>
 </body>
 </html>
