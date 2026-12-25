@@ -72,8 +72,9 @@ function answer(o, on) {
   if (o.on === on) return; o.on = on; o.until = on ? st.t + o.back : 0;
   /* one thing at a time: the last answer turns back into its word once this one is on its way */
   for (const p of WORDS) if (on && p !== o && p.on) { if (calm.matches) p.on = false; else { const n = p.turn; st.after(420, () => p.turn === n && answer(p, false)); } }
+  const text = on ? target(o) : o.word; if (on) say.textContent = `Next ${q.lift.toLowerCase()}: ${text} kg`;
   if (calm.matches) return pose();
-  const text = on ? target(o) : o.word, n = ++o.turn, later = (ms, f) => st.after(ms, () => o.turn === n && f()), { H, port } = st;
+  const n = ++o.turn, later = (ms, f) => st.after(ms, () => o.turn === n && f()), { H, port } = st;
   o.tag.classList.remove('on'); o.due = o === easy; o.row.forEach(b => { b.load = 0; });
   if (o === easy) { /* out through the top, and the new one floats down */
     o.row.forEach((b, j) => st.after(j * 18, () => b.leave((port ? 3 : 3.8) * H, .045)));
@@ -91,7 +92,6 @@ function answer(o, on) {
       later(860, () => crash(o, text));
     } else { o.row.forEach(b => { b.load = 1.2; }); later(120, () => o.row.forEach(b => b.hop(b.y - .05 * H, .07))); later(330, () => crash(o, text)); }
   }
-  if (on) say.textContent = `Next ${q.lift.toLowerCase()}: ${text} kg`;
 }
 /* flat under its own weight, then the number stands up */
 function crash(o, text) {
