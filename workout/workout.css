@@ -29,7 +29,7 @@ ul, ol { list-style: none; }
 main { flex: 1; padding: 20px 0 32px; }
 
 /* top bar, as the landing */
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; white-space: nowrap; padding: calc(12px + var(--st)) 0 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(12px + var(--st)) 0 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
 .top .me { font-weight: 700; text-decoration: none; min-height: 44px; display: flex; align-items: center; }
 .top nav { display: flex; align-items: center; gap: 4px; font-size: 15px; }
 .top nav a { text-decoration: none; color: var(--muted); padding: 0 10px; min-height: 44px; display: flex; align-items: center; border-radius: 10px; transition: color .15s; }
@@ -44,10 +44,7 @@ footer { padding: 16px 0 calc(20px + var(--sb)); color: var(--muted); font-size:
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
 
-/* the head */
-.head { margin-bottom: 28px; }
 h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.025em; font-weight: 800; margin: 0 0 6px; }
-.updated { color: var(--muted); font-size: 13px; }
 
 /* a block: its small label, then a card */
 .blk { margin-bottom: 28px; }

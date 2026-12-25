@@ -29,6 +29,9 @@
 <script>
   /* the theme a visitor picked last time; without one, dark from 7 pm to 7 am, light otherwise */
   (function () { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} if (t === "dark" || (!t && (h >= 19 || h < 7))) document.documentElement.setAttribute("data-theme", "dark"); })();
+  /* the first paint waits for the first screen, 1 s at most */
+  document.documentElement.classList.add("js");
+  setTimeout(function () { document.querySelectorAll("script[blocking]").forEach(function (s) { s.removeAttribute("blocking"); }); }, 1000);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +46,7 @@
 <link rel="modulepreload" href="/workout/land.js">
 <link rel="modulepreload" href="/workout/glyphs.js">
 <script type="module" src="/workout/v2/app.js" blocking="render"></script>
+<script type="module" blocking="render">import { join } from '/workout/v2/app.js'; import { ask } from '/workout/v2/feel.js'; join(ask);</script>
 </head>
 <body class="workout v2">
 <div class="page">
@@ -60,9 +64,9 @@
 
   <header class="land" id="land">
     <p class="land-q" id="ask">How did it feel?</p>
-    <button class="land-w" id="easy" type="button">Easy</button><p class="land-c"></p>
-    <button class="land-w" id="right" type="button">Right</button><p class="land-c"></p>
-    <button class="land-w" id="hard" type="button">Hard</button><p class="land-c"></p>
+    <button class="land-w" id="easy" type="button" aria-describedby="ask">Easy</button><p class="land-c"></p>
+    <button class="land-w" id="right" type="button" aria-describedby="ask">Right</button><p class="land-c"></p>
+    <button class="land-w" id="hard" type="button" aria-describedby="ask">Hard</button><p class="land-c"></p>
     <div class="land-f">
       <div><h1>Workout v2</h1><p id="status">&nbsp;</p></div>
       <a href="#day" id="down">Today<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>

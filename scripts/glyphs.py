@@ -15,8 +15,8 @@ A64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'
 HEAD = '''/* glyphs.js: the outlines of the big type on the first screen of /workout and /workout/v2. Written by scripts/glyphs.py.
    Figtree (SIL Open Font License) at its two ends, weight 300 and 900, 1000 units per em. land.js mixes the two,
    point by point, so a letter can be any weight, past both ends, and heavier at its feet than at its top.
-   Each string: the two widths, then one word per contour. A number is 2 characters in base 64, plus 1024;
-   a point is x and y at 300, x and y at 900; 2048 more on the first one says it is on the curve. */
+   Each string: the two widths, then one word per contour. A number is 2 characters in base 64, plus 1024.
+   A point is x and y at 300, x and y at 900. 2048 more on the first one says it is on the curve. */
 export const GLYPHS = {
 '''
 

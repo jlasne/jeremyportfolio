@@ -1,8 +1,9 @@
 /* land.js: the first screen of /workout and /workout/v2. One elastic line, and type that has real weight.
 
-   The line is a string. Its shape is the sum of 32 sine waves, each one a damped spring: a landing sends a wave
+   The line is a string. Its shape is the sum of 32 sine waves, each one a damped spring. A landing sends a wave
    to both ends, it comes back, and the line rings the way a loaded bar does.
-   A letter is a rigid body on 3 feet. A foot only pushes, so a letter can leave the line and land on it.
+   A letter is a rigid body on 3 feet. A foot pushes, and holds on until the line pulls away hard: then the letter
+   leaves the line, and lands on it again.
    One rule for the type: its weight is the force it puts on the line. Thin in the air, black on impact, and at
    rest it shows its kilos. On a hit the ink falls to the feet of the letter, then swings back up.
    The loop runs in fixed steps of 1/960 s, whatever the screen, and stops when nothing moves. */
@@ -14,15 +15,17 @@ export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = t => (t = clamp(t), t * t * (3 - 2 * t));
 const near = (dt, tau) => 1 - exp(-dt / tau);
+/* the step of a small spring: a slow frame counts for 1/30 s at most, past 44 ms the spring would blow up */
+export const short = dt => min(dt, 1 / 30);
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ── the type ───────────────────────────────────────────────────────── */
 
 const A64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', ROWS = 12, RISE = .0625, seen = {};
 const two = (s, i) => A64.indexOf(s[i]) * 64 + A64.indexOf(s[i + 1]);
-/* a character, in em, around the middle of its foot: `c` its contours, 5 numbers a point (on the curve, x and y at
-   300, x and y at 900), `w` its widths, `low` how far it dips under the line, and `l`, `r` how far its ink goes
-   left and right at 12 heights. Everything comes twice: at 300 and at 900 */
+/* a character, in em, around the middle of its foot. `c`: its contours, 5 numbers a point (on the curve, x and y at
+   300, x and y at 900). `w`: its widths. `low`: how far it dips under the line. `l`, `r`: how far its ink goes left
+   and right at 12 heights. Everything comes twice: at 300 and at 900 */
 export function glyph(ch) {
   if (seen[ch]) return seen[ch];
   const [head, ...rest] = GLYPHS[ch].split(' '), w = [two(head, 0) / 1000, two(head, 2) / 1000], g = { w, low: [0, 0], l: [[], []], r: [[], []] };
@@ -90,7 +93,7 @@ export class Line {
   pull(x, F) { const t = PI * (x - this.x0) / this.len, c = 2 * cos(t), f = this.f; let s = sin(t), p = 0, k; for (let n = 1; n <= N; n++) { f[n] += F * s * this.s[n]; k = c * s - p; p = s; s = k; } }
   /* a soft knock at x: a speed in px/s, over a width in px */
   kick(x, speed, wide) { for (let n = 1; n <= N; n++) { const k = n * PI / this.len; this.v[n] += speed * 2.5 * wide / this.len * sin(k * (x - this.x0)) * exp(-((k * wide) ** 2) / 2); } }
-  step(dt, brake) {
+  step(dt, brake = 0) {
     const { q, v, f, w, c, inv, grab } = this;
     if (grab) this.pull(grab.x, clamp(this.mass * (9000 * (grab.y - this.at(grab.x)) - 60 * this.vel(grab.x)), -grab.max, grab.max));
     this.ly += (this.y - this.ly) * near(dt, .09);
@@ -161,7 +164,7 @@ export class Body {
   /* or out through the top, for good, from the line or from the air */
   leave(v, t) { Object.assign(this, { out: true, vmax: 1e9, g: 1, drag: 0, lift: 0, load: 0, strain: 0, up: null }); if (this.off) { this.vy = -v; this.free = true; } else this.toss(v, t); }
   /* it turns while it flies: `roll` in its own plane (a 9 becomes a 6), or over, like a coin */
-  turn(next, time, roll = 0, wait = 0) { this.spin = { next, time, roll, p: -wait / time }; }
+  turn(next, time, roll = 0) { this.spin = { next, time, roll, p: 0 }; }
   frame(dt, n, G) {
     const r = this.sum / (n * this.m * G * this.g || 1), free = r < 1 ? mix(this.air, this.rest, r) : mix(this.rest, this.peak, clamp((r - 1) / 2)), to = mix(free, this.peak, this.strain); this.sum = 0;
     this.ink += (to - this.ink) * near(dt, to > this.ink ? .03 : .055);
@@ -181,8 +184,8 @@ export class Body {
     for (const p of g.c) {
       const n = p.length / 5;
       for (let i = 0, o = 0; i < n; i++, o += 5) {
-        /* the weight of a point: the letter's, plus what the ink does at this height */
-        const t = k + wet * (1 - 2 * mix(p[o + 2], p[o + 4], clamp(k)) / CAP);
+        /* the weight of a point: the letter's, plus what the ink does at this height. Under -.3 a stroke has no width left */
+        const t = max(-.3, k + wet * (1 - 2 * mix(p[o + 2], p[o + 4], clamp(k)) / CAP));
         let x = mix(p[o + 1], p[o + 3], t), y = mix(p[o + 2], p[o + 4], t) - low - CAP / 2;
         if (sf) { const z = 1 / (1 - y * sf * .5); x *= z; y *= cf * z; }
         if (sr) { const v = x * cr + y * sr; y = y * cr - x * sr; x = v; }
@@ -222,13 +225,14 @@ const doc = document.documentElement;
 export class Stage {
   constructor(root) {
     const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); root.prepend(cv);
-    Object.assign(this, { root, cv, c: cv.getContext('2d'), lines: [], bodies: [], score: [], small: [], shut: [], t: 0, acc: 0, G: 6000, brake: 0, on: 0, seen: true, ready: false, quiet: 0, rate: 1, slow: 0, j: 0, jv: 0 });
+    Object.assign(this, { root, cv, c: cv.getContext('2d'), lines: [], bodies: [], score: [], small: [], shut: [], t: 0, acc: 0, G: 6000, on: 0, seen: true, ready: false, quiet: 0, rate: 1, slow: 0, j: 0, jv: 0 });
     this.tick = this.tick.bind(this); this.paper();
     new IntersectionObserver(e => { this.seen = e[e.length - 1].isIntersecting; if (this.seen) this.wake(); }).observe(root);
     document.addEventListener('visibilitychange', () => { this.last = 0; });
     new MutationObserver(() => { this.paper(); if (!calm.matches) { const v = this.H * (doc.dataset.theme === 'dark' ? .3 : -.3); for (const b of this.bodies) if (!b.off) b.vy += v; this.wake(); } this.draw(); }).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
   }
-  paper() { const s = getComputedStyle(doc); this.fg = s.getPropertyValue('--fg'); this.blue = s.getPropertyValue('--link'); }
+  /* the ink takes the colours of the words, so a contrast theme gives it its own */
+  paper() { const ink = q => getComputedStyle(this.root.querySelector(q)).color; this.fg = ink('h1'); this.blue = ink('.land-c'); }
   /* the size of the screen, in css px. True when it changed */
   fit() {
     const W = this.root.clientWidth, H = this.root.clientHeight, d = min(devicePixelRatio || 1, 3); if (W === this.W && H === this.H && d === this.d) return false;
@@ -250,10 +254,10 @@ export class Stage {
       this.acc -= DT; this.t += DT; n++;
       while (this.score.length && this.score[0].at <= this.t) this.score.shift().f();
       for (const b of this.bodies) b.step(this.G, DT);
-      for (const l of this.lines) l.step(DT, this.brake);
+      for (const l of this.lines) l.step(DT);
     }
     if (n) for (const b of this.bodies) b.frame(n * DT, n, this.G);
-    this.jv += (-900 * this.j - 26 * this.jv) * dt; this.j += this.jv * dt;
+    const h = short(dt); this.jv += (-900 * this.j - 26 * this.jv) * h; this.j += this.jv * h;
     for (const l of this.shut) l.open = max(0, l.open - dt / .17);
     this.each?.(dt);
   }
@@ -267,7 +271,7 @@ export class Stage {
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
     c.fillStyle = this.fg; for (const b of this.bodies) if (b.y > 0 || b.y + .3 * b.fs > 0) b.draw(c);
     c.fillStyle = this.blue; for (const l of this.lines) l.draw(c, W);
-    const t = abs(this.j) > .05 ? `translateY(${this.j.toFixed(2)}px)` : ''; if (t !== this.jt) { this.jt = t; for (const e of this.small) e.style.transform = t; }
+    const t = abs(this.j) > .05 ? `translateY(${this.j.toFixed(2)}px)` : ''; if (t !== this.jt) { this.jt = t; for (const e of this.small) e.style.transform = e.classList.contains('on') ? '' : t; }   // a bar that has its ground back stays put
     this.paint?.();
   }
   tick(now) {
@@ -297,26 +301,29 @@ export function plucks(st, can) {
   return at;
 }
 
-/* a press on a button of the stage: down at once, and the answer on release. A finger that starts to scroll cancels it.
-   A mouse that moves over it, or leaves it (null), is told to `over` */
+/* a press on a button of the stage: down at once, and the answer on release. A finger that starts to scroll cancels it, a
+   release beside the button too. A mouse that moves over it, or leaves it (null), is told to `over` */
 export function press(el, down, up, over) {
   for (const k of ['pointermove', 'pointerleave']) el.addEventListener(k, e => { if (e.pointerType === 'mouse') over(k === 'pointermove' ? e : null); });
-  let held = false; const end = go => { if (held) { held = false; up(go); } };
+  let held = false, last = -1e9; const end = go => { if (held) { held = false; up(go); } };
   el.addEventListener('pointerdown', e => { if (e.button) return; held = true; el.setPointerCapture(e.pointerId); down(e); });
-  el.addEventListener('pointerup', () => end(true)); for (const k of ['pointercancel', 'lostpointercapture', 'blur']) el.addEventListener(k, () => end(false));
+  el.addEventListener('pointerup', e => { const r = el.getBoundingClientRect(); last = performance.now(); end(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom); });
+  for (const k of ['pointercancel', 'lostpointercapture', 'blur']) el.addEventListener(k, () => end(false));
   el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (!held) { held = true; down(); } } });
   el.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(true); } });
-  el.addEventListener('click', e => { if (!e.detail && !held) { down(); up(true); } });   // a screen reader sends a click and nothing else
+  el.addEventListener('click', () => { if (!held && performance.now() - last > 600) { down(); up(true); } });   // a screen reader sends a click and nothing else
 }
 
-/* nobody touched it yet: it moves once by itself, to say that it can */
-export const hint = (ms, f) => { let t = setTimeout(f, ms); for (const k of ['pointerdown', 'keydown', 'scroll', 'pagehide']) addEventListener(k, () => clearTimeout(t), { once: true, passive: true, capture: true }); };
+/* nobody touched it yet: it moves once by itself, to say that it can. A box that scrolls inside the page is no touch */
+export const hint = (ms, f) => { const t = setTimeout(() => calm.matches || f(), ms); for (const k of ['pointerdown', 'keydown', 'scroll', 'pagehide']) addEventListener(k, () => clearTimeout(t), { once: true, passive: true, capture: k !== 'scroll' }); };
 
-/* the page scrolls, the type feels it; the bar gets its ground back once the page has moved */
+/* the page scrolls, the type feels it; the bar gets its ground back once the page has moved. The way down glides, so the
+   type is seen leaving */
 export function scrolls(st) {
   let y = scrollY, was = 0; const top = st.small[0], ground = () => top.classList.toggle('on', scrollY > 8); ground();
   addEventListener('scroll', () => { ground(); const v = scrollY - y; y = scrollY; if (calm.matches || !st.seen || v === was) return; for (const b of st.bodies) if (!b.off) b.vy += clamp((v - was) * 5, -st.H * .45, st.H * .45); was = v; st.wake(); }, { passive: true });
+  st.root.querySelector('.land-f a').addEventListener('click', () => { if (calm.matches) return; doc.style.scrollBehavior = 'smooth'; setTimeout(() => { doc.style.scrollBehavior = ''; }, 900); });
 }
 
 /* to the other page: the line throws the type out and stays. The next page picks it up in the shape it had */

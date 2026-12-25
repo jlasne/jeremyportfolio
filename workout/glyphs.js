@@ -1,8 +1,8 @@
 /* glyphs.js: the outlines of the big type on the first screen of /workout and /workout/v2. Written by scripts/glyphs.py.
    Figtree (SIL Open Font License) at its two ends, weight 300 and 900, 1000 units per em. land.js mixes the two,
    point by point, so a letter can be any weight, past both ends, and heavier at its feet than at its top.
-   Each string: the two widths, then one word per contour. A number is 2 characters in base 64, plus 1024;
-   a point is x and y at 300, x and y at 900; 2048 more on the first one says it is on the curve. */
+   Each string: the two widths, then one word per contour. A number is 2 characters in base 64, plus 1024.
+   A point is x and y at 300, x and y at 900. 2048 more on the first one says it is on the curve. */
 export const GLYPHS = {
   '0': '9-AF q_FqL7FqJmFqJlFqoqGYIgGYHtHHHcHHnKIYH0IYGoJqGPJqmoLUGPLUGoN8GPN8nKOQG_OQHtPhHcPhoqQQIfQQJmR8JjR8q_R8L5R8MER8MVR8tAQQNZQQO7PhOePhugOQPFOQPCN8PsN8vCLUPsLUPCJqPsJqugIYPFIYO7HHOeHHtAGYNaGYMEFqMWFq q_GkL7ISLxGkLhISsgHLM6IrNOHyMYJEtoJ0MoJwOCK5N2KbuCLUN2LUOCMtN2MOtoNyMoN4NOP0MYNmsgPdM6O9LxQELgOYq_QEL5OYK3QEKYOYpKPdK7O9IcP0JiNmoCNyJSN4HoMtJDMOnoLUJDLUHoK5JDKboCJ0JTJvIcHyJiJEpKHLK8IrK3GkKaIS',
   '1': '6Q6k pYG0IlG0pYPbIlNOIwP3IFN6oIOkHiM-HfOOH9Mrn1OOGZMvn1PIGZPXHKPIH0PUnoPXHSPiIFPmHvPwokQ8IKQGJEQXIlQdpcQyJ4QyqYQyLUQyqYG0LUG0',

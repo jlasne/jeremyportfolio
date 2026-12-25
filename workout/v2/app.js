@@ -32,7 +32,6 @@
 import { LIFTS, LIFT, EXTRA, DAILY, M, WRIST, CORE, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
 import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
-import { ask } from '/workout/v2/feel.js';
 
 /* weeks 1 to 4: the reps of each working set, and the reps the weight is read at on the curve */
 const UP = { reps: [6, 5, 4, 3], at: [9, 8, 6, 5] }, LOW = { reps: [3, 3, 3, 3], at: [7, 6, 5, 4] };
@@ -234,13 +233,16 @@ function drawHead() {
   $('down').firstChild.data = started(TODAY) ? 'Today' : 'First session';
   drawAsk();
 }
-/* the first screen: my next squat, and what each answer makes of the one after. The taper and the test
-   move nothing, so the question skips to the next block */
+/* the first screen: my next squat, and what each answer makes of the one after. The taper and the test move
+   nothing: in those weeks it asks about the next block, and says so. It joins once its files are there, and the
+   log works without them */
+let ask = () => {};
+export const join = f => { ask = f; drawAsk(); };
 function drawAsk() {
-  const l = LIFT.get('squat'), s = { ...stateBefore(add(TODAY, 1)).squat };
-  while (s.n % 6 > 2) { const t = targetFrom(l, s); apply(l, s, t.kg, t.reps, 'right'); }
+  const l = LIFT.get('squat'), s = { ...stateBefore(add(TODAY, 1)).squat }, later = s.n % 6 > 3;
+  while (s.n % 6 > 3) { const t = targetFrom(l, s); apply(l, s, t.kg, t.reps, 'right'); }
   const t = targetFrom(l, s), after = f => { const n = { ...s }; apply(l, n, t.kg, t.reps, f); return targetFrom(l, n).kg; };
-  ask({ lift: l.name, kg: t.kg, next: { easy: after('easy'), right: after('right'), hard: after('hard') } });
+  ask({ lift: l.name, kg: t.kg, when: later ? ', next block' : '', taper: s.n % 6 === 3, next: { easy: after('easy'), right: after('right'), hard: after('hard') } });
 }
 
 /* the road plan: when the taper and the test should come with the plan as
@@ -461,7 +463,7 @@ document.addEventListener('click', e => {
   }
   const pk = t.closest('[data-pick]');
   if (pk) { pick[sel] = pk.dataset.pick; drawAll(); return; }
-  if (t.closest('#toToday')) { sel = ANCHOR; drawWeek(); drawDay(); return; }
+  if (t.closest('#toToday') || (t.closest('#down') && sel !== ANCHOR)) { sel = ANCHOR; drawWeek(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
     const row = f.closest('.log-row'), fk = `${sel}|${row.dataset.l || row.dataset.c || row.dataset.m}`;

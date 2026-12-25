@@ -1,6 +1,7 @@
 /* feel.js: the first screen of /workout/v2. One question, three answers, and each one bends the line its own way.
 
-   STORYBOARD, in ms. Focal point in brackets. On a phone each word has its own line; on a laptop they share one.
+   STORYBOARD, in ms, on a phone. Focal point in brackets. There each word has its own line; on a laptop they share one,
+   and land in the same order: 250, 400, 1050.
       0  [line]   It draws itself from the middle out, or it is the line of the other page, coming to rest.
      20  [Hard]   The words fall. Hard lands first, black, from 300 to 420. The line sinks and stays down.
     250  [Right]  It lands from 510 to 610 and stops dead. The line is flat under it at once.
@@ -11,7 +12,7 @@
    Right   one clean rep: up, over, flat.
    Hard    fights its way up until the line is flat, shakes, gives way, and the number comes out of the crash. */
 
-import { Stage, Line, Body, set, pack, glyph, clamp, mix, calm, plucks, press, hint, scrolls, leaves, arrive, give } from '/workout/land.js';
+import { Stage, Line, Body, set, pack, glyph, clamp, mix, calm, short, plucks, press, hint, scrolls, leaves, arrive, give } from '/workout/land.js';
 
 const $ = id => document.getElementById(id), land = $('land'), say = $('say'), { exp, max, min, sin, cos } = Math;
 const st = new Stage(land); st.small = [document.querySelector('.top'), land.querySelector('.land-f'), land.querySelector('.land-q')];
@@ -26,7 +27,7 @@ let q = null, intro = true, held = null, opening = false, buzz = 0, last = -1, i
 /* how a text stands on its line: one size for the three words, edge to edge on a phone; a longer number shrinks to fit */
 let fs = 0;
 function size(o, text) {
-  const s = set(text, clamp(o.k)), { W, port } = st, room = port ? (W - 20) * .95 : W * .32, f = min(fs, room / (s.r - s.l)), mid = (s.l + s.r) / 2, w = [...text].map(ch => mix(...glyph(ch).w, clamp(o.k)));
+  const s = set(text, clamp(o.k)), { W, port } = st, room = port ? (W - 20) * .95 : W * (o.n ? .32 : .28), f = min(fs, room / (s.r - s.l)), mid = (s.l + s.r) / 2, w = [...text].map(ch => mix(...glyph(ch).w, clamp(o.k)));
   return { fs: f, x: s.x.map(x => o.x + (x - mid) * f), w, left: o.x + (s.l - mid) * f };
 }
 const dress = (o, b, j, s) => { b.to = s.fs; b.tx = s.x[j]; b.hw = max(.1, s.w[j] * .34) * s.fs; b.m = o.m * o.word.length / s.w.length; };
@@ -59,10 +60,12 @@ function layout() {
 }
 
 const target = o => String(q.next[o.id]);
-const by = o => { const d = Math.round((q.next[o.id] - q.kg) * 100) / 100; return `${d > 0 ? '+' : d < 0 ? '\u2212' : ''}${Math.abs(d)} kg`; };
+const then = () => q.taper ? 'taper' : `next ${q.lift.toLowerCase()}`, name = o => o.btn.setAttribute('aria-label', `${o.word}: ${target(o)} kg, ${then()}`);
+/* what an answer adds. The taper is lighter whatever the answer: then it is the weight itself */
+const by = o => { if (q.taper) return `${target(o)} kg`; const d = Math.round((q.next[o.id] - q.kg) * 100) / 100; return d ? `${d > 0 ? '+' : '\u2212'}${Math.abs(d)} kg` : 'same weight'; };
 function words(o) {
-  o.tag.textContent = o.on ? `kg, next ${q.lift.toLowerCase()}` : by(o); o.tag.classList.add('on'); o.tw = o.tag.offsetWidth; o.left = size(o, o.text).left;
-  o.btn.setAttribute('aria-pressed', o.on); o.btn.setAttribute('aria-label', `${o.word}: ${target(o)} kg, next ${q.lift.toLowerCase()}`);
+  o.tag.textContent = o.on ? `kg, ${then()}` : by(o); o.tag.classList.add('on'); o.tw = o.tag.offsetWidth; o.left = size(o, o.text).left;
+  o.btn.setAttribute('aria-pressed', o.on); name(o);
 }
 
 /* the row takes another text: the old letters go, the new ones come. How is up to each word */
@@ -72,7 +75,7 @@ function answer(o, on) {
   if (o.on === on) return; o.on = on; o.until = on ? st.t + o.back : 0;
   /* one thing at a time: the last answer turns back into its word once this one is on its way */
   for (const p of WORDS) if (on && p !== o && p.on) { if (calm.matches) p.on = false; else { const n = p.turn; st.after(420, () => p.turn === n && answer(p, false)); } }
-  const text = on ? target(o) : o.word; if (on) say.textContent = `Next ${q.lift.toLowerCase()}: ${text} kg`;
+  const text = on ? target(o) : o.word; if (on) say.textContent = `${then().replace(/^./, c => c.toUpperCase())}: ${text} kg`;
   if (calm.matches) return pose();
   const n = ++o.turn, later = (ms, f) => st.after(ms, () => o.turn === n && f()), { H, port } = st;
   o.tag.classList.remove('on'); o.due = o === easy; o.row.forEach(b => { b.load = 0; });
@@ -86,11 +89,11 @@ function answer(o, on) {
     later(110 + 70 + T * 500, () => { const a = o.row[0], old = retext(o, text, b => { enter(b, a.y, a.vy); b.air = a.air; b.ink = a.ink; b.sl = a.sl; b.spin = { next: null, time: T, roll: 0, p: .5 }; }); old.forEach(drop); o.due = true; });
   }
   if (o === hard) { /* a failed rep: up, slower and slower, a shake at the top, and it gives way */
+    const fall = () => o.row.forEach(b => { b.off = 0; b.free = false; b.load = 3; b.vy = .42 * H; });
     if (on) { o.row.forEach(b => { b.load = .8; b.strain = 1; });
       later(120, () => o.row.forEach((b, j) => { const up = b.y - o.line.y; b.toss(0, .66, t => up * 5.6 * (t < .6 ? (1 - t / .6) ** 1.3 : 0) + H * .12 * sin(t * 60 + j * 1.9) * (.3 + t)); }));
-      later(790, () => o.row.forEach(b => { b.off = 0; b.free = false; b.load = 3; b.vy = .42 * H; }));
-      later(860, () => crash(o, text));
-    } else { o.row.forEach(b => { b.load = 1.2; }); later(120, () => o.row.forEach(b => b.hop(b.y - .05 * H, .07))); later(330, () => crash(o, text)); }
+      later(790, fall); later(860, () => crash(o, text));
+    } else { o.row.forEach(b => { b.load = 1.2; }); later(120, () => o.row.forEach(b => b.hop(b.y - .05 * H, .07))); later(330, fall); later(400, () => crash(o, text)); }
   }
 }
 /* flat under its own weight, then the number stands up */
@@ -119,16 +122,15 @@ function pose() {
   for (const o of WORDS) { words(o); o.ty = under(o); o.tv = 0; } st.draw();
 }
 
-/* the hand */
-const quiet = () => { if (!intro) return; intro = false; if (WORDS.some(o => !o.row.length || o.row.some(b => !b.here || b.off))) pose(); else st.score.length = 0; };
+/* the hand. In the intro a word takes a press once it stands: a finger that scrolls over the fall changes nothing */
 plucks(st, () => !held && !calm.matches);
 for (const o of WORDS) press(o.btn, () => {
-  if (calm.matches || !st.ready || held) return; quiet(); held = { o, t: 0 }; st.live = true; o.row.forEach(b => { b.load = o.press; if (!b.off) b.vy += st.H * o.dip; }); st.wake();
+  if (calm.matches || !st.ready || held || intro && o.row.some(b => !b.here || b.off)) return; intro = false; held = { o, t: 0 }; st.live = true; o.row.forEach(b => { b.load = o.press; if (!b.off) b.vy += st.H * o.dip; }); st.wake();
 }, ok => {
   if (calm.matches) { if (ok) answer(o, !o.on); return; }
   if (held?.o !== o || held.out) return; const h = held; h.out = true;
   st.after(max(0, .09 - h.t) * 1000, () => { held = null; st.live = false; o.row.forEach(b => { b.load = 0; }); if (ok) { buzz = 1; answer(o, !o.on); } });
-}, e => { const was = o.over; o.over = !!e; if (e && !was && !held && !calm.matches) { o.row.forEach(b => { if (!b.off) b.vy += st.H * o.dip * .5; }); st.wake(); } });
+}, e => { const was = o.over; o.over = !!e; if (e && !was && !held && !calm.matches) { o.row.forEach(b => { if (!b.off) b.vy += st.H * [.5, 1.8, .4][o.n]; }); st.wake(); } });
 scrolls(st); leaves(st, () => st.lines[st.port ? 1 : 0], () => pose());
 
 /* the words under a line stay clear of it on their whole width */
@@ -147,7 +149,7 @@ st.each = dt => {
     }
     pack(o.row.filter(b => b.here), dt, o === hard ? .04 : .03, st.port ? st.W : 0, 6);
     if (o.due && o.row.every(b => b.here && !b.off && !b.up)) { o.due = false; words(o); }   // the words under the line change with the last landing, never before
-    const y = under(o); if (!o.ty) o.ty = y; o.tv += (-700 * (o.ty - y) - 24 * o.tv) * dt; o.ty += o.tv * dt;
+    const y = under(o), h = short(dt); if (!o.ty) o.ty = y; o.tv += (-700 * (o.ty - y) - 24 * o.tv) * h; o.ty += o.tv * h;
   }
   for (const b of [...st.bodies]) if (b.out && b.y < 0) drop(b);
 };
@@ -163,15 +165,18 @@ function play() {
   const fall = (o, wait, gap, y, vy, soft) => (o.due = true) && retext(o, o.word, (b, j) => st.after(wait + j * gap, () => { enter(b, y * H, vy * H); if (soft) feather(b, .1 * H + .6 * fs); }));
   fall(hard, 20, 30, -.02, port ? 1.9 : 1.7); fall(right, port ? 250 : 150, 24, -.02, 1.3); fall(easy, port ? 430 : 330, 62, -.02, 1.5, true);
   st.after(3000, () => { intro = false; });
-  hint(5600, () => WORDS.forEach((o, k) => o.row.forEach((b, i) => st.after(k * 170 + i * 40, () => { b.toss(H * [.5, .5, .45][k], .07); if (!k) feather(b); }))));
+  hint(5600, () => WORDS.forEach((o, k) => o.row.forEach((b, i) => st.after(k * 170 + i * 40, () => { b.toss(H * (port ? [.26, .3, .36] : [.5, .5, .45])[k], .07); if (!k) feather(b); }))));
 }
 
-/* the question: a lift, its weight in the next session, and the weight after it for each answer. Called again when the log changes */
+/* the question: a lift, its weight in the next session, and the weight after it for each answer. `when` says it is not this
+   week's, `taper` that the session after is the light one. Called again when the log changes */
 export function ask(next) {
-  if (JSON.stringify(next) === JSON.stringify(q)) return; const first = !q; q = next;
-  $('ask').innerHTML = `<b>${q.lift} ${q.kg} kg.</b> How did it feel?`; for (const o of WORDS) o.btn.setAttribute('aria-label', `${o.word}: ${target(o)} kg, next ${q.lift.toLowerCase()}`);
-  if (first) { land.classList.add('on'); play(); new ResizeObserver(resize).observe(land); }
-  else { intro = false; pose(); }
+  if (JSON.stringify(next) === JSON.stringify(q)) return; const first = !q, box = $('ask'), h = box.offsetHeight; q = next;
+  box.innerHTML = `<b>${q.lift} ${q.kg} kg${q.when || ''}.</b> <span>How did it feel?</span>`; WORDS.forEach(name);
+  if (first) { land.classList.add('on'); play(); new ResizeObserver(resize).observe(land); return; }
+  /* the three words stand there already: only what hangs under them changes */
+  if (box.offsetHeight === h && WORDS.every(o => !o.on && o.row.every(b => b.here && !b.off && !b.up))) { for (const o of WORDS) { words(o); o.ty = under(o); } st.draw(); return; }
+  intro = false; for (const o of WORDS) o.on = false; layout(); pose();
 }
 /* another size: the lines and the type take it with them, and swing into place */
 function resize() {

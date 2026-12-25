@@ -29,6 +29,9 @@
 <script>
   /* the theme a visitor picked last time; without one, dark from 7 pm to 7 am, light otherwise */
   (function () { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} if (t === "dark" || (!t && (h >= 19 || h < 7))) document.documentElement.setAttribute("data-theme", "dark"); })();
+  /* the first paint waits for the first screen, 1 s at most */
+  document.documentElement.classList.add("js");
+  setTimeout(function () { document.querySelectorAll("script[blocking]").forEach(function (s) { s.removeAttribute("blocking"); }); }, 1000);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +48,7 @@
 <link rel="modulepreload" href="/workout/land.js">
 <link rel="modulepreload" href="/workout/glyphs.js">
 <script type="module" src="/workout/workout.js" blocking="render"></script>
+<script type="module" blocking="render">import { join } from '/workout/workout.js'; import { total } from '/workout/total.js'; join(total);</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jeremy Lasne","url":"https://www.jeremylasne.com/","email":"mailto:hey@jeremylasne.com","jobTitle":"Founder","sameAs":["https://x.com/jeremylasne","https://www.youtube.com/@jeremyfounder"]}
 </script>

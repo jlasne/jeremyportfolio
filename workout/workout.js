@@ -9,7 +9,6 @@
 import { load, today, allSessions, esc, short } from '/wellness/data.js';
 import { exercises, daysBetween, shift } from '/wellness/spec.js';
 import { RECORD, FINAL, WEEK } from '/workout/record.js';
-import { total as land } from '/workout/total.js';
 import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid } from '/workout/program.js';
 
 /* the Monday of week 1 */
@@ -128,7 +127,7 @@ function drawTotalChart() {
   const th = {}, ac = {}, theory = [], actual = [];
   const sum = o => Object.values(o).reduce((s, v) => s + v, 0);
   for (let w = 1; w <= Math.min(ctx.week, WEEKS.length); w++) {
-    const wr = ctx.rows.filter(r => r.week === w);
+    const wr = ctx.rows.filter(r => Math.min(r.week, ctx.week) === w);   /* a week lasts until I say so (record.js): what comes after it counts in it */
     const up = [];
     for (const l of LIFTS) {
       const b = best(wr, l.id), one = best(wr, l.id, 1);
@@ -294,7 +293,11 @@ function drawAll() {
   drawDays();
   drawTotal();
   drawMaxes();
-  land(ctx.theory.map(p => ({ w: p.w, kg: half(p.kg) })));
+  drawLand();
 }
+/* the first screen: the total, week by week. It joins once its files are there, and the page works without them */
+let land = () => {};
+const drawLand = () => land(ctx.theory.map(p => ({ w: p.w, kg: half(p.kg) })));
+export const join = f => { land = f; drawLand(); };
 drawAll();
 load('').then(drawAll, () => {});
