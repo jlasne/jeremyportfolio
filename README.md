@@ -18,7 +18,7 @@ with the theme switch. `site.css` holds the rules for every page.
   A tap on the coin flips it, and one lens frames it. The theme button puts the glasses on:
   the page passes through a lens and comes out in the other theme. Contact me opens inside a lens,
   with the address, Copy and Close.
-  Everything is in `index.html` (47 KB, 0 library): one WebGL shader draws the frame and the lenses,
+  Everything is in `index.html` (48 KB, 0 library): one WebGL shader draws the frame and the lenses,
   springs move them, and the loop stops at rest (0 frames). With reduced motion the glasses stay
   on the name. Without WebGL or JavaScript a flat SVG pair takes their place
 - **`/lessons` · The lessons.** The archive of the newsletter: one row per issue (date,

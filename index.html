@@ -69,8 +69,8 @@
   .top { display: flex; justify-content: space-between; align-items: center; height: var(--bar); font-size: 15px; letter-spacing: 0; }
   .top a, .theme { display: flex; align-items: center; min-height: 44px; }
   .me { font-weight: 700; }
-  .top nav { display: flex; align-items: center; gap: 12px; }
-  .theme { width: 44px; justify-content: flex-end; }
+  .top nav { display: flex; align-items: center; gap: 24px; }
+  .theme { width: 44px; margin-right: -12px; justify-content: center; }
   .theme svg { width: 20px; height: 20px; fill: currentColor; }
   :root:not([data-theme="dark"]) .sun, :root[data-theme="dark"] .moon { display: none; }
 
@@ -130,7 +130,7 @@
 
   @media (min-width: 600px) { :root { --m: 32px; --t: 27px; --bar: 80px; --foot: 84px; } footer { padding-bottom: 32px; } }
   @media (orientation: landscape) and (min-width: 480px) {
-    :root { --m: 24px; --bar: 56px; --foot: 48px; --t: 18px; --col: calc(12.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.9 * var(--t)) / 3.431), calc((100svh - var(--bar) - var(--foot) - 12px) / 1.58)); }
+    :root { --m: 24px; --bar: 56px; --foot: 48px; --t: 18px; --col: calc(12.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.9 * var(--t)) / 3.431), calc((var(--in) - var(--col)) / 3.57), calc((100svh - var(--bar) - var(--foot) - 12px) / 1.58)); }
     main { flex-direction: row; justify-content: space-between; align-items: flex-end; }
     .side { width: var(--col); padding: 0; }
     /* the bar shares the edge of the column under it */
@@ -143,6 +143,7 @@
     .top { font-size: clamp(15px, 1.05vw, 20px); } footer { font-size: clamp(13px, .9vw, 17px); }
   }
   @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
+  @media print { .face + .back { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover { transition: none; } }
 </style>
 </head>
@@ -287,7 +288,9 @@ void main() {
   coin.addEventListener("pointerleave", function () { over = false; wake(); });
   q(".ct").addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; pop.showModal(); root.classList.add("card"); wake(); });
   q(".pop-x").addEventListener("click", function () { pop.close(); });
-  pop.addEventListener("click", function (e) { if (e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2) pop.close(); });
+  function off(e) { return e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2; }
+  var began = false; pop.addEventListener("pointerdown", function (e) { began = off(e); });
+  pop.addEventListener("click", function (e) { if (began && off(e)) pop.close(); });
   pop.addEventListener("close", function () { root.classList.remove("card"); drop(); });
   copy.addEventListener("click", function () { navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { copy.textContent = "Copied"; }, function () { getSelection().selectAllChildren(q(".pop-mail")); }); });
 
@@ -360,24 +363,27 @@ void main() {
     ptr.on = false; ptr.el = null;
   }
   /* they come in from the top right, near the eye, and cross the name on their way to it */
-  function enter(g) { g.on = true; g.off = 1.2; g.x = S(HX + Math.min(W * .42, R * 7)); g.y = S(-R * 3.2); g.u = S(0); g.z = S(.95); g.blank = S(0); g.yaw = S(-.4); g.pitch = S(.3); g.roll = S(-.25); g.hinge = S(0); place(g); }
+  function enter(g) { g.on = true; g.off = 1.2; g.x = S(HX + Math.min(W * .42, R * 7)); g.y = S(-R * 5); g.u = S(0); g.z = S(.95); g.blank = S(0); g.yaw = S(-.4); g.pitch = S(.3); g.roll = S(-.25); g.hinge = S(0); place(g); }
 
-  /* ---- time: fixed steps of 1/240 s, asleep when nothing moves ---- */
-  var raf = 0, last = 0, rest = 0, slow = 0, Q = 1;
-  function wake() { if (still) return still2(); if (live && devicePixelRatio !== DPR) build(); if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  /* the card is open already: the lens is under it at once */
+  function under(g) { var t = goal(g); g.on = true; g.off = 0; g.x = S(t.x); g.y = S(t.y); g.u = S(t.u); g.z = S(t.z); g.blank = S(1); g.yaw = S(0); g.pitch = S(0); g.roll = S(0); g.hinge = S(0); place(g); }
+
+  /* ---- time: each frame is cut in equal steps of about 1/240 s, so the pace is even at any refresh rate; asleep when nothing moves ---- */
+  var raf = 0, last = 0, slow = 0, Q = 1;
+  function wake() { if (live && devicePixelRatio !== DPR) build(); if (still) return still2(); if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function still2() { spinS.p = heads ? Math.PI : 0; spin(); if (live) poster(); }
   function busy(g, t) { return Math.abs(g.x.p - t.x) + Math.abs(g.y.p - t.y) > .15 || Math.abs(g.z.p - t.z) + Math.abs(g.yaw.p) + Math.abs(g.roll.p) + Math.abs(g.pitch.p) > .002 || Math.abs(g.x.v) + Math.abs(g.y.v) > 2 || Math.abs(g.z.v) + Math.abs(g.yaw.v) + Math.abs(g.roll.v) > .01; }
   function frame(now) {
-    raf = 0; var dt = last ? Math.min((now - last) / 1000, .1) : 1 / 60; last = now; rest += dt;
+    raf = 0; var dt = last ? clamp((now - last) / 1000, .001, .1) : 1 / 60, n = Math.ceil(dt * 240 - .1), h = dt / n; last = now;
     /* a slow machine gets a coarser picture while things move, never below 1.5 points per CSS pixel */
     slow = dt > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && K * Q > 1.5) { Q = Math.max(1.5 / K, Q * .75); slow = 0; }
     var to = Math.PI * ((heads ? 1 : 0) + (over ? 1 : 0)), moving = false;
-    for (; rest > 0; rest -= 1 / 240) {
-      pull(spinS, to, 130, 14.5, 1 / 240);
+    for (; n > 0; n--) {
+      pull(spinS, to, 130, 14.5, h);
       if (live) {
-        pull(dip, 0, 1100, 30, 1 / 240);
-        if (night.on) step(night, 1 / 240);
-        if (day.on && (theme === "light" || !night.on || night.w < .62)) step(day, 1 / 240);
+        pull(dip, 0, 1100, 30, h);
+        if (night.on) step(night, h);
+        if (day.on && (theme === "light" || !night.on || night.w < .62)) step(day, h);
       }
     }
     if (Math.abs(spinS.p - to) + Math.abs(spinS.v) * .1 > .002) moving = true; else spinS.p = to, spinS.v = 0;
@@ -398,7 +404,7 @@ void main() {
       word.style.transform = dip.p ? "translateY(" + (dip.p * EM).toFixed(2) + "px)" : "";
       size(moving ? Q : 1); draw();
     }
-    if (moving || Math.abs(night.blank.v) > .01) raf = requestAnimationFrame(frame);
+    if (moving) raf = requestAnimationFrame(frame);
   }
 
   /* ---- the coin: it lifts while it turns, and its shadow stays on the page ---- */
@@ -463,7 +469,7 @@ void main() {
     word.style.transform = ""; measure();
     var dom = root.getAttribute("data-theme"), b = coin.getBoundingClientRect(), m = b.width * .08 + 4;
     /* in motion two pixels per pixel are enough; at rest the picture is as sharp as the screen */
-    Q = Math.min(Q, 2 / K, 1); sheet.style.width = W + "px"; sheet.style.height = H + "px"; size(1);
+    Q = Math.min(Math.max(Q, 1.5 / K), 2 / K, 1); sheet.style.width = W + "px"; sheet.style.height = H + "px"; size(1);
     spot = [Math.max(0, Math.floor((b.left + scrollX - m) * K)), Math.max(0, Math.floor((b.top + scrollY - m) * K))];
     coinC.width = Math.min(Math.ceil((b.width + 2 * m) * K), Math.round(W * K) - spot[0]); coinC.height = Math.min(Math.ceil((b.width + 2 * m) * K), Math.round(H * K) - spot[1]);
     paint(0); paint(1); root.setAttribute("data-theme", dom);
@@ -545,7 +551,7 @@ void main() {
   });
   addEventListener("pointercancel", drop);
   root.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") drop(); });
-  coin.addEventListener("focus", function () { if (!coin.matches(":focus-visible")) return; ringed = true; spin(true); ptr.el = coin; ptr.on = true; wake(); });
+  coin.addEventListener("focus", function () { if (!coin.matches(":focus-visible")) return; ringed = true; spin(true); clearTimeout(ptr.idle); ptr.el = coin; ptr.on = true; wake(); });
   coin.addEventListener("blur", function () { if (!ringed) return; ringed = false; spin(true); drop(); });
 
   /* ---- go ---- */
@@ -553,14 +559,15 @@ void main() {
     if (live || !gl) return;
     if (!setup()) return flat();
     document.body.appendChild(sheet); live = true; root.classList.toggle("live", !still); build();
-    if (still) { show(theme); poster(); } else { enter(theme === "light" ? night : day); draw(); wake(); }
+    if (still) { show(theme); poster(); } else { var g = theme === "light" ? night : day; enter(g); if (pop.open) under(g); draw(); wake(); }
   }
   function flat() { gl = null; live = false; root.classList.remove("gl", "live"); show(theme); }
   /* new letters or a new photo: take the picture again. A new size: wait for the last one, with the glasses out of sight */
   var later = 0;
-  function redo() { root.classList.remove("wait"); if (!live) return; build(); var g = theme === "light" ? night : day; if (still) return poster(); if (!ptr.on && !pop.open && !g.off) { g.x.p = HX; g.y.p = HY; } wake(); }
+  function redo() { var sized = root.classList.contains("wait"); root.classList.remove("wait"); if (!live) return; build(); var g = theme === "light" ? night : day; if (still) return poster(); if (pop.open) { if (sized) under(g); } else if (!ptr.on && !g.off) { g.x.p = HX; g.y.p = HY; } wake(); }
   addEventListener("resize", function () { if (!live || (root.clientWidth === W && page.offsetHeight === H && devicePixelRatio === DPR)) return; root.classList.add("wait"); clearTimeout(later); later = setTimeout(redo, 140); });
-  addEventListener("scroll", function () { if (live && pop.open) wake(); }, { passive: true });
+  var seen = scrollY;
+  addEventListener("scroll", function () { var d = scrollY - seen; seen = scrollY; if (live && pop.open) { [night, day].forEach(function (g) { g.y.p += d; place(g); }); wake(); } }, { passive: true });
   /* zoomed in with two fingers, one finger moves the page again */
   if (window.visualViewport) visualViewport.addEventListener("resize", function () { var z = visualViewport.scale > 1.02; if (z && !root.classList.contains("near")) drop(); root.classList.toggle("near", z); });
   /* no photo: both sides of the coin say JL */
@@ -572,7 +579,7 @@ void main() {
   if (!gl) return flat();
   face.addEventListener("load", redo);
   sheet.addEventListener("webglcontextlost", function (e) { e.preventDefault(); live = false; word.style.transform = ""; root.classList.remove("gl", "live"); show(theme); });
-  sheet.addEventListener("webglcontextrestored", function () { if (!gl || !setup()) return flat(); root.classList.add("gl"); root.classList.toggle("live", !still); live = true; show(theme); night.on = theme === "light"; day.on = !night.on; build(); poster(); wake(); });
+  sheet.addEventListener("webglcontextrestored", function () { if (!gl || !setup()) return flat(); root.classList.add("gl"); root.classList.toggle("live", !still); live = true; show(theme); night.on = theme === "light"; day.on = !night.on; build(); poster(); if (pop.open && !still) under(theme === "light" ? night : day); wake(); });
   /* wait for the letters and the photo, but not for long: the page is there already */
   var ready = (document.fonts ? document.fonts.load("800 40px Figtree").then(function () { return document.fonts.ready; }) : Promise.resolve()).then(function () { return face.decode(); }).catch(function () {});
   Promise.race([ready, new Promise(function (r) { setTimeout(r, 1200); })]).then(start);
