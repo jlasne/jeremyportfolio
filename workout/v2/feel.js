@@ -49,7 +49,7 @@ function layout() {
   WORDS.forEach((o, i) => { o.x = port ? W / 2 : x + wide[i] / 2; x += wide[i] + gap * [.33, .25][i]; o.line = st.lines[port ? i : 0]; });
   st.lines.forEach((l, i) => {
     const len = (port ? 1.3 : 1.12) * W, cx = port ? W / 2 : hard.x, sag = (port ? .085 : .15) * H, hw = wide[2] / 2;
-    l.thick = thick; l.tune({ x0: (W - len) / 2, len, y: y[i] - (i === 2 ? .041 * H : 0), sag, g: st.G, mass: port ? .4 : .6, k0: port ? 0 : 7, bend: .0003, c0: port && i === 1 ? 9 : 3, c1: .07, loads: [-.75, -.25, .25, .75].map(v => [cx + v * hw, .25]) });
+    l.thick = thick; l.tune({ x0: (W - len) / 2, len, y: y[i] - (i === 2 ? .041 * H : 0), sag, g: st.G, mass: port ? .4 : .6, k0: port ? 0 : 7, bend: .0003, c0: port ? [12, 9, 3][i] : 3, c1: .07, loads: [-.75, -.25, .25, .75].map(v => [cx + v * hw, .25]) });
   });
   WORDS.forEach((o, i) => {
     const s = size(o, o.text || o.word); o.row.forEach((b, j) => { b.line = o.line; dress(o, b, j, s); }); o.left = s.left;
@@ -69,7 +69,9 @@ function words(o) {
 function retext(o, text, each) { const s = size(o, text), old = o.row; o.text = text; o.row = [...text].map((ch, j) => { const b = make(o, ch, j, s); each(b, j); return b; }); return old; }
 
 function answer(o, on) {
-  if (o.on === on) return; o.on = on; o.until = on ? st.t + o.back : 0; for (const p of WORDS) if (on && p !== o && p.on) answer(p, false);
+  if (o.on === on) return; o.on = on; o.until = on ? st.t + o.back : 0;
+  /* one thing at a time: the last answer turns back into its word once this one is on its way */
+  for (const p of WORDS) if (on && p !== o && p.on) { if (calm.matches) p.on = false; else { const n = p.turn; st.after(420, () => p.turn === n && answer(p, false)); } }
   if (calm.matches) return pose();
   const text = on ? target(o) : o.word, n = ++o.turn, later = (ms, f) => st.after(ms, () => o.turn === n && f()), { H, port } = st;
   o.tag.classList.remove('on'); o.due = o === easy; o.row.forEach(b => { b.load = 0; });
@@ -101,7 +103,7 @@ function crash(o, text) {
 function boom(p) {
   st.jolt(p * 130); if (st.t < last + .5) return; last = st.t;
   if (st.port) for (const l of lines.slice(0, 2)) l.kick(st.W * .5, st.H * .22 * p, st.W * .12);
-  st.after(st.port ? 40 : 110, () => easy.row.forEach((b, i, a) => st.after((st.port ? i : a.length - 1 - i) * 30, () => { if (!b.off && !b.out) { b.toss(st.H * .2 * p, .04); feather(b); } })));
+  st.after(st.port ? 40 : 110, () => { if (!easy.row.some(b => b.off || b.up || b.out)) easy.row.forEach((b, i, a) => st.after((st.port ? i : a.length - 1 - i) * 30, () => { if (!b.off && !b.out) { b.toss(st.H * .2 * p, .04); feather(b); } })); });   // the whole word, or none of it
 }
 function hit(b, v) {
   const p = v / st.H, o = b.o; b.g = 1; b.drag = 0; if (o === hard && p > .6) boom(p * .8);
