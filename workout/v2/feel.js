@@ -25,7 +25,7 @@ const [easy, right, hard] = WORDS, lines = WORDS.map(() => new Line());
 let q = null, intro = true, held = null, opening = false, buzz = 0, last = -1, idle = 0;
 
 /* how a text stands on its line: one size for the three words, edge to edge on a phone; a longer number shrinks to fit */
-let fs = 0;
+let fs = 0, roof = 0;
 function size(o, text) {
   const s = set(text, clamp(o.k)), { W, port } = st, room = port ? (W - 20) * .95 : W * (o.n ? .32 : .28), f = min(fs, room / (s.r - s.l)), mid = (s.l + s.r) / 2, w = [...text].map(ch => mix(...glyph(ch).w, clamp(o.k)));
   return { fs: f, x: s.x.map(x => o.x + (x - mid) * f), w, left: o.x + (s.l - mid) * f };
@@ -43,7 +43,7 @@ const feather = (b, y = -1e9) => { b.soft = y; };
 /* the free height, from under the question to above the foot, goes to the words first; the rest is air, in equal parts */
 function layout() {
   const { W, H, port } = st, top = $('ask').offsetTop + $('ask').offsetHeight, foot = land.querySelector('.land-f').offsetTop, tag = parseFloat(getComputedStyle(easy.tag).fontSize) * 1.2 + (port ? 14 : 24);
-  let free = foot - top - (port ? .1 * H + 3 * tag : .25 * H + tag); fs = max(36, port ? min((W - 20) * .95 / 2.33, (free - 40) / 2.1, .19 * H) : min(.126 * W, (free - 20) / .7, .4 * H));
+  let free = foot - top - (port ? .1 * H + 3 * tag : .25 * H + tag - 36); roof = top; fs = max(36, port ? min((W - 20) * .95 / 2.33, (free - 40) / 2.1, .19 * H) : min(.126 * W, (free - 20) / .7, .4 * H));
   const c = .7 * fs, air = max(0, (free - 3 * c) / 4), y = port ? [0, 1, 2].map(i => top + .056 * H + (i + 1) * (air + c) + i * tag) : [max(top + 10 + .1 * H + c, min(.55 * H, foot - .15 * H - tag - 10))];
   st.lines = port ? lines : lines.slice(0, 1); const thick = port ? 4 : clamp(H / 180, 3, 7);
   const wide = WORDS.map(o => { const s = set(o.word, clamp(o.k)); return (s.r - s.l) * fs; }), gap = W - wide[0] - wide[1] - wide[2]; let x = gap * .22;
@@ -89,7 +89,7 @@ function answer(o, on) {
     later(110 + 70 + T * 500, () => { const a = o.row[0], old = retext(o, text, b => { enter(b, a.y, a.vy); b.air = a.air; b.ink = a.ink; b.sl = a.sl; b.spin = { next: null, time: T, roll: 0, p: .5 }; }); old.forEach(drop); o.due = true; });
   }
   if (o === hard) { /* a failed rep: up, slower and slower, a shake at the top, and it gives way */
-    const fall = () => o.row.forEach(b => { b.off = 0; b.free = false; b.load = 3; b.vy = .42 * H; });
+    const fall = () => o.row.forEach(b => { b.off = 0; b.free = false; b.load = 3; b.vy = .42 * H; b.cv = 26; });
     if (on) { o.row.forEach(b => { b.load = .8; b.strain = 1; });
       later(120, () => o.row.forEach((b, j) => { const up = b.y - o.line.y; b.toss(0, .66, t => up * 5.6 * (t < .6 ? (1 - t / .6) ** 1.3 : 0) + H * .12 * sin(t * 60 + j * 1.9) * (.3 + t)); }));
       later(790, fall); later(860, () => crash(o, text));
@@ -165,14 +165,16 @@ function play() {
   const fall = (o, wait, gap, y, vy, soft) => (o.due = true) && retext(o, o.word, (b, j) => st.after(wait + j * gap, () => { enter(b, y * H, vy * H); if (soft) feather(b, .1 * H + .6 * fs); }));
   fall(hard, 20, 30, -.02, port ? 1.9 : 1.7); fall(right, port ? 250 : 150, 24, -.02, 1.3); fall(easy, port ? 430 : 330, 62, -.02, 1.5, true);
   st.after(3000, () => { intro = false; });
-  hint(5600, () => WORDS.forEach((o, k) => o.row.forEach((b, i) => st.after(k * 170 + i * 40, () => { b.toss(H * (port ? [.26, .3, .36] : [.5, .5, .45])[k], .07); if (!k) feather(b); }))));
+  /* the hop, one word after the other. On a small phone Easy hops lower: its E stays under the question */
+  hint(5600, () => { const { H, port } = st, E = easy.row[0], v = port ? [.26, .3, .36] : [.5, .5, .45]; v[0] = min(v[0], 1.35 * Math.sqrt(max(3, E.line.at(E.x) - .74 * E.fs - roof - 6) / H));
+    WORDS.forEach((o, k) => o.row.forEach((b, i) => st.after(k * 170 + i * 40, () => { b.toss(H * v[k], .07); if (!k) feather(b); }))); });
 }
 
 /* the question: a lift, its weight in the next session, and the weight after it for each answer. `when` says it is not this
    week's, `taper` that the session after is the light one. Called again when the log changes */
 export function ask(next) {
   if (JSON.stringify(next) === JSON.stringify(q)) return; const first = !q, box = $('ask'), h = box.offsetHeight; q = next;
-  box.innerHTML = `<b>${q.lift} ${q.kg} kg${q.when || ''}.</b> <span>How did it feel?</span>`; WORDS.forEach(name);
+  box.innerHTML = `<b>${q.lift} ${q.kg} kg${q.when || ''}.</b> <span>How will it feel?</span>`; WORDS.forEach(name);
   if (first) { land.classList.add('on'); play(); new ResizeObserver(resize).observe(land); return; }
   /* the three words stand there already: only what hangs under them changes */
   if (box.offsetHeight === h && WORDS.every(o => !o.on && o.row.every(b => b.here && !b.off && !b.up))) { for (const o of WORDS) { words(o); o.ty = under(o); } st.draw(); return; }
@@ -181,6 +183,6 @@ export function ask(next) {
 /* another size: the lines and the type take it with them, and swing into place */
 function resize() {
   const { W, H, port } = st; if (!st.fit()) return;
-  if (port !== st.port) { for (const o of WORDS) o.on = false; for (const l of lines) l.q.fill(0), l.ly = null; layout(); intro = false; return pose(); }
+  if (port !== st.port) { for (const o of WORDS) o.on = false; for (const l of lines) l.q.fill(0), l.v.fill(0), l.ly = null; layout(); intro = false; return pose(); }
   st.scale(st.W / W, st.H / H); layout(); WORDS.forEach(o => o.row.forEach(b => { b.fs = b.to; if (!b.here) b.x = b.hx = b.tx; })); if (calm.matches || !intro && WORDS.some(o => !o.tag.classList.contains('on'))) pose(); else { st.draw(); st.wake(); }
 }

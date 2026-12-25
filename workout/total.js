@@ -22,23 +22,24 @@ let steps = [], now = 0, text = '', row = [], due = true, mine = false, busy = f
 const heavy = i => { const a = steps[0].kg, b = steps[steps.length - 1].kg; return b > a ? clamp((steps[i].kg - a) / (b - a)) : 1; };   // 0 at week 1, 1 today
 const ink = i => mix(.2, 1, heavy(i) ** .8);
 
-/* how a total stands: edge to edge on a phone; on a laptop the digits take half of the height */
+/* how a total stands. On a phone: edge to edge, measured in the bowl of the line. On a laptop: the digits take half of
+   the height */
 function size(i) {
-  const t = String(steps[i].kg), k = ink(i), s = set(t, 1), { W, H, port } = st, edge = port ? 10 : max(40, W * .05), fs = min((W - 2 * edge) / (s.r - s.l) * (port ? .925 : 1), (port ? .9 : .655) * H), mid = (s.l + s.r) / 2;
+  const { W, H, port } = st, t = String(steps[i].kg), k = ink(i), s = set(t, 1), q = port ? set(t, 1, .03, -.025, .18 * H / W) : s, edge = port ? 10 : max(40, W * .05), fs = min((W - 2 * edge) / (q.r - q.l), (port ? .9 : .655) * H), mid = (q.l + q.r) / 2 + s.x.reduce((a, x, j) => a + x - q.x[j], 0) / t.length;
   const w = [...t].map(ch => mix(...glyph(ch).w, k)), all = w.reduce((a, b) => a + b);
   return { t, k, fs, edge, x: s.x.map(x => W / 2 + (x - mid) * fs), w, m: w.map(v => v / all * mix(.55, 1, heavy(i))) };
 }
 const dress = (b, j, s) => { b.rest = s.k; b.m = s.m[j]; b.to = s.fs; b.tx = s.x[j]; b.hw = max(.1, s.w[j] * .37) * s.fs; b.still = mix(6, 3.4, s.k); };
-function make(ch, j, s) { const b = new Body(line, ch, { stick: 6, wait: 0, vmax: (st.port ? 2.6 : 3.3) * st.H, hit }); dress(b, j, s); b.fs = b.to; b.x = b.hx = b.tx; return b; }
+function make(ch, j, s) { const b = new Body(line, ch, { stick: 6, lean: .2, wait: 0, vmax: (st.port ? 2.6 : 3.3) * st.H, hit }); dress(b, j, s); b.fs = b.to; b.x = b.hx = b.tx; return b; }
 const enter = (b, y, vy) => { b.y = y * st.H; b.vy = vy * st.H; b.off = 1; b.here = true; st.bodies.push(b); };
 const drop = b => { const i = st.bodies.indexOf(b); if (i >= 0) st.bodies.splice(i, 1); };
 
 /* the line is made for this week's total: the heaviest number bends it to its mark */
 function tune() {
-  const { W, H, port } = st, best = size(steps.length - 1), sag = (port ? .115 : .105) * H, len = (port ? 1.3 : 1.12) * W, h = .78 * best.fs + .5 * sag;
+  const { W, H, port } = st, best = size(steps.length - 1), sag = (port ? .115 : .105) * H, len = (port ? 1.3 : 1.12) * W, base = (port ? .6 : .7) * H, top = base - .78 * best.fs - .5 * sag;
   line.thick = port ? 4 : clamp(H / 180, 3, 7);
-  line.tune({ x0: (W - len) / 2, len, y: (port ? .6 : .7) * H - sag, sag, g: st.G, mass: .4, k0: 0, bend: .0002, c0: 3, c1: .07, loads: best.x.flatMap((x, j) => [-.22, .22].map(v => [x + v * best.fs, best.m[j] / 2])) });
-  num.style.cssText = `top:${(port ? .6 : .7) * H - h}px;height:${h + 12}px`;
+  line.tune({ x0: (W - len) / 2, len, y: base - sag, sag, g: st.G, mass: .4, k0: 0, bend: .0002, c0: 3, c1: .07, loads: best.x.flatMap((x, j) => [-.22, .22].map(v => [x + v * best.fs, best.m[j] / 2])) });
+  num.style.cssText = `top:${top}px;height:${min(base + (port ? 38 : 46) + 1.2 * parseFloat(getComputedStyle(cap).fontSize), st.small[1].offsetTop) - top}px`;   // the number and the words under it
 }
 function layout() { tune(); const s = size(now); row.forEach((b, j) => { dress(b, j, s); b.vmax = (st.port ? 2.6 : 3.3) * st.H; }); st.ready = true; }
 
@@ -69,8 +70,8 @@ const done = () => row.every(b => b.here && !b.off && !b.up);
 const next = () => due ? steps.length - 1 : (now + 1) % steps.length;
 function words(i, loud) {
   const s = steps[i], by = Math.round((s.kg - steps[0].kg) * 2) / 2;
-  cap.textContent = by ? `+${by} kg since week ${steps[0].w}` : `Week ${s.w}`; lab.textContent = `Estimated total, week ${s.w}`;
-  num.setAttribute('aria-label', `${s.kg} kg, estimated total of week ${s.w}. Show week ${steps[next()].w}`); if (loud) say.textContent = `Week ${s.w}: ${s.kg} kg`;
+  cap.textContent = by ? `+${by} kg since week ${steps[0].w}` : `Week ${s.w}`; lab.textContent = `Estimated 5-lift total, week ${s.w}`;
+  num.setAttribute('aria-label', `${s.kg} kg, estimated 5-lift total, week ${s.w}. Show week ${steps[next()].w}`); if (loud) say.textContent = `Week ${s.w}: ${s.kg} kg`;
   cap.classList.add('on'); capW = cap.offsetWidth / 2;
 }
 /* a landing shakes the small words. The last one closes the move, as hard as its hardest hit: the words change with it,

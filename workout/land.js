@@ -52,14 +52,15 @@ export function glyph(ch) {
   return seen[ch] = g;
 }
 const side = (g, s, k, t) => mix(g[s][0][k], g[s][1][k], t);
-/* sets a text: the middle of each character in em, tight, and never touching at any height */
-export function set(text, ink, gap = .03, track = -.025) {
-  const x = []; let l = 9, r = -9, was;
+/* sets a text: the middle of each character in em, tight, and never touching at any height. `bowl`: the angle of the line
+   under its two ends. There the heads lean on each other and the feet spread, so the row is wider */
+export function set(text, ink, gap = .03, track = -.025, bowl = 0) {
+  const x = []; let l = 9, r = -9, was, wt = 0;
   for (const ch of text) {
-    const g = glyph(ch), last = x[x.length - 1] ?? 0; let at = 0;
-    if (was) { at = last + (mix(...was.w, ink) + mix(...g.w, ink)) / 2 + track; for (let k = 0; k < ROWS; k++) at = max(at, last + side(was, 'r', k, ink) - side(g, 'l', k, ink) + gap); }
-    for (let k = 0; k < ROWS; k++) { l = min(l, at + side(g, 'l', k, ink)); r = max(r, at + side(g, 'r', k, ink)); }
-    x.push(at); was = g;
+    const g = glyph(ch), last = x[x.length - 1] ?? 0, tip = bowl && sin(bowl * (1 - 2 * x.length / (text.length - 1))) * RISE; let at = 0;
+    if (was) { at = last + (mix(...was.w, ink) + mix(...g.w, ink)) / 2 + track; for (let k = 0; k < ROWS; k++) at = max(at, last + side(was, 'r', k, ink) - side(g, 'l', k, ink) + gap + (wt - tip) * k); }
+    for (let k = 0; k < ROWS; k++) { l = min(l, at + side(g, 'l', k, ink) + tip * k); r = max(r, at + side(g, 'r', k, ink) + tip * k); }
+    x.push(at); was = g; wt = tip;
   }
   return { x, l, r };
 }
@@ -123,19 +124,23 @@ export class Line {
 const PX = new Float64Array(80), PY = new Float64Array(80);
 export class Body {
   constructor(line, ch, o) {
-    Object.assign(this, { line, ch, x: 0, hx: 0, px: 0, y: 0, vy: 0, a: 0, va: 0, m: 1, hw: 40, fs: 100, g: 1, load: 0, lift: 0, drag: 0, hang: .6, still: 0, stick: 3, bed: 0, vmax: 1e9,
+    Object.assign(this, { line, ch, x: 0, hx: 0, px: 0, y: 0, vy: 0, a: 0, va: 0, m: 1, hw: 40, fs: 100, g: 1, load: 0, lift: 0, drag: 0, hang: .6, lean: 0, still: 0, stick: 3, bed: 0, vmax: 1e9,
       air: -.22, rest: 1, peak: 1.15, ink: -.22, sl: 0, slv: 0, wet: 1, sq: 0, crush: 0, cv: 0, strain: 0, here: 0, off: 1, sum: 0, free: false, up: null, spin: null, sway: 0, shake: 0, on: [0, 0, 0] }, o);
   }
   get h() { return CAP * this.fs; }
+  /* its ink has reached the line: a 4 comes down on its stem, not on the tip of its arm */
+  get down() { const g = glyph(this.ch), l = g.l[1][0], r = g.r[1][0], c = cos(this.a) * this.fs, s = sin(this.a) * this.fs; return [l, (l + r) / 2, r].some(x => this.y + x * s > this.line.at(this.x + x * c)); }
   step(G, dt) {
     const L = this.line, m = this.m, on = this.on, ca = this.hw * cos(this.a), sa = this.hw * sin(this.a);
     let ay = G * this.g * (1 + this.load), aa = -14 * this.va, f = 0, by = 0, ba = 0, up = this.up;
     if (up && !up.go) { if (this.off === 0) up.go = 1; else up = null; }   // a throw waits until it stands on the line
     if (up) { if (up.top != null) up.v = sqrt(2 * G * this.g * max(0, this.y - up.top)); ay = up.f ? (-up.f(1 - up.t / up.of) - this.vy) / .012 : (-up.v - this.vy) / max(up.t, dt); up.t -= dt; on[0] = on[1] = on[2] = 1; }
-    else if (this.off > .03) { ay *= 1 - this.hang * exp(-((this.vy / (G * .055)) ** 2)); ay -= this.drag * this.vy; aa -= 90 * this.a; }
+    else if (this.off > .03) { ay *= 1 - this.hang * exp(-((this.vy / (G * .055)) ** 2)); ay -= this.drag * this.vy;
+      /* it straightens up in the air, or tips the way the line does (`lean`, in radians at most) and lands on its whole foot */
+      aa -= this.lean ? 600 * (this.a - (this.out ? 0 : clamp((L.at(this.x + this.hw) - L.at(this.x - this.hw)) / this.hw / 2, -this.lean, this.lean))) + 20 * this.va : 90 * this.a; }
     if (this.free && this.vy > 0) this.free = false;
     if (this.free) for (let s = -1; s < 2; s++) { const x = this.x + s * ca, p = this.y + s * sa - L.at(x); if (p > 0) L.pull(x, m * K * p); }   // it leaves: the line stays under its feet
-    if (!this.free && (this.off < .05 || this.y - L.at(this.x) > -1.2 * this.hw - 4)) {
+    if (!this.free && (this.off < .05 || this.down)) {
       const was = on[0] + on[1] + on[2];
       for (let i = 0; i < 3; i++) {
         const s = i - 1, x = this.x + s * ca, p = this.y + s * sa - L.feel(x), flat = s && this.bed && !this.off ? -this.bed * (L.fy - L.ly) : 0;   // bed: it holds the line flat where it stands
@@ -228,15 +233,32 @@ export class Stage {
     Object.assign(this, { root, cv, c: cv.getContext('2d'), lines: [], bodies: [], score: [], small: [], shut: [], t: 0, acc: 0, G: 6000, on: 0, seen: true, ready: false, quiet: 0, rate: 1, slow: 0, j: 0, jv: 0 });
     this.tick = this.tick.bind(this); this.paper();
     new IntersectionObserver(e => { this.seen = e[e.length - 1].isIntersecting; if (this.seen) this.wake(); }).observe(root);
+    new ResizeObserver(() => this.held ? this.place() : this.mark()).observe(document.querySelector('main')); addEventListener('afterprint', () => this.spot && this.place());
     document.addEventListener('visibilitychange', () => { this.last = 0; });
     new MutationObserver(() => { this.paper(); if (!calm.matches) { const v = this.H * (doc.dataset.theme === 'dark' ? .3 : -.3); for (const b of this.bodies) if (!b.off) b.vy += v; this.wake(); } this.draw(); }).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
+    for (const q of ['(forced-colors: active)', '(prefers-color-scheme: dark)']) matchMedia(q).addEventListener('change', () => { this.paper(); this.draw(); });
   }
   /* the ink takes the colours of the words, so a contrast theme gives it its own */
   paper() { const ink = q => getComputedStyle(this.root.querySelector(q)).color; this.fg = ink('h1'); this.blue = ink('.land-c'); }
   /* the size of the screen, in css px. True when it changed */
   fit() {
     const W = this.root.clientWidth, H = this.root.clientHeight, d = min(devicePixelRatio || 1, 3); if (W === this.W && H === this.H && d === this.d) return false;
-    Object.assign(this, { W, H, d, port: W < H * .8, G: 7.3 * H }); this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); return true;
+    Object.assign(this, { W, H, d, port: W < H * .8, G: 7.3 * H }); this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d);
+    if (this.spot) { clearTimeout(this.held); this.held = setTimeout(() => { this.held = 0; this.mark(); }, 400); this.place(); } else this.mark();
+    this.vh = innerHeight; return true;
+  }
+  /* the place to keep when the phone turns. In the tool: the block 100 px from the top, and how far down it that is. Over
+     the first screen: the same share of it. The charts are drawn again one frame later, so the place holds for 400 ms */
+  mark() {
+    if (this.held || this.root.clientWidth !== this.W || this.root.clientHeight !== this.H) return;
+    const el = scrollY >= this.H && [...document.querySelector('main').children].find(e => e.getBoundingClientRect().bottom > 100), r = el && el.getBoundingClientRect();
+    this.y = scrollY; this.spot = el ? { el, part: (100 - r.top) / r.height } : { part: scrollY / this.H };
+  }
+  place() {
+    const { el, part } = this.spot, r = el && el.getBoundingClientRect(), f = document.activeElement;
+    scrollTo({ top: el ? scrollY + r.top + part * r.height - 100 : part * this.H, behavior: 'instant' });
+    if (el && f?.matches('input')) { const { top, bottom } = f.getBoundingClientRect(); if (bottom > 0 && top < this.vh) f.scrollIntoView({ block: 'nearest', behavior: 'instant' }); }   // a keyboard never covers the field
+    this.y = scrollY;
   }
   /* another size of screen: everything keeps its place and its speed, in proportion */
   scale(x, y) {
@@ -261,9 +283,9 @@ export class Stage {
     for (const l of this.shut) l.open = max(0, l.open - dt / .17);
     this.each?.(dt);
   }
-  /* straight to the rest shape: no motion wanted */
+  /* straight to the rest shape: no motion wanted. In the steps of the loop: twice as long, small type on a wide line blows up */
   settle() {
-    for (let i = 0; i < 1000; i++) { for (const b of this.bodies) { b.step(this.G, DT * 2); b.vy *= .985; } for (const l of this.lines) l.step(DT * 2, 14); }
+    for (let i = 0; i < 2000; i++) { for (const b of this.bodies) { b.step(this.G, DT); b.vy *= .9925; } for (const l of this.lines) l.step(DT, 14); }
     for (const l of this.lines) l.v.fill(0); for (const b of this.bodies) { b.vy = b.va = b.sum = b.sl = b.slv = b.sq = 0; b.ink = b.rest; }
   }
   draw() {
@@ -321,8 +343,8 @@ export const hint = (ms, f) => { const t = setTimeout(() => calm.matches || f(),
 /* the page scrolls, the type feels it; the bar gets its ground back once the page has moved. The way down glides, so the
    type is seen leaving */
 export function scrolls(st) {
-  let y = scrollY, was = 0; const top = st.small[0], ground = () => top.classList.toggle('on', scrollY > 8); ground();
-  addEventListener('scroll', () => { ground(); const v = scrollY - y; y = scrollY; if (calm.matches || !st.seen || v === was) return; for (const b of st.bodies) if (!b.off) b.vy += clamp((v - was) * 5, -st.H * .45, st.H * .45); was = v; st.wake(); }, { passive: true });
+  let was = 0; const top = st.small[0], ground = () => top.classList.toggle('on', scrollY > 8); ground();
+  addEventListener('scroll', () => { ground(); if (st.root.clientHeight !== st.H) return; const v = scrollY - st.y; st.y = scrollY; st.mark(); if (calm.matches || !st.seen || v === was) return; for (const b of st.bodies) if (!b.off) b.vy += clamp((v - was) * 5, -st.H * .45, st.H * .45); was = v; st.wake(); }, { passive: true });
   st.root.querySelector('.land-f a').addEventListener('click', () => { if (calm.matches) return; doc.style.scrollBehavior = 'smooth'; setTimeout(() => { doc.style.scrollBehavior = ''; }, 900); });
 }
 
@@ -332,7 +354,7 @@ export function leaves(st, line, back) {
   addEventListener('pageshow', e => { if (e.persisted) { st.shut = []; back(); } });
   document.querySelector('.top nav').addEventListener('click', e => {
     const a = e.target.closest('a:not([aria-current])'); if (!a || calm.matches || !st.ready || scrollY > 8 || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); st.score.length = 0; for (const b of st.bodies) b.leave(max(3.6 * st.H, b.y / .13), .04); st.shut = st.lines.filter(l => l !== line()); for (const p of st.root.querySelectorAll('.land-c')) p.classList.remove('on');
+    e.preventDefault(); st.score.length = 0; const v = max(3.6 * st.H, ...st.bodies.map(b => b.y / .13)); for (const b of st.bodies) b.leave(v, .04); st.shut = st.lines.filter(l => l !== line()); for (const p of st.root.querySelectorAll('.land-c')) p.classList.remove('on');
     st.wake(); setTimeout(() => { location.href = a.href; }, 230);
   });
 }

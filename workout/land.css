@@ -6,9 +6,8 @@ html { overflow-x: clip; }
 :root:not([data-theme="dark"]) { color-scheme: only light; }
 
 /* the bar is as wide as the screen, like the type that passes behind it. At the top of the page it has no ground once the
-   type is drawn, and its words turn light over the ink */
-.top { margin: 0 calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
-@media (min-width: 320px) { .top { white-space: nowrap; } }
+   type is drawn, and its words turn light over the ink. It takes one line from 317 px, and two with the text at 200 % */
+.top { margin: 0 calc(50% - 50vw); padding-inline: calc(50vw - 50%); gap: 8px; }
 @media screen {
   .page:has(.land.on) .top:not(.on) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; mix-blend-mode: difference; color: #fff; }
   .page:has(.land.on) .top:not(.on) :is(nav a, .theme) { color: rgb(255 255 255 / .62); }
@@ -22,7 +21,7 @@ html { overflow-x: clip; }
 .land button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .land button:focus-visible { outline-offset: -8px; }
 /* a window as small as a page at 400 %: the first screen gets longer, and the small words keep their place */
-@media (max-width: 420px) { .land { min-height: min(530px, 130vw); } }
+@media (max-width: 420px) { .land { min-height: max(450px, min(530px, 130vw)); } }
 /* the plain text only shows when the scripts are off, or 3 s late */
 .js .land:not(.on) :is(.land-n, .land-w, .land-q) { animation: late 1ms 3s both; }
 @keyframes late { from { visibility: hidden; } to { visibility: visible; } }

@@ -239,7 +239,7 @@ function drawHead() {
 let ask = () => {};
 export const join = f => { ask = f; drawAsk(); };
 function drawAsk() {
-  const l = LIFT.get('squat'), s = { ...stateBefore(add(TODAY, 1)).squat }, later = s.n % 6 > 3;
+  const l = LIFT.get('squat'), s = { ...stateBefore('9').squat }, later = s.n % 6 > 3;   // every day of the log counts, also one saved ahead
   while (s.n % 6 > 3) { const t = targetFrom(l, s); apply(l, s, t.kg, t.reps, 'right'); }
   const t = targetFrom(l, s), after = f => { const n = { ...s }; apply(l, n, t.kg, t.reps, f); return targetFrom(l, n).kg; };
   ask({ lift: l.name, kg: t.kg, when: later ? ', next block' : '', taper: s.n % 6 === 3, next: { easy: after('easy'), right: after('right'), hard: after('hard') } });
