@@ -11,14 +11,16 @@ dark from 7 pm to 7 am, or the theme a visitor picked, remembered. Every page ha
 Personal on the left, Jeremy·Lasne (home) on the right, and a one-line foot
 with the theme switch. `site.css` holds the rules for every page.
 
-- **`/` · home.** One screen: "Hey, I'm", then "Jeremy (my face) / Lasne" as big as the
-  screen allows (72, 120 or 168 px), "Design with taste. Decide with data. Build with
-  creators." typed out letter by letter ("taste", "data" and "creators" in pink), the 3
-  apps as phone icons (Kaught, Fogmate, HealthClass), then the email and CreatorMatch
-  (wellness creators). The icons land the way they do when a phone unlocks; a tap opens
-  the app from its icon, in the app's colour. A tap on the email copies it and opens a
-  popup: "Copied", the address, and "Write an email" for the mail app. The home loads
-  about 75 KB: no video, one font, a 256 px face
+- **`/` · home.** One screen: "Jeremy / Lasne" as big as the window allows (60 px and up),
+  the photo coin, one line of bio, Contact me and Email. My orange glasses rest on the two "e".
+  Through the lenses the page shows in its other theme: dark by day, amber by night.
+  They arrive from the top right and land on the name in 0.7 s. They follow the mouse or a finger, then go home.
+  A tap on the coin flips it, and one lens frames it. The theme button puts the glasses on:
+  the page passes through a lens and comes out in the other theme. Contact me opens inside a lens,
+  with the address, Copy and Close.
+  Everything is in `index.html` (47 KB, 0 library): one WebGL shader draws the frame and the lenses,
+  springs move them, and the loop stops at rest (0 frames). With reduced motion the glasses stay
+  on the name. Without WebGL or JavaScript a flat SVG pair takes their place
 - **`/lessons` · The lessons.** The archive of the newsletter: one row per issue (date,
   read time, title), newest first. Each issue lives at `/apps/lessons/<slug>/`.
   `/apps` redirects (308) to the home, `/apps/lessons` to `/lessons`.
@@ -97,7 +99,7 @@ no framework, no bundler. Open it and edit it.
 
 | Path | What it is |
 | --- | --- |
-| `/` | home: the hello on one screen, then The lessons and the mobile app portfolio |
+| `/` | home: the name, the glasses, the bio and the contact on one screen |
 | `/apps` | redirects to `/#apps` |
 | `/personal` | Personal: Wellness, Knowledge, Claude Portfolio |
 | `/knowledge` | **Knowledge** · the built app from `jlasne/brain` (its `app/` folder), copied here. To update it: `npm run build` in brain, then copy `app/` (all but `README.md`) into `knowledge/`. Routes in `vercel.json`: `/knowledge` is `home.html`, `/knowledge/chat`, `/about`, `/doc` their `.html`, and the 2 MCP routes go to Convex |

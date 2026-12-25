@@ -6,8 +6,8 @@
 <title>Jeremy Lasne</title>
 <meta name="description" content="I make mobile apps with content creators. I design them with taste and push them to the top of the App Store.">
 <link rel="canonical" href="https://www.jeremylasne.com/">
-<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -27,131 +27,123 @@
 <meta name="twitter:description" content="I make mobile apps with content creators. I design them with taste and push them to the top of the App Store.">
 <meta name="twitter:image" content="https://www.jeremylasne.com/og-image.png?v=8">
 <script>
-  /* the theme a visitor picked last time; without one, dark from 7 pm to 7 am, light otherwise */
-  (function () { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} if (t === "dark" || (!t && (h >= 19 || h < 7))) document.documentElement.setAttribute("data-theme", "dark"); })();
+  /* The theme a visitor picked last time; without one, dark from 7 pm to 7 am, light otherwise.
+     "gl": the glasses will be drawn live. Without it, a flat pair stands on the name. */
+  (function () {
+    var t = null, h = new Date().getHours(), d = document.documentElement;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    d.setAttribute("data-theme", t === "dark" || (t !== "light" && (h >= 19 || h < 7)) ? "dark" : "light");
+    if (window.WebGLRenderingContext) d.classList.add("gl");
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jeremy Lasne","url":"https://www.jeremylasne.com/","email":"mailto:hey@jeremylasne.com","jobTitle":"Founder","sameAs":["https://x.com/jeremylasne","https://www.youtube.com/@jeremyfounder","https://creatormatch.app/"]}
 </script>
 <style>
+  :root, [data-theme="light"] { --bg: #f3f2ee; --fg: #131312; --muted: #62615c; --acc: #e2864f; --glass: #f3cd8c; }
+  [data-theme="dark"] { --bg: #0c0e13; --fg: #efeeea; --muted: #9a9ca3; --acc: #ef9a66; --glass: #0c0e13; }
   :root {
-    --bg: #fbfbfa; --fg: #16181d; --muted: #6b7079; --line: #e8e8e5; --card: #ffffff; --tile: #f0f0ee; --press: #f3f3f1; --link: #1d4ed8;
-    --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 4px 16px rgba(16, 18, 24, .04);
     --sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --out: cubic-bezier(.22, 1, .36, 1);
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-  }
-  :root[data-theme="dark"] {
-    --bg: #0f1013; --fg: #ecedef; --muted: #9a9ea6; --line: #24262b; --card: #16171b; --tile: #1e2025; --press: #1c1d22; --link: #7aa2ff;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    --m: 20px; --bar: 64px; --foot: 56px; --t: 20px;
+    --in: calc(100vw - 2 * var(--m) - var(--sl) - var(--sr));
+    /* the name sets the scale: "Jeremy" is 3.431 em wide and fills the column */
+    --f: min(calc(var(--in) / 3.431), max(60px, calc((100svh - var(--bar) - var(--foot) - 11 * var(--t)) / 1.7)));
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-  a { color: inherit; }
+  html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; background: var(--bg); }
+  body { position: relative; margin: 0; background: var(--bg); color: var(--fg); font: 500 var(--t)/1.3 var(--sans); letter-spacing: -.012em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
   img { display: block; }
+  button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  p, ul { margin: 0; padding: 0; list-style: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--acc); color: #131312; }
 
-  .page { min-height: 100svh; display: flex; flex-direction: column; max-width: 1040px; margin: 0 auto; padding: 0 calc(16px + var(--sr)) 0 calc(16px + var(--sl)); }
+  .page { min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: var(--st) calc(var(--m) + var(--sr)) var(--sb) calc(var(--m) + var(--sl)); }
+  .top { display: flex; justify-content: space-between; align-items: center; height: var(--bar); font-size: 15px; letter-spacing: 0; }
+  .top a, .theme { display: flex; align-items: center; min-height: 44px; }
+  .me { font-weight: 700; }
+  .top nav { display: flex; align-items: center; gap: 12px; }
+  .theme { width: 44px; justify-content: flex-end; }
+  .theme svg { width: 20px; height: 20px; fill: currentColor; }
+  :root:not([data-theme="dark"]) .sun, :root[data-theme="dark"] .moon { display: none; }
 
-  /* top bar */
-  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(12px + var(--st)) 0 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
-  .top .me { font-weight: 700; text-decoration: none; min-height: 44px; display: flex; align-items: center; }
-  .top nav { display: flex; align-items: center; gap: 4px; font-size: 15px; }
-  .top nav a { text-decoration: none; color: var(--muted); padding: 0 10px; min-height: 44px; display: flex; align-items: center; border-radius: 10px; transition: color .15s; }
-  .top nav a:hover { color: var(--fg); }
-  .theme { border: 0; background: none; color: var(--muted); cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
-  .theme:hover { color: var(--fg); }
-  .theme svg { width: 18px; height: 18px; fill: currentColor; }
-  :root:not([data-theme="dark"]) .theme .sun, :root[data-theme="dark"] .theme .moon { display: none; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .name { position: relative; margin-left: -.0125em; width: 3.431em; font-size: var(--f); }
+  h1 { margin: -.077em 0 -.08em; font-size: 1em; line-height: .86; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+  h1 span { display: block; }
+  /* set for its glasses: the arm of the r stays clear of the second e. The stem of the L stands on the column edge, the hook of the J goes a hair past it */
+  h1 i { font-style: normal; letter-spacing: -.01em; }
+  h1 .l { margin-left: -.055em; }
+  /* the photo closes the name like a full stop: on the baseline, as tall as the small letters, flush with the y */
+  .coin { position: absolute; right: 0; bottom: -.008em; width: .524em; height: .524em; border-radius: 50%; --up: 0; }
+  .coin::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; box-shadow: 0 .05em .07em rgba(0, 0, 0, .5); opacity: var(--up); }
+  .coin-in { position: relative; display: grid; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .face { grid-area: 1 / 1; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  /* cropped close, so his own glasses can be read at 50 px */
+  .front { overflow: hidden; background: var(--fg); }
+  .front img { width: 160%; height: 160%; margin: -20% 0 0 -21%; font-size: 0; }
+  .back { display: grid; place-items: center; transform: rotateY(180deg); background: var(--fg); color: var(--bg); font-weight: 800; }
+  .back span { font-size: .25em; line-height: 1; letter-spacing: -.02em; }
 
-  /* hero */
-  main.hero { flex: 1; display: grid; grid-template-areas: "intro" "work" "soc"; align-content: start; gap: 24px; padding: 20px 0 32px; }
-  .intro { grid-area: intro; } .work { grid-area: work; } .socials { grid-area: soc; }
-  .face { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 18px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line); }
-  h1 { font-size: clamp(36px, 10vw, 48px); line-height: 1.02; letter-spacing: -.025em; font-weight: 800; margin: 0 0 20px; }
-  .updated { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
-  .bio p { margin: 0 0 12px; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
-  .bio p:last-child { margin-bottom: 0; }
-  .bio a.u { color: var(--fg); text-decoration: none; transition: color .15s; }
-  .bio a.u:hover { color: var(--link); }
-  .bio a.u .go { white-space: nowrap; }
-  .bio a.u .cl { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-left: 6px; }
-  .bio a.u .arr { display: inline-block; text-decoration: none; margin-left: 3px; color: var(--link); transition: transform .2s var(--out); }
-  .bio a.u:hover .arr { transform: translate(2px, -2px); }
-  .bio strong { font-weight: 700; }
-  .bio .np { color: var(--muted); font-weight: 400; }
-  .ct { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; cursor: pointer; }
-  .pop { border: 0; border-radius: 18px; padding: 24px; width: min(340px, calc(100vw - 40px)); background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 20px 50px rgba(0,0,0,.18); }
-  .pop::backdrop { background: rgba(0,0,0,.35); }
-  .pop-h { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
-  .pop-mail { display: block; font-size: 20px; font-weight: 700; color: var(--fg); text-decoration: none; word-break: break-all; }
-  .pop-b { display: flex; gap: 8px; margin-top: 18px; }
-  .pop-b button { flex: 1; min-height: 44px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--tile); color: var(--fg); }
-  .pop-b .pop-copy { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .bio a.ln { color: var(--fg); text-decoration: none; transition: color .15s; }
-  .bio a.ln .go { white-space: nowrap; }
-  .bio a.ln:hover { color: var(--link); }
-  .bio a.ln .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 5px; }
-  .bio a.ln .lg.px { image-rendering: pixelated; }
-  .bio a.u .lg { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
-  .bio a.u .lg.px { image-rendering: pixelated; }
+  /* the flat pair, for a browser that cannot draw the live one: each lens inverts what is under it */
+  .flat { position: absolute; left: 0; top: 0; width: 3.431em; height: .9em; pointer-events: none; }
+  .flat.lens { mix-blend-mode: difference; fill: #fff; }
+  .flat.rim { fill: none; stroke: var(--acc); stroke-width: 58; }
+  .gl .flat { display: none; }
 
-  .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s, transform .15s var(--out); }
-  .socials a:hover { background: var(--press); }
-  .socials a:active { transform: scale(.96); }
+  .side { padding-top: calc(var(--t) * 1.7); }
+  .bio strong { display: block; font-weight: 600; max-width: 15em; text-wrap: balance; }
+  .np { color: var(--muted); }
+  .ln:focus-visible { outline-offset: 0; }
+  .ln { display: inline-block; padding: .5em 0; font-weight: 600; background: linear-gradient(var(--acc), var(--acc)) 0 calc(100% - .42em) / 100% 2px no-repeat; transition: background-size .35s var(--out); }
+  @media (hover: hover) { .ln:hover { background-size: 100% 1.36em; color: #131312; transition: background-size .35s var(--out), color .1s; } }
+  .side ul { margin: -.25em 0 -.5em; }
+  footer { position: relative; height: var(--foot); display: flex; align-items: flex-end; padding-bottom: 20px; font-size: 13px; line-height: 1; letter-spacing: 0; color: var(--muted); }
 
-  /* apps */
-  .apps-h { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px 4px; }
-  ul.apps { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
-  ul.apps li + li a { border-top: 1px solid var(--line); }
-  ul.apps li + li { margin-top: -1px; }
-  .app { display: grid; grid-template-columns: 48px 1fr 16px; gap: 14px; align-items: center; padding: 14px 16px; text-decoration: none; transition: background .15s; }
-  .app:hover { background: var(--press); }
-  .app:active { background: var(--press); }
-  .app .ic { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
-  .app .ic img { width: 100%; height: 100%; object-fit: cover; }
-  .app .ic img.px { image-rendering: pixelated; }
-  .app b { display: block; font-weight: 650; font-size: 16px; line-height: 1.3; }
-  .app span.d { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
-  .app svg.chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--out); }
-  .app:hover svg.chev { transform: translateX(2px); }
+  /* the glasses are drawn here, over the page, and let every touch through */
+  .eyes { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+  :root:not(.gl) .eyes, .wait .eyes { visibility: hidden; }
+  .live { touch-action: pinch-zoom; }
+  .live.tall { touch-action: pan-y pinch-zoom; }
+  .live.near { touch-action: auto; }
 
+  /* the contact card is a lens: the colour of the glass, round, with the rim of the frame */
+  .pop { position: fixed; inset: 0; z-index: 3; width: 340px; height: 340px; max-width: none; max-height: none; margin: auto; border: 0; border-radius: 50%; padding: 0 34px; background: var(--glass); color: var(--fg); box-shadow: 0 0 0 14px var(--acc); flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; transform: scale(.94); transition: opacity .12s, transform .4s var(--out), overlay .12s allow-discrete, display .12s allow-discrete; }
+  .pop[open] { display: flex; opacity: 1; transform: none; transition: opacity .3s .2s, transform .7s .1s var(--out); }
+  @starting-style { .pop[open] { opacity: 0; transform: scale(.94); } }
+  .live:not(.wait) .pop { background: none; box-shadow: none; }
+  .pop::backdrop { background: none; }
+  .pop-h { font-size: 14px; letter-spacing: 0; opacity: .75; }
+  .pop-mail { display: block; margin: 4px 0; padding: 6px 4px; font-size: 23px; font-weight: 700; letter-spacing: -.025em; }
+  .pop-b { display: flex; gap: 8px; margin-top: 10px; }
+  .pop-b button { min-width: 92px; min-height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; letter-spacing: 0; box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .pop-b .pop-copy { background: var(--fg); color: var(--glass); }
+  .page { transition: opacity .3s; }
+  .card .page { opacity: .22; }
 
-  .cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: transform .2s var(--out), opacity .15s; }
-  .cta:hover { opacity: .92; }
-  .cta:active { transform: scale(.98); }
-  .cta b { font-weight: 500; font-size: 15px; line-height: 1.35; }
-  .cta span { flex: none; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: var(--tile); }
-
-  footer { padding: 16px 0 calc(20px + var(--sb)); color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
-
-  /* entrance */
-  .rise { animation: rise .7s var(--out) both; animation-delay: calc(var(--d, 0) * 1ms); }
-  /* the photo is a coin: it flips on hover, and on tap */
-  .coin { display: block; width: max-content; padding: 0; margin: 0 0 18px; border: 0; background: none; font: inherit; cursor: pointer; perspective: 600px; -webkit-tap-highlight-color: transparent; }
-  .coin-in { display: grid; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
-  .coin .face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .coin .back { display: grid; place-items: center; transform: rotateY(180deg); background: var(--fg); color: var(--bg); font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
-  .coin.on .coin-in { transform: rotateY(180deg); }
-  @media (hover: hover) { .coin:hover .coin-in { transform: rotateY(180deg); } .coin.on:hover .coin-in { transform: rotateY(360deg); } }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
-
-  /* desktop: same single column as phone, centered */
-  @media (min-width: 900px) {
-    .page { max-width: 640px; padding-left: 32px; padding-right: 32px; }
-    .top { padding-top: 20px; }
-    main.hero { align-content: center; gap: 28px; padding: 48px 0 56px; }
-    .face { width: 72px; height: 72px; }
-    h1 { font-size: 52px; }
-    .bio p { font-size: 17px; }
-    footer { border-top: 0; padding-bottom: 24px; }
+  @media (min-width: 600px) { :root { --m: 32px; --t: 27px; --bar: 80px; --foot: 84px; } footer { padding-bottom: 32px; } }
+  @media (orientation: landscape) and (min-width: 480px) {
+    :root { --m: 24px; --bar: 56px; --foot: 48px; --t: 18px; --col: calc(12.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.9 * var(--t)) / 3.431), calc((100svh - var(--bar) - var(--foot) - 12px) / 1.58)); }
+    main { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+    .side { width: var(--col); padding: 0; }
+    /* the bar shares the edge of the column under it */
+    .top nav { width: var(--col); justify-content: space-between; }
+    footer { padding-bottom: 12px; }
   }
+  @media (orientation: landscape) and (min-width: 1000px) {
+    :root { --m: 40px; --bar: 88px; --foot: 88px; --t: clamp(21px, 1.7vw, 34px); }
+    footer { padding-bottom: 32px; }
+    .top { font-size: clamp(15px, 1.05vw, 20px); } footer { font-size: clamp(13px, .9vw, 17px); }
+  }
+  @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
+  @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover { transition: none; } }
 </style>
 </head>
 <body>
@@ -166,47 +158,426 @@
       </button>
     </nav>
   </div>
-
-  <main class="hero">
-    <div class="intro">
-      <button class="coin rise" type="button" aria-label="Flip the coin"><span class="coin-in"><img class="face" src="/media/avatar-256.webp" alt="Jeremy Lasne" width="72" height="72" fetchpriority="high"><span class="face back" aria-hidden="true">JL</span></span></button>
-      <h1 class="rise" style="--d:60">Jeremy Lasne</h1>
-      <div class="bio rise" style="--d:160">
-        <p><strong>I am the operator behind apps for wellness creators.</strong> <button class="ct" type="button">Contact me</button> <span class="np">(3 projects)</span></p>
+  <main>
+    <div class="name">
+      <h1 aria-label="Jeremy Lasne"><span class="j">Je<i>r</i>emy</span> <span class="l">Lasne</span></h1>
+      <svg class="flat lens" viewBox="0 0 3431 900" aria-hidden="true"><circle cx="821" cy="453" r="306"/><circle cx="1740" cy="453" r="306"/></svg>
+      <svg class="flat rim" viewBox="0 0 3431 900" aria-hidden="true"><path d="M1126 370q154-50 310 0"/><circle cx="821" cy="453" r="311"/><circle cx="1740" cy="453" r="311"/></svg>
+      <button class="coin" type="button" aria-label="Flip the coin"><span class="coin-in"><span class="face front"><img src="/media/avatar.webp" alt="Jeremy Lasne" width="512" height="512" fetchpriority="high"></span><span class="face back" aria-hidden="true"><span>JL</span></span></span></button>
+    </div>
+    <div class="side">
+      <div class="bio">
+        <p><strong>I am the operator behind apps for wellness creators.</strong></p>
+        <p class="acts"><button class="ct ln" type="button">Contact me</button> <span class="np">(3 projects)</span></p>
       </div>
+      <ul><li><a class="ln" href="mailto:hey@jeremylasne.com">Email</a></li></ul>
     </div>
-
-    <ul class="socials rise" style="--d:220">
-        <li><a href="mailto:hey@jeremylasne.com">Email</a></li>
-      </ul>
   </main>
-  <dialog class="pop" aria-label="Contact">
-    <p class="pop-h">Email me</p>
-    <a class="pop-mail" href="mailto:hey@jeremylasne.com">hey@jeremylasne.com</a>
-    <div class="pop-b">
-      <button class="pop-copy" type="button">Copy</button>
-      <button class="pop-x" type="button">Close</button>
-    </div>
-  </dialog>
-
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
+<dialog class="pop" aria-label="Contact">
+  <p class="pop-h">Email me</p>
+  <a class="pop-mail" href="mailto:hey@jeremylasne.com">hey@jeremylasne.com</a>
+  <div class="pop-b">
+    <button class="pop-copy" type="button">Copy</button>
+    <button class="pop-x" type="button">Close</button>
+  </div>
+</dialog>
+<script type="x-shader/x-fragment" id="lens">
+precision highp float;
+uniform vec2 uV, uP, uB, uQ, uO; uniform float uK, uU, uH, uZ, uN, uC, uE, uW; uniform mat3 uM, uL; uniform vec3 uG, uA[4]; uniform float uJ; uniform vec4 uS; uniform sampler2D uT;
+const float F = 9., W = .058, D = .075, E = .034;
+/* where the ray through page point q meets the plane of the lenses, in lens radii */
+vec2 hit(vec2 q, vec2 P, float U, mat3 M, out vec3 o, out vec3 d) {
+  vec2 s = (q - P) / U; o = vec3(0., 0., F) * M; d = vec3(s.x, -s.y, -F) * M; return o.xy - d.xy * o.z / d.z;
+}
+float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+/* outline of the frame, without the two holes */
+float solid(vec2 p) {
+  float x = abs(p.x); vec2 q = vec2(x - uH, p.y);
+  float a = length(q) - 1. - 2. * W;
+  float b = max(abs(p.y - .37 + p.x * p.x * .3) - .066, x - uH + 1.);
+  /* the end pieces: wedges, from the brow of the rim to a blunt tip */
+  float g = 1.25 - q.x, c = -smin(-max((q.y - .43 - .66 * g) * .83, (.21 - 1.6 * g - q.y) * .53), min(g, .5 - g), .12);
+  return smin(smin(a, b, .2), c, .1);
+}
+float flat2(vec2 p) { return max(solid(p), 1. - length(vec2(abs(p.x) - uH, p.y))); }
+float body(vec3 p) { vec2 a = vec2(flat2(p.xy), abs(p.z) - D) + E; return min(max(a.x, a.y), 0.) + length(max(a, 0.)) - E; }
+/* light on matte apricot acetate: a soft sky, one large window high on the left */
+vec3 lit(vec3 n) {
+  vec3 L = normalize(vec3(-.45, .85, .7)), h = normalize(L + vec3(0., 0., 1.)); float k = max(dot(n, L), 0.), g = max(dot(n, h), 0.), b = mix(.70, .94, .5 + .5 * n.y) + k * .22;
+  return vec3(.93, .567, .365) * mix(vec3(1., .84, .76), vec3(1.), smoothstep(.62, 1., b)) * b + vec3(.085, .08, .075) * pow(g, 9.);
+}
+/* an arm, seen as a flat blade: x = distance, y = place across, z = place along */
+vec3 arm(vec2 p, vec3 a, vec3 b) {
+  vec2 e = b.xy - a.xy, q = p - a.xy; float n = max(dot(e, e), 1e-5), h = clamp(dot(q, e) / n, 0., 1.), w = mix(a.z, b.z, h);
+  return vec3(length(q - e * h) - w, dot(q, vec2(-e.y, e.x)) / sqrt(n) / w, h);
+}
+void over(inout vec4 c, vec3 k, float a) { c = vec4(mix(c.rgb, k, a), c.a + a - c.a * a); }
+vec3 look(vec2 p) { return texture2D(uT, (p - uO) / uV).rgb; }
+void main() {
+  vec2 q = vec2(gl_FragCoord.x / uK, uV.y - gl_FragCoord.y / uK); vec3 o, d;
+  if (uC > .5) { vec2 c = hit(q, uQ, uC, uL, o, d); if (length(vec2(abs(c.x) - uH, c.y)) > 1.06) discard; }
+  vec2 p = hit(q, uP, uU, uM, o, d), s = vec2(q.x - uP.x, uP.y - q.y) / uU; float px = 1. / (uU * uK);
+  vec4 c = vec4(0.); if (uW < 1.5) {
+  float e = p.x < 0. ? -1. : 1.; vec2 l = vec2(p.x - e * uH, p.y); float r = length(l);
+  if (r > .9) {
+    /* shadow on the page */
+    vec2 z = s - uS.xy; float m = min(solid(p - uS.xy), min(arm(z, uA[0], uA[1]).x, arm(z, uA[2], uA[3]).x));
+    m = 1. - smoothstep(-uS.z, uS.z, m); c.a = uS.w * m * m;
+    /* half a grey level of grain, so a wide shadow has no steps */
+    c.a = max(0., c.a + step(.001, c.a) * (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.);
+    /* arms, behind */
+    for (int i = 0; i < 2; i++) {
+      vec3 a = i == 0 ? arm(s, uA[0], uA[1]) : arm(s, uA[2], uA[3]);
+      if (a.x < px) { float t = clamp(a.y * (i == 0 ? -1. : 1.), -1., 1.); t *= t * t; over(c, lit(normalize(vec3(i == 0 ? -.35 : .35, t * .9, .75))) * (.92 - .3 * a.z), clamp(.5 - a.x / px, 0., 1.)); }
+    }
+  }
+  /* lenses. In the air they enlarge a little; at rest each one holds its letter alone, with dark all around it */
+  if (r < 1.1) {
+    vec3 w = uM * vec3(e * uH, 0., 0.); vec2 C = uP + vec2(w.x, -w.y) * F / (F - w.z) * uU, f = q - C;
+    float k = pow(min(r, 1.), 6.), g = mix(mix(1.11, mix(.94, 1.06, k), uE), 1., uZ), h = .012 * k * uE * (1. - uZ), y = 1. - uZ;
+    vec3 v = vec3(look(C + f * g * (1. - h)).r, look(C + f * g).g, look(C + f * g * (1. + h)).b);
+    v = mix(v, uG, max(e < 0. ? uB.x : uB.y, (1. - uE) * y * uJ * smoothstep(.885, .90, r * g)));
+    /* by night the glass is amber, deeper at the brow */
+    v *= mix(mix(vec3(1., .885, .66), vec3(1., .80, .49), smoothstep(-.7, .9, l.y)), vec3(1.), uN);
+    vec3 n = uM * vec3(0., 0., 1.); float t = smoothstep(.76, 1.04, length(l + vec2(-.03, .06)));
+    v *= 1. - t * mix(.22, .55, uN) * y;
+    /* the sky in the upper half of the glass, it slides as the frame tilts */
+    float m = l.y - l.x * .35 + n.y * 2.4 - n.x * 1.2;
+    v += y * mix(vec3(.05), vec3(.062, .072, .092), uN) * smoothstep(-.25, 1.05, m) * smoothstep(1.02, .80, r);
+    over(c, v, 1.);
+  }
+  }
+  /* front of the frame, solid: march the ray through its thickness */
+  if (abs(uW - 1.) > .5 && flat2(p) < .3) {
+    float t = (D - o.z) / d.z, u = length(d), a = 1e3, h; vec3 x = o + d * t, y = x;
+    bool on = false; for (int i = 0; i < 28; i++) { h = body(x); if (h < a) { a = h; y = x; } if (h < min(.3 * px, .002)) { y = x + d * h / u; on = true; break; } if (x.z < -D) break; t += max(h, .01) / u; x = o + d * t; }
+    a = on ? 1. : 1. - smoothstep(0., 1.1, a / px);
+    if (a > 0.) {
+      vec2 i = vec2(1., -1.) * max(px, .004);
+      vec3 n = normalize(i.xyy * body(y + i.xyy) + i.yyx * body(y + i.yyx) + i.yxy * body(y + i.yxy) + i.xxx * body(y + i.xxx));
+      vec2 j = vec2(abs(y.x) - uH, y.y); float k = length(j); vec3 b = lit(normalize(uM * (n + vec3(y.xy * .05, 0.))));
+      /* by night the bright lens lights the inner edge of the rim */
+      b += (1. - uN) * vec3(.10, .055, .02) * max(-dot(n.xy, vec2(sign(y.x) * j.x, j.y) / k), 0.) * smoothstep(1.14, 1., k);
+      over(c, b, a);
+    }
+  }
+  gl_FragColor = c;
+}
+</script>
 <script>
-  (function () {
-    var d = document.querySelector(".pop"), c = d.querySelector(".pop-copy");
-    document.querySelector(".ct").addEventListener("click", function () { c.textContent = "Copy"; d.showModal(); });
-    d.querySelector(".pop-x").addEventListener("click", function () { d.close(); });
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
-    c.addEventListener("click", function () {
-      navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { c.textContent = "Copied"; });
-    });
-  })();
-  document.querySelector(".coin").addEventListener("click", function () { this.classList.toggle("on"); });
-  document.querySelector(".theme").addEventListener("click", function () {
-    var d = document.documentElement, next = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    d.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch (e) {}
+(function () {
+  var root = document.documentElement, q = function (s) { return document.querySelector(s); };
+  var page = q(".page"), name = q(".name"), side = q(".side"), bar = q(".top"), word = q(".j"), coin = q(".coin"), flip = q(".coin-in"), face = q(".front img"), pop = q(".pop"), copy = q(".pop-copy");
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, theme = root.getAttribute("data-theme"), sheet = document.createElement("canvas"), gl = null, live = false;
+  /* R: radius of a lens; SP: half the distance between the lenses, in radii; HX, HY: home, between the two e; K: pixel ratio */
+  var R = 0, HX = 0, HY = 0, SP = 0, W = 0, H = 0, K = 1, DPR = 1, EM = 0, box = null;
+
+  /* ---- what the page does, with or without the glasses ---- */
+  function show(t) { root.setAttribute("data-theme", t); pop.setAttribute("data-theme", t === "dark" ? "light" : "dark"); document.querySelectorAll("meta[name=theme-color]").forEach(function (m) { m.content = t === "dark" ? "#0c0e13" : "#f3f2ee"; }); }
+  q(".theme").addEventListener("click", function () {
+    theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+    if (live && !still) { turn(); wake(); } else { show(theme); if (live) poster(); }
   });
+  var heads = false, over = false;
+  coin.addEventListener("click", function () { heads = !heads; wake(); });
+  coin.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { over = true; wake(); } });
+  coin.addEventListener("pointerleave", function () { over = false; wake(); });
+  q(".ct").addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; pop.showModal(); root.classList.add("card"); wake(); });
+  q(".pop-x").addEventListener("click", function () { pop.close(); });
+  pop.addEventListener("click", function (e) { if (e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2) pop.close(); });
+  pop.addEventListener("close", function () { root.classList.remove("card"); drop(); });
+  copy.addEventListener("click", function () { navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { copy.textContent = "Copied"; }, function () { getSelection().selectAllChildren(q(".pop-mail")); }); });
+
+  /* ---- springs: value, speed ---- */
+  function S(p) { return { p: p, v: 0 }; }
+  function pull(s, to, k, c, dt) { s.v += (k * (to - s.p) - c * s.v) * dt; s.p += s.v * dt; }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  /* a pair of glasses. x, y: the point held; u: where along the frame it is held, -1 left lens, 1 right lens;
+     z: how near the eye, 0 on the page; the size on screen is e to the z */
+  function pair(night) { return { night: night, x: S(0), y: S(0), u: S(0), z: S(0), roll: S(0), yaw: S(0), pitch: S(0), hinge: S(0), blank: S(0), side: 1, off: 0, hold: 0, px: 0, py: 0, on: false }; }
+  /* the night pair lives on the light page and shows the dark one; the day pair is its mirror */
+  var night = pair(true), day = pair(false), spinS = S(0), dip = S(0), ptr = { x: null, y: 0, on: false, el: null, touch: false };
+
+  function mat(g) {
+    var a = Math.cos(g.roll.p), b = Math.sin(g.roll.p), c = Math.cos(g.yaw.p), d = Math.sin(g.yaw.p), e = Math.cos(g.pitch.p), f = Math.sin(g.pitch.p);
+    return [a * c, b * c, -d, a * d * f - b * e, b * d * f + a * e, c * f, a * d * e + b * f, b * d * e - a * f, c * e];
+  }
+  /* a point of the frame, in lens radii, to the page */
+  function proj(g, x, y, z) { var m = g.m, k = 9 / (9 - (m[2] * x + m[5] * y + m[8] * z)); return [(m[0] * x + m[3] * y + m[6] * z) * k, (m[1] * x + m[4] * y + m[7] * z) * k, k]; }
+  function place(g) { g.m = mat(g); g.w = Math.exp(-g.z.p); g.U = R / g.w; var c = proj(g, g.u.p * SP, 0, 0); g.px = g.x.p - c[0] * g.U; g.py = g.y.p + c[1] * g.U; }
+  function covers(g) {
+    var c = proj(g, g.side * SP, 0, 0), x = g.px + c[0] * g.U, y = g.py - c[1] * g.U;
+    return Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) < g.U * .97;
+  }
+
+  /* where a hand can take them: inside the window, under the bar, and never over the words to read */
+  function reach(x, y, z) {
+    var s = R * Math.exp(z), a = (SP + 1.3) * s, b = 1.24 * s, top = Math.max(box.bar, scrollY) + b, low = scrollY + innerHeight - b - 6, right = W - a, cx = x - clamp((x / W * 2 - 1) * 1.2, -1, 1) * SP * s;
+    if (!ptr.touch) { if (box.beside) right += (Math.max(a, box.x - a) - right) * clamp((y + b - box.y) / 70 + 1, 0, 1); else low = Math.min(low, box.y - b); }
+    cx = clamp(cx, a, Math.max(a, right));
+    return { x: x, y: clamp(y, top, Math.max(top, low)), u: clamp((x - cx) / (SP * s), -1, 1), cx: cx, s: SP * s };
+  }
+  /* where a pair wants to be, and how firmly it is pulled there */
+  function goal(g) {
+    var t;
+    if (g.night !== (theme === "light")) return g.night ? { x: W / 2, y: H / 2, u: g.side, z: Math.log(Math.hypot(W, H) / 2 / R) * 1.6, k: 44, c: 12, kz: 13, cz: 4.2 } : { x: HX + R, y: -R * 5, u: 0, z: .7, k: 46, c: 12, kz: 60, cz: 14 };
+    if (pop.open) return { x: W / 2, y: scrollY + innerHeight / 2, u: g.side, z: Math.log(pop.offsetWidth / 2 / R), k: 120, c: 19, kz: 90, cz: 17, card: true };
+    /* one lens fits the photo */
+    if (ptr.el) return { x: box.cx, y: box.cy, u: 1, z: .02, k: 120, c: 17.5, kz: 110, cz: 17 };
+    /* under a thumb they rise above it and come closer, so the hand never hides them */
+    if (ptr.on) { var z = ptr.touch ? clamp(150 / R - 2.6, .12, .45) : .13; t = reach(ptr.x, ptr.y - (ptr.touch ? R * Math.exp(z) + 44 : 0), z); return { x: t.cx + t.u * t.s, y: t.y, u: t.u, z: z, k: ptr.touch ? 120 : 84, c: ptr.touch ? 17 : 13.5, kz: 80, cz: 14 }; }
+    /* home: they glide in above the name, and drop on it when they are over the two e */
+    var far = Math.hypot(g.x.p - HX, g.y.p - HY) / R;
+    return { x: HX, y: HY, u: 0, z: clamp((far - .3) * .4, 0, .14), k: 62, c: g.off > 0 ? 13.4 : 13.8, kz: g.off > 0 ? 46 : 80, cz: g.off > 0 ? 11.5 : 14, home: true, fall: far < .7 ? 9 : 0 };
+  }
+  function step(g, dt) {
+    var t = goal(g), x = g.px, y = g.py, z;
+    pull(g.x, t.x, t.k, t.c, dt); pull(g.y, t.y, t.k, t.c, dt); pull(g.u, t.u, t.k * 1.1, t.c * 1.1, dt); if (t.fall) g.z.v -= t.fall * dt; pull(g.z, t.z, t.kz, t.cz, dt); g.off = Math.max(0, g.off - dt);
+    /* the lens empties before the card comes, and stays empty until the card is gone */
+    g.hold = t.card ? .1 : Math.max(0, g.hold - dt); pull(g.blank, g.hold ? 1 : 0, 700, 53, dt);
+    place(g);
+    /* the frame turns into its own movement, and the arms trail behind */
+    var s = Math.min(1, g.w) / R / dt, vx = (g.px - x) * s, vy = (g.py - y) * s;
+    pull(g.yaw, clamp(vx * .034, -.62, .62), 130, 15, dt); pull(g.pitch, clamp(vy * .03, -.5, .5), 130, 15, dt);
+    var on = t.home && g.z.p < .02; pull(g.roll, clamp(vx * -.013, -.24, .24), on ? 420 : 90, on ? 17 : 11, dt);
+    pull(g.hinge, clamp(-g.yaw.v * .05, -.3, .3), 160, 12, dt);
+    place(g);
+    /* touch down: a small rebound, the frame knocks flat, and the word takes the weight (3 to 5 px) */
+    if (t.home && g.z.p < 0) { z = -g.z.v; g.z.p = 0; g.z.v = 0; if (z > .3) { g.z.v = Math.min(z * .42, .9); g.roll.v -= (g.roll.p < 0 ? -1 : 1) * z * .4; dip.v += Math.min(z * .9, 1.6) * Math.max(1, 200 / EM); } }
+  }
+
+  /* the theme button: put the night pair on, or take it off */
+  function turn() {
+    var g = night;
+    if (theme === "dark") { g.side = g.u.p < 0 ? -1 : 1; g.z.v -= .6; g.off = 0; }
+    else {
+      if (!g.on) { g.on = true; g.side = 1; g.x = S(W / 2); g.y = S(H / 2); g.u = S(1); g.z = S(Math.log(Math.hypot(W, H) / 2 / R) + .12); g.blank = S(0); g.yaw = S(0); g.pitch = S(0); g.hinge = S(0); g.roll = S(0); g.yaw.v = -3; g.roll.v = -2; place(g); }
+      g.off = 1.2;
+    }
+    ptr.on = false; ptr.el = null;
+  }
+  /* they come in from the top right, near the eye, and cross the name on their way to it */
+  function enter(g) { g.on = true; g.off = 1.2; g.x = S(HX + Math.min(W * .42, R * 7)); g.y = S(-R * 3.2); g.u = S(0); g.z = S(.95); g.blank = S(0); g.yaw = S(-.4); g.pitch = S(.3); g.roll = S(-.25); g.hinge = S(0); place(g); }
+
+  /* ---- time: fixed steps of 1/240 s, asleep when nothing moves ---- */
+  var raf = 0, last = 0, rest = 0, slow = 0, Q = 1;
+  function wake() { if (still) return still2(); if (live && devicePixelRatio !== DPR) build(); if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  function still2() { spinS.p = heads ? Math.PI : 0; spin(); if (live) poster(); }
+  function busy(g, t) { return Math.abs(g.x.p - t.x) + Math.abs(g.y.p - t.y) > .15 || Math.abs(g.z.p - t.z) + Math.abs(g.yaw.p) + Math.abs(g.roll.p) + Math.abs(g.pitch.p) > .002 || Math.abs(g.x.v) + Math.abs(g.y.v) > 2 || Math.abs(g.z.v) + Math.abs(g.yaw.v) + Math.abs(g.roll.v) > .01; }
+  function frame(now) {
+    raf = 0; var dt = last ? Math.min((now - last) / 1000, .1) : 1 / 60; last = now; rest += dt;
+    /* a slow machine gets a coarser picture while things move, never below 1.5 points per CSS pixel */
+    slow = dt > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && K * Q > 1.5) { Q = Math.max(1.5 / K, Q * .75); slow = 0; }
+    var to = Math.PI * ((heads ? 1 : 0) + (over ? 1 : 0)), moving = false;
+    for (; rest > 0; rest -= 1 / 240) {
+      pull(spinS, to, 130, 14.5, 1 / 240);
+      if (live) {
+        pull(dip, 0, 1100, 30, 1 / 240);
+        if (night.on) step(night, 1 / 240);
+        if (day.on && (theme === "light" || !night.on || night.w < .62)) step(day, 1 / 240);
+      }
+    }
+    if (Math.abs(spinS.p - to) + Math.abs(spinS.v) * .1 > .002) moving = true; else spinS.p = to, spinS.v = 0;
+    spin();
+    if (live) {
+      var full = night.on && covers(night), dom = root.getAttribute("data-theme"), a = theme === "light" ? night : day, g = goal(a);
+      if (theme === "dark") {
+        if (dom === "light" && full) { show("dark"); moving = true; }
+        else if (dom === "dark" && night.on) night.on = false;
+        if (!day.on) enter(day);
+      } else {
+        if (dom === "dark" && night.on) show("light");
+        if (day.on && day.py < -R * 3.5) day.on = false;
+      }
+      if (night.on !== (theme === "light") || day.on !== (theme === "dark")) moving = true;
+      if (busy(a, g)) moving = true; else { a.x.p = g.x; a.y.p = g.y; a.u.p = g.u; a.z.p = g.z; a.blank.p = g.card ? 1 : 0; a.blank.v = 0; [a.x, a.y, a.u, a.z, a.yaw, a.pitch, a.roll, a.hinge].forEach(function (s) { s.v = 0; }); a.yaw.p = a.pitch.p = a.roll.p = a.hinge.p = 0; place(a); }
+      if (Math.abs(dip.p) + Math.abs(dip.v) * .03 > .0004) moving = true; else dip.p = dip.v = 0;
+      word.style.transform = dip.p ? "translateY(" + (dip.p * EM).toFixed(2) + "px)" : "";
+      size(moving ? Q : 1); draw();
+    }
+    if (moving || Math.abs(night.blank.v) > .01) raf = requestAnimationFrame(frame);
+  }
+
+  /* ---- the coin: it lifts while it turns, and its shadow stays on the page ---- */
+  var coinC = document.createElement("canvas"), coinX = coinC.getContext("2d"), spun = 0, spot = [0, 0], ringed = false, lost = false;
+  function lift(a) { return Math.abs(Math.sin(a)); }
+  function spin(force) {
+    if (spinS.p === spun && !force) return; var a = spun = spinS.p, up = lift(a);
+    flip.style.transform = "scale(" + (1 + .09 * up).toFixed(4) + ") rotateY(" + a.toFixed(4) + "rad)"; coin.style.setProperty("--up", up.toFixed(3));
+    if (live) for (var i = 0; i < 2; i++) { paintCoin(coinX, i, spot[0], spot[1]); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texSubImage2D(gl.TEXTURE_2D, 0, spot[0], spot[1], gl.RGBA, gl.UNSIGNED_BYTE, coinC); }
+  }
+  function paintCoin(c, i, ox, oy) {
+    var b = coin.getBoundingClientRect(), d = b.width, r = d / 2, x = snap(b.left + scrollX) + r, y = snap(b.top + scrollY) + r, a = Math.cos(spinS.p), k = K * (1 + .09 * lift(spinS.p)), p = pal[i], f = d * .25 / .524;
+    if (c === coinX) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = p.bg; c.fillRect(0, 0, coinC.width, coinC.height); }
+    c.setTransform(k * Math.abs(a), 0, 0, k, x * K - ox, y * K - oy); c.beginPath(); c.arc(0, 0, r, 0, 7);
+    if (a > 0 && face.complete && face.naturalWidth) { c.save(); c.clip(); c.drawImage(face, -r - d * .21, -r - d * .2, d * 1.6, d * 1.6); c.restore(); }
+    else { c.fillStyle = p.fg; c.fill(); if (a <= 0 || lost) { c.fillStyle = p.bg; c.textBaseline = "alphabetic"; c.font = "800 " + f + "px Figtree, sans-serif"; if ("letterSpacing" in c) c.letterSpacing = -.02 * f + "px"; c.fillText("JL", -c.measureText("JL").width / 2, f * .35); if ("letterSpacing" in c) c.letterSpacing = "0px"; } }
+    c.setTransform(K, 0, 0, K, -ox, -oy);
+    if (ringed) { c.strokeStyle = p.fg; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + 4, 0, 7); c.stroke(); }
+    c.setTransform(K, 0, 0, K, 0, 0);
+  }
+
+  /* ---- the page as a picture, once per theme: what the lenses show ---- */
+  var pal = [], tex = [];
+  function measure() {
+    var r = document.createRange(), e = function (n) { r.setStart(n, n.length === 2 ? 1 : 0); r.setEnd(n, n.length === 2 ? 2 : 1); return r.getBoundingClientRect(); };
+    var a = e(word.firstChild), b = e(word.lastChild), n = name.getBoundingClientRect(), s = side.getBoundingClientRect(), c = coin.getBoundingClientRect(), t = bar.getBoundingClientRect();
+    EM = parseFloat(getComputedStyle(name).fontSize); W = root.clientWidth; H = page.offsetHeight;
+    DPR = devicePixelRatio; K = Math.min(DPR || 1, 3, Math.sqrt(9e6 / (W * H)));
+    /* the glasses sit on the two e of the name, the r between them is the nose */
+    R = EM * .306; SP = (b.left - a.left) / 2 / R; HX = (a.left + b.left) / 2 + scrollX + EM * .2815; HY = a.top + scrollY + (a.height - EM * 1.2) / 2 + EM * .7;
+    box = { beside: s.left > n.right, x: s.left + scrollX - 6, y: s.top + scrollY - 6, bar: t.bottom + scrollY - 6, cx: c.left + scrollX + c.width / 2, cy: c.top + scrollY + c.height / 2 };
+    root.classList.toggle("tall", H > innerHeight + 1);
+  }
+  /* the browser puts text and boxes on whole device pixels: do the same, so picture and page match */
+  function snap(v) { return Math.round(v * K) / K; }
+  /* how far the baseline is under the top of a letter's box, asked to the browser itself */
+  function baseline(s) {
+    var d = document.createElement("div"), r = document.createRange(), v; d.style.cssText = "position:absolute;visibility:hidden;line-height:2;font-family:" + s.fontFamily.replace(/"/g, "'") + ";font-size:" + s.fontSize + ";font-weight:" + s.fontWeight;
+    d.innerHTML = 'x<i style="display:inline-block"></i>'; document.body.appendChild(d); r.selectNodeContents(d.firstChild); v = d.lastChild.getBoundingClientRect().bottom - r.getBoundingClientRect().top; d.remove(); return v;
+  }
+  function paint(i) {
+    var c = document.createElement("canvas"), x = c.getContext("2d", { alpha: false }), n, r = document.createRange();
+    c.width = Math.round(W * K); c.height = Math.round(H * K);
+    root.setAttribute("data-theme", i ? "light" : "dark");
+    var cs = getComputedStyle(document.body), p = pal[i] = { bg: cs.backgroundColor, fg: cs.color, acc: cs.getPropertyValue("--acc") };
+    x.fillStyle = p.bg; x.fillRect(0, 0, c.width, c.height); x.setTransform(K, 0, 0, K, 0, 0); if ("textRendering" in x) x.textRendering = "geometricPrecision";
+    var walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    while ((n = walk.nextNode())) {
+      if (!n.data.trim() || n.parentNode.closest(".back")) continue;
+      var s = getComputedStyle(n.parentNode); x.font = s.fontWeight + " " + s.fontSize + " " + s.fontFamily; x.fillStyle = s.color;
+      var up = baseline(s);
+      for (var j = 0; j < n.data.length; j++) { if (/\s/.test(n.data[j])) continue; r.setStart(n, j); r.setEnd(n, j + 1); var b = r.getBoundingClientRect(); x.fillText(n.data[j], b.left + scrollX, snap(b.top + scrollY + up)); }
+    }
+    x.fillStyle = p.acc;
+    page.querySelectorAll(".ln").forEach(function (l) { var b = l.getBoundingClientRect(), f = parseFloat(getComputedStyle(l).fontSize); var y = snap(b.bottom + scrollY - f * .42 - 2), l0 = snap(b.left + scrollX); x.fillRect(l0, y, snap(b.right + scrollX) - l0, 2); });
+    page.querySelectorAll(".theme svg").forEach(function (v) { if (getComputedStyle(v).display === "none") return; var b = v.getBoundingClientRect(); x.save(); x.translate(b.left + scrollX, b.top + scrollY); x.scale(b.width / 256, b.width / 256); x.fillStyle = p.fg; x.fill(new Path2D(v.firstElementChild.getAttribute("d"))); x.restore(); });
+    paintCoin(x, i, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); c.width = 0;
+  }
+  function size(k) { var w = Math.round(W * K * k), h = Math.round(H * K * k); if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; gl.viewport(0, 0, w, h); } }
+  function build() {
+    word.style.transform = ""; measure();
+    var dom = root.getAttribute("data-theme"), b = coin.getBoundingClientRect(), m = b.width * .08 + 4;
+    /* in motion two pixels per pixel are enough; at rest the picture is as sharp as the screen */
+    Q = Math.min(Q, 2 / K, 1); sheet.style.width = W + "px"; sheet.style.height = H + "px"; size(1);
+    spot = [Math.max(0, Math.floor((b.left + scrollX - m) * K)), Math.max(0, Math.floor((b.top + scrollY - m) * K))];
+    coinC.width = Math.min(Math.ceil((b.width + 2 * m) * K), Math.round(W * K) - spot[0]); coinC.height = Math.min(Math.ceil((b.width + 2 * m) * K), Math.round(H * K) - spot[1]);
+    paint(0); paint(1); root.setAttribute("data-theme", dom);
+  }
+
+  /* ---- WebGL ---- */
+  var prog, U = {};
+  function setup() {
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }")); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, q("#lens").textContent)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.error(gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1])); return false; }
+    gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); var a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["uV", "uP", "uB", "uQ", "uO", "uK", "uU", "uH", "uZ", "uN", "uC", "uE", "uW", "uM", "uL", "uG", "uA", "uJ", "uS"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    for (var i = 0; i < 2; i++) { gl.bindTexture(gl.TEXTURE_2D, tex[i] = gl.createTexture()); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); }); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.LINEAR); }); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+  function draw() {
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.uV, W, H); gl.uniform1f(U.uK, sheet.width / W); gl.uniform1f(U.uH, SP); gl.uniform2f(U.uO, 0, dip.p * EM);
+    /* the day pair stands on the dark page, so it shows through the lens of the night pair, under its rim */
+    var both = night.on && day.on;
+    if (night.on) one(night, null, both ? 1 : 0);
+    if (day.on) one(day, both ? night : null, 0);
+    if (both) one(night, null, 2);
+  }
+  function one(g, inside, part) {
+    var u = g.U, h = Math.max(0, 1 - g.w), a = [], w = g.w, i, e, y = [], x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, big = 1.35, py = g.py + dip.p * EM;
+    for (i = -1; i < 2; i += 2) {
+      e = g.hinge.p * .6 + .03; [[SP + 1.17, .38, -.06, .058], [SP + 1.17 - 4.4 * Math.sin(e), .3, -4.4, .07]].forEach(function (p) { var c = proj(g, i * p[0], p[1], p[2]); a.push(c[0], c[1], p[3] * c[2]); });
+      y.push(proj(g, i * (SP + 1.4), 0, 0));
+    }
+    for (i = 0; i < 4; i++) y.push([a[i * 3], a[i * 3 + 1]]);
+    y.forEach(function (c) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); });
+    var s = [.03 + h * .5, -.07 - h * 1.5, .07 + h * 1.1, (g.night ? .34 : .6) / (1 + h * 4)];
+    x0 = g.px + (x0 - big - s[2]) * u; x1 = g.px + (x1 + big + s[0] + s[2]) * u; var ya = py - (y1 + big) * u, yb = py - (y0 - big + s[1] - s[2]) * u;
+    x0 = clamp(x0 / W * 2 - 1, -1, 1); x1 = clamp(x1 / W * 2 - 1, -1, 1); ya = clamp(1 - ya / H * 2, -1, 1); yb = clamp(1 - yb / H * 2, -1, 1);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, ya, x1, ya, x0, yb, x1, yb]), gl.STREAM_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D, tex[g.night ? 0 : 1]);
+    gl.uniform2f(U.uP, g.px, py); gl.uniform1f(U.uU, u); gl.uniformMatrix3fv(U.uM, false, g.m); gl.uniform1f(U.uN, g.night ? 1 : 0); gl.uniform1f(U.uW, part); gl.uniform1f(U.uE, clamp((1 - w) * 9, 0, 1)); gl.uniform1f(U.uJ, Math.abs(g.px - HX) + Math.abs(g.py - HY) < R * .5 ? 1 : 0);
+    gl.uniform1f(U.uZ, clamp((.8 - w) / .45, 0, 1) * (1 - g.blank.p)); gl.uniform2f(U.uB, g.blank.p * (g.side < 0 ? 1 : .78), g.blank.p * (g.side > 0 ? 1 : .78));
+    var c = pal[g.night ? 0 : 1].bg.match(/\d+/g); gl.uniform3f(U.uG, c[0] / 255, c[1] / 255, c[2] / 255);
+    gl.uniform3fv(U.uA, new Float32Array(a)); gl.uniform4f(U.uS, s[0], s[1], s[2], s[3]);
+    gl.uniform1f(U.uC, inside ? inside.U : 0); if (inside) { gl.uniform2f(U.uQ, inside.px, inside.py); gl.uniformMatrix3fv(U.uL, false, inside.m); }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* at rest on the name, in one drawing: what reduced motion shows */
+  function poster() { var g = theme === "light" ? night : day; night.on = theme === "light"; day.on = !night.on; [g.x, g.y, g.u, g.z, g.yaw, g.pitch, g.roll, g.hinge, g.blank].forEach(function (s) { s.p = s.v = 0; }); g.x.p = HX; g.y.p = HY; place(g); size(1); draw(); }
+
+  /* ---- hands ---- */
+  function point(e) {
+    if (pop.open) return;
+    var x = e.pageX, y = e.pageY, d = Math.hypot(x - ptr.x, y - ptr.y), slack = ptr.on && !ptr.el ? R * .1 : 0;
+    ptr.touch = e.pointerType === "touch"; ptr.el = !ptr.touch && coin.contains(e.target) ? coin : null;
+    /* held by a short string: a tremor of the hand does not move them */
+    if (!ptr.el && d < slack) return; var k = ptr.touch || !d ? 1 : 1 - slack / d;
+    ptr.x += (x - ptr.x) * k; ptr.y += (y - ptr.y) * k; ptr.on = true;
+    clearTimeout(ptr.idle); if (!ptr.touch && !ptr.el) ptr.idle = setTimeout(drop, 1500);
+    wake();
+  }
+  function drop() { ptr.down = false; ptr.on = false; ptr.el = null; clearTimeout(ptr.idle); wake(); }
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") { if (!ptr.down || (ptr.key && Math.hypot(e.pageX - ptr.x, e.pageY - ptr.y) < 12)) return; ptr.key = null; return point(e); }
+    if (ptr.x === null) { ptr.x = e.pageX; ptr.y = e.pageY; return; }
+    if (ptr.sx === e.screenX && ptr.sy === e.screenY) return; ptr.sx = e.screenX; ptr.sy = e.screenY;
+    /* over the bar, the text and the links they step aside and go home */
+    if (e.target.closest && e.target.closest(".top, .side, footer")) { if (ptr.on) drop(); return; }
+    point(e);
+  }, { passive: true });
+  addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "touch" || pop.open || root.classList.contains("near")) return;
+    clearTimeout(ptr.idle); ptr.down = true; ptr.key = e.target.closest(".page a, .page button"); ptr.x = e.pageX; ptr.y = e.pageY; if (!ptr.key) point(e);
+  }, { passive: true });
+  /* a tap on the photo: one lens takes a look at it, then goes home */
+  addEventListener("pointerup", function (e) {
+    if (e.pointerType !== "touch" || !ptr.down) return;
+    if (ptr.key !== coin) return drop();
+    ptr.down = false; ptr.touch = true; ptr.on = true; ptr.el = coin; clearTimeout(ptr.idle); ptr.idle = setTimeout(drop, 1100); wake();
+  });
+  addEventListener("pointercancel", drop);
+  root.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") drop(); });
+  coin.addEventListener("focus", function () { if (!coin.matches(":focus-visible")) return; ringed = true; spin(true); ptr.el = coin; ptr.on = true; wake(); });
+  coin.addEventListener("blur", function () { if (!ringed) return; ringed = false; spin(true); drop(); });
+
+  /* ---- go ---- */
+  function start() {
+    if (live || !gl) return;
+    if (!setup()) return flat();
+    document.body.appendChild(sheet); live = true; root.classList.toggle("live", !still); build();
+    if (still) { show(theme); poster(); } else { enter(theme === "light" ? night : day); draw(); wake(); }
+  }
+  function flat() { gl = null; live = false; root.classList.remove("gl", "live"); show(theme); }
+  /* new letters or a new photo: take the picture again. A new size: wait for the last one, with the glasses out of sight */
+  var later = 0;
+  function redo() { root.classList.remove("wait"); if (!live) return; build(); var g = theme === "light" ? night : day; if (still) return poster(); if (!ptr.on && !pop.open && !g.off) { g.x.p = HX; g.y.p = HY; } wake(); }
+  addEventListener("resize", function () { if (!live || (root.clientWidth === W && page.offsetHeight === H && devicePixelRatio === DPR)) return; root.classList.add("wait"); clearTimeout(later); later = setTimeout(redo, 140); });
+  addEventListener("scroll", function () { if (live && pop.open) wake(); }, { passive: true });
+  /* zoomed in with two fingers, one finger moves the page again */
+  if (window.visualViewport) visualViewport.addEventListener("resize", function () { var z = visualViewport.scale > 1.02; if (z && !root.classList.contains("near")) drop(); root.classList.toggle("near", z); });
+  /* no photo: both sides of the coin say JL */
+  function gone() { lost = true; var f = face.parentNode; f.className = "face back"; f.style.transform = "none"; f.setAttribute("aria-hidden", "true"); f.replaceChildren(q(".back span").cloneNode(true)); redo(); }
+  if (face.complete && !face.naturalWidth) gone(); else face.addEventListener("error", gone);
+  show(theme);
+  sheet.className = "eyes"; sheet.setAttribute("aria-hidden", "true");
+  try { gl = sheet.getContext("webgl", { antialias: false, premultipliedAlpha: true }); } catch (e) {}
+  if (!gl) return flat();
+  face.addEventListener("load", redo);
+  sheet.addEventListener("webglcontextlost", function (e) { e.preventDefault(); live = false; word.style.transform = ""; root.classList.remove("gl", "live"); show(theme); });
+  sheet.addEventListener("webglcontextrestored", function () { if (!gl || !setup()) return flat(); root.classList.add("gl"); root.classList.toggle("live", !still); live = true; show(theme); night.on = theme === "light"; day.on = !night.on; build(); poster(); wake(); });
+  /* wait for the letters and the photo, but not for long: the page is there already */
+  var ready = (document.fonts ? document.fonts.load("800 40px Figtree").then(function () { return document.fonts.ready; }) : Promise.resolve()).then(function () { return face.decode(); }).catch(function () {});
+  Promise.race([ready, new Promise(function (r) { setTimeout(r, 1200); })]).then(start);
+  if (document.fonts) document.fonts.addEventListener("loadingdone", redo);
+})();
 </script>
 </body>
 </html>
