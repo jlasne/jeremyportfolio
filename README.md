@@ -12,13 +12,17 @@ Personal on the left, Jeremy·Lasne (home) on the right, and a one-line foot
 with the theme switch. `site.css` holds the rules for every page.
 
 - **`/` · home.** One screen: "Jeremy / Lasne" as big as the window allows (60 px and up),
-  the photo coin, one line of bio, Contact me and Email. My orange glasses rest on the two "e".
+  the photo coin, one line of bio, Contact me and Veni, vidi, vici. My orange glasses rest on the two "e".
   Through the lenses the page shows in its other theme: dark by day, amber by night.
   They arrive from the top right and land on the name in 0.7 s. They follow the mouse or a finger, then go home.
+  "Veni, vidi, vici" sends the glasses at the reader: one lens covers the window and opens on a Roman gallery.
+  Three arches, three people: Veni is the partner we look for. Jeremy and Maxime share Vidi and Vici: Jeremy leads the first, Maxime the second. Next, a swipe,
+  the wheel or the arrows move from arch to arch; Close or Esc puts the glasses back on the name. The two pictures
+  are in `media/world` (`wide.webp`, `tall.webp` for phones, 254 KB together), loaded only when the link is touched.
   A tap on the coin flips it, and one lens frames it. The theme button puts the glasses on:
   the page passes through a lens and comes out in the other theme. Contact me opens inside a lens,
   with the address, Copy and Close.
-  Everything is in `index.html` (48 KB, 0 library): one WebGL shader draws the frame and the lenses,
+  Everything is in `index.html` (58 KB, 0 library): one WebGL shader draws the frame and the lenses,
   springs move them, and the loop stops at rest (0 frames). With reduced motion the glasses stay
   on the name. Without WebGL or JavaScript a flat SVG pair takes their place
 - **`/lessons` · The lessons.** The archive of the newsletter: one row per issue (date,

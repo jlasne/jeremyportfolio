@@ -128,6 +128,33 @@
   .page { transition: opacity .3s; }
   .card .page { opacity: .22; }
 
+  /* veni, vidi, vici: the world behind the lens. It opens when the lens covers the window, on the very picture the lens shows */
+  .world { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #f6efe4; opacity: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .world::backdrop { background: none; }
+  .world.in { opacity: 1; background: #2a2024; }
+  .world img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+  .world.go img { transition: transform 1.3s cubic-bezier(.65, 0, .2, 1); }
+  .world.out img { transition-duration: .65s; }
+  .world::after { content: ""; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, rgba(19, 14, 16, .78) 46%, rgba(19, 14, 16, .96)); opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .world.say::after { opacity: 1; }
+  .say-in { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 calc(var(--m) + var(--sr)) calc(28px + var(--sb)) calc(var(--m) + var(--sl)); display: grid; grid-template-columns: 1fr auto; gap: 24px 32px; align-items: end; opacity: 0; transition: opacity .4s; }
+  .world.say .say-in { opacity: 1; }
+  .stop { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+  .stop.now { visibility: visible; opacity: 1; transition: opacity .5s .45s, visibility 0s .2s; }
+  .stop h2 { margin: 0 0 .3em; font-size: clamp(32px, 4.2vw, 68px); line-height: 1; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+  .stop p { max-width: 27em; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.38; text-wrap: pretty; }
+  .trail { display: flex; align-items: center; gap: 22px; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+  .trail button { min-height: 44px; opacity: .72; border-bottom: 2px solid transparent; }
+  .trail button[aria-current] { opacity: 1; border-color: var(--acc); }
+  .trail .next, .stop .mail { opacity: 1; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #f6efe4; color: #131312; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+  .stop .mail { margin-top: 18px; }
+  .world.end .next { display: none; }
+  .world .shut { position: absolute; z-index: 1; top: calc(var(--st) + 16px); right: calc(var(--m) + var(--sr)); min-height: 44px; padding: 0 20px; border-radius: 22px; background: rgba(19, 14, 16, .72); font-size: 15px; font-weight: 600; letter-spacing: 0; opacity: 0; transition: opacity .4s; }
+  .world.say .shut { opacity: 1; }
+  .world :focus-visible { outline-color: #f6efe4; }
+  @media (max-width: 760px) { .world::after { height: 58%; } .world.end img { -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); } .say-in { grid-template-columns: 1fr; gap: 18px; } .trail { justify-content: space-between; gap: 12px; } }
+  @media (max-height: 480px) { .stop h2 { font-size: 26px; } .stop p { font-size: 15px; } .stop .mail { margin-top: 8px; min-height: 44px; } }
+
   @media (min-width: 600px) { :root { --m: 32px; --t: 27px; --bar: 80px; --foot: 84px; } footer { padding-bottom: 32px; } }
   @media (orientation: landscape) and (min-width: 480px) {
     :root { --m: 24px; --bar: 56px; --foot: 48px; --t: 18px; --col: calc(12.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.9 * var(--t)) / 3.431), calc((var(--in) - var(--col)) / 3.57), calc((100svh - var(--bar) - var(--foot) - 12px) / 1.58)); }
@@ -144,7 +171,7 @@
   }
   @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
   @media print { .face + .back { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover, .world *, .world::after, .world.go img { transition: none; } }
 </style>
 </head>
 <body>
@@ -171,7 +198,7 @@
         <p><strong>I am the operator behind apps for wellness creators.</strong></p>
         <p class="acts"><button class="ct ln" type="button">Contact me</button> <span class="np">(3 projects)</span></p>
       </div>
-      <ul><li><a class="ln" href="mailto:hey@jeremylasne.com">Email</a></li></ul>
+      <ul><li><button class="vvv ln" type="button">Veni, vidi, vici</button></li></ul>
     </div>
   </main>
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
@@ -182,6 +209,17 @@
   <div class="pop-b">
     <button class="pop-copy" type="button">Copy</button>
     <button class="pop-x" type="button">Close</button>
+  </div>
+</dialog>
+<dialog class="world" aria-label="Veni, vidi, vici: how we work">
+  <img alt="">
+  <button class="shut" type="button">Close</button>
+  <div class="say-in">
+    <div class="stop"><h2>Veni is you.</h2><p>&ldquo;I came.&rdquo; You step up, you speak, and people come along. This is the person we look for.</p></div>
+    <div class="stop"><h2>Vidi, led by Jeremy.</h2><p>&ldquo;I saw.&rdquo; Maxime and I both look for the treasure. Seeing it is my specialty: which app to make, and who it is for.</p></div>
+    <div class="stop"><h2>Vici, led by Maxime.</h2><p>&ldquo;I conquered.&rdquo; We both build. Executing is Maxime&rsquo;s specialty: the idea becomes an app in people&rsquo;s hands.</p></div>
+    <div class="stop"><h2>Maxime and I are looking for our third.</h2><p>We both see, and we both build. If people follow you, the first arch is yours.</p><a class="mail" href="mailto:hey@jeremylasne.com?subject=Veni">Write to us</a></div>
+    <div class="trail"><button type="button">Veni</button><button type="button">Vidi</button><button type="button">Vici</button><button class="next" type="button">Next</button></div>
   </div>
 </dialog>
 <script type="x-shader/x-fragment" id="lens">
@@ -294,13 +332,61 @@ void main() {
   pop.addEventListener("close", function () { root.classList.remove("card"); drop(); });
   copy.addEventListener("click", function () { navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { copy.textContent = "Copied"; }, function () { getSelection().selectAllChildren(q(".pop-mail")); }); });
 
+  /* ---- veni, vidi, vici: a lens takes the whole window, and the page passes through it ---- */
+  var world = q(".world"), view = q(".world img"), stops = world.querySelectorAll(".stop"), tabs = world.querySelectorAll(".trail button"), trip = false, at = -1, cue = 0, busyW = false;
+  /* the picture covers the window; ww, wh: its size in metres, the arches stand 2.7 m apart */
+  function fit() {
+    var w = innerWidth, h = innerHeight, tall = w / h < .8, ww = tall ? 10.4 : 8.96, wh = tall ? 12.8 : 5.6, s = Math.max(w / ww, h / wh);
+    return { src: "/media/world/" + (tall ? "tall" : "wide") + ".webp", w: w, h: h, s: s, iw: ww * s, ih: wh * s, x: (w - ww * s) / 2, y: (h - wh * s) / 2, mid: wh * s / 2 };
+  }
+  function load() { var f = fit(); if (view.getAttribute("src") !== f.src) view.src = f.src; view.style.width = f.iw + "px"; view.style.height = f.ih + "px"; return f; }
+  /* the camera: an arch (0, 1, 2) up close, or all of it */
+  function aim(i) {
+    var f = load(), z = 1, x = f.x, y = f.y;
+    if (i >= 0 && i < 3) {
+      z = Math.max(1.15, Math.min(f.w / 2.85, f.h * .33) / f.s);
+      x = clamp(f.w / 2 - (f.iw / 2 + (i - 1) * 2.7 * f.s) * z, f.w - f.iw * z, 0); y = clamp(f.h * .3 - (f.mid - .75 * f.s) * z, f.h - f.ih * z, 0);
+    /* the last stop on a phone: step back until the three arches fit; the dark under the words hides the edge */
+    } else if (i === 3 && f.w < 8.6 * f.s) { z = f.w / 8.6 / f.s; x = (f.w - f.iw * z) / 2; y = Math.min(0, f.h * .3 - f.mid * z); }
+    view.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + z.toFixed(4) + ")";
+  }
+  function stop(i) {
+    at = clamp(i, 0, 3); aim(at); world.classList.add("say"); world.classList.toggle("end", at === 3);
+    stops.forEach(function (e, j) { e.classList.toggle("now", j === at); }); tabs.forEach(function (e, j) { if (j === at) e.setAttribute("aria-current", "step"); else e.removeAttribute("aria-current"); });
+  }
+  function arrive() { world.classList.add("in"); void view.offsetWidth; world.classList.add("go"); clearTimeout(cue); cue = setTimeout(function () { stop(0); }, still ? 0 : 900); }
+  function go() {
+    if (trip || busyW) return; busyW = true; load();
+    (view.decode ? view.decode() : Promise.resolve()).then(function () {
+      busyW = false; at = -1; aim(-1); world.showModal(); trip = true;
+      if (still || !live) return arrive();
+      paintWorld(); var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; g.hold = .16; g.off = 0; ptr.on = false; ptr.el = null; wake();
+    }, function () { busyW = false; });
+  }
+  /* out: back to the whole picture, then the glasses come off */
+  function leave() {
+    if (!trip || world.classList.contains("out")) return; clearTimeout(cue); world.classList.remove("say"); world.classList.add("out"); aim(-1);
+    cue = setTimeout(function () { trip = false; world.classList.remove("in", "go", "out", "end"); world.close(); if (live && !still) { (theme === "light" ? night : day).off = 1.2; wake(); } }, still || !live || !world.classList.contains("in") ? 0 : 680);
+  }
+  q(".vvv").addEventListener("click", go);
+  ["pointerenter", "pointerdown", "focus"].forEach(function (n) { q(".vvv").addEventListener(n, load); });
+  world.addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
+  world.addEventListener("close", function () { if (trip) { trip = false; clearTimeout(cue); world.classList.remove("in", "go", "out", "say", "end"); wake(); } });
+  q(".shut").addEventListener("click", leave);
+  tabs.forEach(function (b, i) { b.addEventListener("click", function () { stop(i < 3 ? i : at + 1); }); });
+  world.addEventListener("keydown", function (e) { if (at < 0) return; if (e.key === "ArrowRight") stop(at + 1); if (e.key === "ArrowLeft") stop(at - 1); });
+  var from = null, rolled = 0;
+  world.addEventListener("pointerdown", function (e) { from = e.clientX; });
+  world.addEventListener("pointerup", function (e) { var d = from === null ? 0 : e.clientX - from; from = null; if (at >= 0 && Math.abs(d) > 45) stop(at + (d < 0 ? 1 : -1)); });
+  world.addEventListener("wheel", function (e) { var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, t = Date.now(); if (at < 0 || Math.abs(d) < 12 || t - rolled < 1100) return; rolled = t; stop(at + (d > 0 ? 1 : -1)); }, { passive: true });
+
   /* ---- springs: value, speed ---- */
   function S(p) { return { p: p, v: 0 }; }
   function pull(s, to, k, c, dt) { s.v += (k * (to - s.p) - c * s.v) * dt; s.p += s.v * dt; }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   /* a pair of glasses. x, y: the point held; u: where along the frame it is held, -1 left lens, 1 right lens;
      z: how near the eye, 0 on the page; the size on screen is e to the z */
-  function pair(night) { return { night: night, x: S(0), y: S(0), u: S(0), z: S(0), roll: S(0), yaw: S(0), pitch: S(0), hinge: S(0), blank: S(0), side: 1, off: 0, hold: 0, px: 0, py: 0, on: false }; }
+  function pair(night) { return { night: night, x: S(0), y: S(0), u: S(0), z: S(0), roll: S(0), yaw: S(0), pitch: S(0), hinge: S(0), blank: S(0), world: false, side: 1, off: 0, hold: 0, px: 0, py: 0, on: false }; }
   /* the night pair lives on the light page and shows the dark one; the day pair is its mirror */
   var night = pair(true), day = pair(false), spinS = S(0), dip = S(0), ptr = { x: null, y: 0, on: false, el: null, touch: false };
 
@@ -327,6 +413,7 @@ void main() {
   function goal(g) {
     var t;
     if (g.night !== (theme === "light")) return g.night ? { x: W / 2, y: H / 2, u: g.side, z: Math.log(Math.hypot(W, H) / 2 / R) * 1.6, k: 44, c: 12, kz: 13, cz: 4.2 } : { x: HX + R, y: -R * 5, u: 0, z: .7, k: 46, c: 12, kz: 60, cz: 14 };
+    if (trip) return { x: W / 2, y: H / 2, u: g.side, z: Math.log(Math.hypot(W, H) / 2 / R) * 1.6, k: 44, c: 12, kz: 13, cz: 4.2 };
     if (pop.open) return { x: W / 2, y: scrollY + innerHeight / 2, u: g.side, z: Math.log(pop.offsetWidth / 2 / R), k: 120, c: 19, kz: 90, cz: 17, card: true };
     /* one lens fits the photo */
     if (ptr.el) return { x: box.cx, y: box.cy, u: 1, z: .02, k: 120, c: 17.5, kz: 110, cz: 17 };
@@ -340,6 +427,9 @@ void main() {
     var t = goal(g), x = g.px, y = g.py, z;
     pull(g.x, t.x, t.k, t.c, dt); pull(g.y, t.y, t.k, t.c, dt); pull(g.u, t.u, t.k * 1.1, t.c * 1.1, dt); if (t.fall) g.z.v -= t.fall * dt; pull(g.z, t.z, t.kz, t.cz, dt); g.off = Math.max(0, g.off - dt);
     /* the lens empties before the card comes, and stays empty until the card is gone */
+    /* a blink changes what the lens shows: the world on the way in, the page again just before the name */
+    if (g.world && !trip && g.z.p < .3) g.hold = Math.max(g.hold, .03);
+    if (g.world !== trip && g.blank.p > .9) g.world = trip;
     g.hold = t.card ? .1 : Math.max(0, g.hold - dt); pull(g.blank, g.hold ? 1 : 0, 700, 53, dt);
     place(g);
     /* the frame turns into its own movement, and the arms trail behind */
@@ -398,6 +488,8 @@ void main() {
         if (dom === "dark" && night.on) show("light");
         if (day.on && day.py < -R * 3.5) day.on = false;
       }
+      if (trip && a.world && !world.classList.contains("in") && covers(a)) arrive();
+      if (a.world !== trip || (trip && !world.classList.contains("in"))) moving = true;
       if (night.on !== (theme === "light") || day.on !== (theme === "dark")) moving = true;
       if (busy(a, g)) moving = true; else { a.x.p = g.x; a.y.p = g.y; a.u.p = g.u; a.z.p = g.z; a.blank.p = g.card ? 1 : 0; a.blank.v = 0; [a.x, a.y, a.u, a.z, a.yaw, a.pitch, a.roll, a.hinge].forEach(function (s) { s.v = 0; }); a.yaw.p = a.pitch.p = a.roll.p = a.hinge.p = 0; place(a); }
       if (Math.abs(dip.p) + Math.abs(dip.v) * .03 > .0004) moving = true; else dip.p = dip.v = 0;
@@ -464,6 +556,12 @@ void main() {
     paintCoin(x, i, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); c.width = 0;
   }
+  /* the world as the window will show it, where the page is scrolled now */
+  function paintWorld() {
+    var c = document.createElement("canvas"), x = c.getContext("2d", { alpha: false }), f = fit(); c.width = Math.round(W * K); c.height = Math.round(H * K);
+    x.fillStyle = "#2a2024"; x.fillRect(0, 0, c.width, c.height); x.setTransform(K, 0, 0, K, 0, 0); x.drawImage(view, f.x, f.y + scrollY, f.iw, f.ih);
+    gl.bindTexture(gl.TEXTURE_2D, tex[2]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); c.width = 0;
+  }
   function size(k) { var w = Math.round(W * K * k), h = Math.round(H * K * k); if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; gl.viewport(0, 0, w, h); } }
   function build() {
     word.style.transform = ""; measure();
@@ -483,7 +581,7 @@ void main() {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.error(gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1])); return false; }
     gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); var a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     ["uV", "uP", "uB", "uQ", "uO", "uK", "uU", "uH", "uZ", "uN", "uC", "uE", "uW", "uM", "uL", "uG", "uA", "uJ", "uS"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-    for (var i = 0; i < 2; i++) { gl.bindTexture(gl.TEXTURE_2D, tex[i] = gl.createTexture()); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); }); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.LINEAR); }); }
+    for (var i = 0; i < 3; i++) { gl.bindTexture(gl.TEXTURE_2D, tex[i] = gl.createTexture()); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); }); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.LINEAR); }); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return true;
   }
@@ -508,8 +606,8 @@ void main() {
     x0 = g.px + (x0 - big - s[2]) * u; x1 = g.px + (x1 + big + s[0] + s[2]) * u; var ya = py - (y1 + big) * u, yb = py - (y0 - big + s[1] - s[2]) * u;
     x0 = clamp(x0 / W * 2 - 1, -1, 1); x1 = clamp(x1 / W * 2 - 1, -1, 1); ya = clamp(1 - ya / H * 2, -1, 1); yb = clamp(1 - yb / H * 2, -1, 1);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, ya, x1, ya, x0, yb, x1, yb]), gl.STREAM_DRAW);
-    gl.bindTexture(gl.TEXTURE_2D, tex[g.night ? 0 : 1]);
-    gl.uniform2f(U.uP, g.px, py); gl.uniform1f(U.uU, u); gl.uniformMatrix3fv(U.uM, false, g.m); gl.uniform1f(U.uN, g.night ? 1 : 0); gl.uniform1f(U.uW, part); gl.uniform1f(U.uE, clamp((1 - w) * 9, 0, 1)); gl.uniform1f(U.uJ, Math.abs(g.px - HX) + Math.abs(g.py - HY) < R * .5 ? 1 : 0);
+    gl.bindTexture(gl.TEXTURE_2D, tex[g.world ? 2 : g.night ? 0 : 1]);
+    gl.uniform2f(U.uP, g.px, py); gl.uniform1f(U.uU, u); gl.uniformMatrix3fv(U.uM, false, g.m); gl.uniform1f(U.uN, g.night ? 1 : g.world ? clamp((1 - w) * 2.5, 0, 1) : 0); gl.uniform1f(U.uW, part); gl.uniform1f(U.uE, clamp((1 - w) * 9, 0, 1)); gl.uniform1f(U.uJ, Math.abs(g.px - HX) + Math.abs(g.py - HY) < R * .5 ? 1 : 0);
     gl.uniform1f(U.uZ, clamp((.8 - w) / .45, 0, 1) * (1 - g.blank.p)); gl.uniform2f(U.uB, g.blank.p * (g.side < 0 ? 1 : .78), g.blank.p * (g.side > 0 ? 1 : .78));
     var c = pal[g.night ? 0 : 1].bg.match(/\d+/g); gl.uniform3f(U.uG, c[0] / 255, c[1] / 255, c[2] / 255);
     gl.uniform3fv(U.uA, new Float32Array(a)); gl.uniform4f(U.uS, s[0], s[1], s[2], s[3]);
@@ -521,7 +619,7 @@ void main() {
 
   /* ---- hands ---- */
   function point(e) {
-    if (pop.open) return;
+    if (pop.open || trip) return;
     var x = e.pageX, y = e.pageY, d = Math.hypot(x - ptr.x, y - ptr.y), slack = ptr.on && !ptr.el ? R * .1 : 0;
     ptr.touch = e.pointerType === "touch"; ptr.el = !ptr.touch && coin.contains(e.target) ? coin : null;
     /* held by a short string: a tremor of the hand does not move them */
@@ -540,7 +638,7 @@ void main() {
     point(e);
   }, { passive: true });
   addEventListener("pointerdown", function (e) {
-    if (e.pointerType !== "touch" || pop.open || root.classList.contains("near")) return;
+    if (e.pointerType !== "touch" || pop.open || trip || root.classList.contains("near")) return;
     clearTimeout(ptr.idle); ptr.down = true; ptr.key = e.target.closest(".page a, .page button"); ptr.x = e.pageX; ptr.y = e.pageY; if (!ptr.key) point(e);
   }, { passive: true });
   /* a tap on the photo: one lens takes a look at it, then goes home */
@@ -564,8 +662,8 @@ void main() {
   function flat() { gl = null; live = false; root.classList.remove("gl", "live"); show(theme); }
   /* new letters or a new photo: take the picture again. A new size: wait for the last one, with the glasses out of sight */
   var later = 0;
-  function redo() { var sized = root.classList.contains("wait"); root.classList.remove("wait"); if (!live) return; build(); var g = theme === "light" ? night : day; if (still) return poster(); if (pop.open) { if (sized) under(g); } else if (!ptr.on && !g.off) { g.x.p = HX; g.y.p = HY; } wake(); }
-  addEventListener("resize", function () { if (!live || (root.clientWidth === W && page.offsetHeight === H && devicePixelRatio === DPR)) return; root.classList.add("wait"); clearTimeout(later); later = setTimeout(redo, 140); });
+  function redo() { var sized = root.classList.contains("wait"); root.classList.remove("wait"); if (!live) return; build(); var g = theme === "light" ? night : day; if (still) return poster(); if (trip) { paintWorld(); under(g); g.blank = S(0); g.world = true; } else if (pop.open) { if (sized) under(g); } else if (!ptr.on && !g.off) { g.x.p = HX; g.y.p = HY; } wake(); }
+  addEventListener("resize", function () { if (world.open) { world.classList.remove("go"); aim(at); void view.offsetWidth; world.classList.add("go"); } if (!live || (root.clientWidth === W && page.offsetHeight === H && devicePixelRatio === DPR)) return; root.classList.add("wait"); clearTimeout(later); later = setTimeout(redo, 140); });
   var seen = scrollY;
   addEventListener("scroll", function () { var d = scrollY - seen; seen = scrollY; if (live && pop.open) { [night, day].forEach(function (g) { g.y.p += d; place(g); }); wake(); } }, { passive: true });
   /* zoomed in with two fingers, one finger moves the page again */
