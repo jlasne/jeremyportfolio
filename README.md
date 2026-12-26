@@ -16,7 +16,8 @@ with the theme switch. `site.css` holds the rules for every page.
   Through the lenses the page shows in its other theme: dark by day, amber by night.
   They arrive from the top right and land on the name in 0.7 s. They follow the mouse or a finger, then go home.
   "Veni, vidi, vici" sends the glasses at the reader: one lens covers the window and opens on a Roman gallery.
-  Three arches, three people: Veni is the partner we look for. Jeremy and Maxime share Vidi and Vici: Jeremy leads the first, Maxime the second. Next, a swipe,
+  Three arches, three people: Veni is the partner we look for. Jeremy and Maxime share Vidi and Vici: Jeremy leads the first, Maxime the second.
+  The names in the stone and in the titles are links: @you to creatormatch.app, @jeremylasne here, @maximehouel to maximehouel.com. Next, a swipe,
   the wheel or the arrows move from arch to arch; Close or Esc puts the glasses back on the name. The two pictures
   are in `media/world` (`wide.webp`, `tall.webp` for phones, 254 KB together), loaded only when the link is touched.
   A tap on the coin flips it, and one lens frames it. The theme button puts the glasses on:

@@ -132,9 +132,15 @@
   .world { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #f6efe4; opacity: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
   .world::backdrop { background: none; }
   .world.in { opacity: 1; background: #2a2024; }
-  .world img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; pointer-events: none; }
-  .world.go img { transition: transform 1.3s cubic-bezier(.65, 0, .2, 1); }
-  .world.out img { transition-duration: .65s; }
+  .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .stage img { width: 100%; height: 100%; pointer-events: none; }
+  /* the names in the stone are links */
+  .stage a { position: absolute; transform: translateX(-50%); border-radius: 6px; pointer-events: none; }
+  .world.say .stage a { pointer-events: auto; }
+  @media (hover: hover) { .stage a:hover { background: rgba(255, 196, 112, .16); } }
+  .stop h2 a { text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: .06em; text-underline-offset: .14em; }
+  .world.go .stage { transition: transform 1.3s cubic-bezier(.65, 0, .2, 1); }
+  .world.out .stage { transition-duration: .65s; }
   .world::after { content: ""; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, rgba(19, 14, 16, .78) 46%, rgba(19, 14, 16, .96)); opacity: 0; transition: opacity .6s; pointer-events: none; }
   .world.say::after { opacity: 1; }
   .say-in { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 calc(var(--m) + var(--sr)) calc(28px + var(--sb)) calc(var(--m) + var(--sl)); display: grid; grid-template-columns: 1fr auto; gap: 24px 32px; align-items: end; opacity: 0; transition: opacity .4s; }
@@ -171,7 +177,7 @@
   }
   @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
   @media print { .face + .back { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover, .world *, .world::after, .world.go img { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover, .world *, .world::after, .world.go .stage { transition: none; } }
 </style>
 </head>
 <body>
@@ -212,12 +218,16 @@
   </div>
 </dialog>
 <dialog class="world" aria-label="Veni, vidi, vici: how we work">
-  <img alt="">
-  <button class="shut" type="button">Close</button>
+  <div class="stage"><img alt="">
+    <a href="https://creatormatch.app/" target="_blank" rel="noopener" draggable="false" tabindex="-1" aria-hidden="true"></a>
+    <a href="https://www.jeremylasne.com/" draggable="false" tabindex="-1" aria-hidden="true"></a>
+    <a href="https://maximehouel.com/" target="_blank" rel="noopener" draggable="false" tabindex="-1" aria-hidden="true"></a>
+  </div>
+  <button class="shut" type="button" autofocus>Close</button>
   <div class="say-in">
-    <div class="stop"><h2>Veni is you.</h2><p>&ldquo;I came.&rdquo; You step up, you speak, and people come along. This is the person we look for.</p></div>
-    <div class="stop"><h2>Vidi, led by Jeremy.</h2><p>&ldquo;I saw.&rdquo; Maxime and I both look for the treasure. Seeing it is my specialty: which app to make, and who it is for.</p></div>
-    <div class="stop"><h2>Vici, led by Maxime.</h2><p>&ldquo;I conquered.&rdquo; We both build. Executing is Maxime&rsquo;s specialty: the idea becomes an app in people&rsquo;s hands.</p></div>
+    <div class="stop"><h2>Veni is <a href="https://creatormatch.app/" target="_blank" rel="noopener">@you</a>.</h2><p>&ldquo;I came.&rdquo; You step up, you speak, and people come along. This is the person we look for.</p></div>
+    <div class="stop"><h2>Vidi, led by <a href="https://www.jeremylasne.com/">@jeremylasne</a>.</h2><p>&ldquo;I saw.&rdquo; Maxime and I both look for the treasure. Seeing it is my specialty: which app to make, and who it is for.</p></div>
+    <div class="stop"><h2>Vici, led by <a href="https://maximehouel.com/" target="_blank" rel="noopener">@maximehouel</a>.</h2><p>&ldquo;I conquered.&rdquo; We both build. Executing is Maxime&rsquo;s specialty: the idea becomes an app in people&rsquo;s hands.</p></div>
     <div class="stop"><h2>Maxime and I are looking for our third.</h2><p>We both see, and we both build. If people follow you, the first arch is yours.</p><a class="mail" href="mailto:hey@jeremylasne.com?subject=Veni">Write to us</a></div>
     <div class="trail"><button type="button">Veni</button><button type="button">Vidi</button><button type="button">Vici</button><button class="next" type="button">Next</button></div>
   </div>
@@ -333,13 +343,14 @@ void main() {
   copy.addEventListener("click", function () { navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { copy.textContent = "Copied"; }, function () { getSelection().selectAllChildren(q(".pop-mail")); }); });
 
   /* ---- veni, vidi, vici: a lens takes the whole window, and the page passes through it ---- */
-  var world = q(".world"), view = q(".world img"), stops = world.querySelectorAll(".stop"), tabs = world.querySelectorAll(".trail button"), trip = false, at = -1, cue = 0, busyW = false;
+  var world = q(".world"), view = q(".world img"), stage = q(".stage"), names = document.querySelectorAll(".stage a"), stops = world.querySelectorAll(".stop"), tabs = world.querySelectorAll(".trail button"), trip = false, at = -1, cue = 0, busyW = false;
   /* the picture covers the window; ww, wh: its size in metres, the arches stand 2.7 m apart */
   function fit() {
     var w = innerWidth, h = innerHeight, tall = w / h < .8, ww = tall ? 10.4 : 8.96, wh = tall ? 12.8 : 5.6, s = Math.max(w / ww, h / wh);
     return { src: "/media/world/" + (tall ? "tall" : "wide") + ".webp", w: w, h: h, s: s, iw: ww * s, ih: wh * s, x: (w - ww * s) / 2, y: (h - wh * s) / 2, mid: wh * s / 2 };
   }
-  function load() { var f = fit(); if (view.getAttribute("src") !== f.src) view.src = f.src; view.style.width = f.iw + "px"; view.style.height = f.ih + "px"; return f; }
+  function load() { var f = fit(); if (view.getAttribute("src") !== f.src) view.src = f.src; stage.style.width = f.iw + "px"; stage.style.height = f.ih + "px";
+    names.forEach(function (a, i) { a.style.cssText = "left:" + (f.iw / 2 + (i - 1) * 2.7 * f.s) + "px;top:" + (f.mid - 1.2 * f.s) + "px;width:" + 1.9 * f.s + "px;height:" + .55 * f.s + "px"; }); return f; }
   /* the camera: an arch (0, 1, 2) up close, or all of it */
   function aim(i) {
     var f = load(), z = 1, x = f.x, y = f.y;
@@ -348,7 +359,7 @@ void main() {
       x = clamp(f.w / 2 - (f.iw / 2 + (i - 1) * 2.7 * f.s) * z, f.w - f.iw * z, 0); y = clamp(f.h * .3 - (f.mid - .75 * f.s) * z, f.h - f.ih * z, 0);
     /* the last stop on a phone: step back until the three arches fit; the dark under the words hides the edge */
     } else if (i === 3 && f.w < 8.6 * f.s) { z = f.w / 8.6 / f.s; x = (f.w - f.iw * z) / 2; y = Math.min(0, f.h * .3 - f.mid * z); }
-    view.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + z.toFixed(4) + ")";
+    stage.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + z.toFixed(4) + ")";
   }
   function stop(i) {
     at = clamp(i, 0, 3); aim(at); world.classList.add("say"); world.classList.toggle("end", at === 3);
@@ -375,9 +386,10 @@ void main() {
   q(".shut").addEventListener("click", leave);
   tabs.forEach(function (b, i) { b.addEventListener("click", function () { stop(i < 3 ? i : at + 1); }); });
   world.addEventListener("keydown", function (e) { if (at < 0) return; if (e.key === "ArrowRight") stop(at + 1); if (e.key === "ArrowLeft") stop(at - 1); });
-  var from = null, rolled = 0;
-  world.addEventListener("pointerdown", function (e) { from = e.clientX; });
-  world.addEventListener("pointerup", function (e) { var d = from === null ? 0 : e.clientX - from; from = null; if (at >= 0 && Math.abs(d) > 45) stop(at + (d < 0 ? 1 : -1)); });
+  var from = null, rolled = 0, slid = false;
+  world.addEventListener("click", function (e) { if (slid) { slid = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  world.addEventListener("pointerdown", function (e) { from = e.clientX; slid = false; });
+  world.addEventListener("pointerup", function (e) { var d = from === null ? 0 : e.clientX - from; from = null; if (at >= 0 && Math.abs(d) > 45) { slid = true; stop(at + (d < 0 ? 1 : -1)); } });
   world.addEventListener("wheel", function (e) { var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, t = Date.now(); if (at < 0 || Math.abs(d) < 12 || t - rolled < 1100) return; rolled = t; stop(at + (d > 0 ? 1 : -1)); }, { passive: true });
 
   /* ---- springs: value, speed ---- */
