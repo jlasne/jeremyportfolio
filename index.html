@@ -99,7 +99,9 @@
   .gl .flat { display: none; }
 
   .side { padding-top: calc(var(--t) * 1.7); }
-  .bio strong { display: block; font-weight: 600; max-width: 15em; text-wrap: balance; }
+  .bio { --w: var(--in); font-size: min(1em, calc(var(--w) / 15.2)); }
+  /* always two lines: the words shrink before they break */
+  .bio strong, .bio strong span { display: block; font-weight: 600; white-space: nowrap; }
   .np { color: var(--muted); }
   .ln:focus-visible { outline-offset: 0; }
   .ln { display: inline-block; padding: .5em 0; font-weight: 600; background: linear-gradient(var(--acc), var(--acc)) 0 calc(100% - .42em) / 100% 2px no-repeat; transition: background-size .35s var(--out); }
@@ -133,6 +135,7 @@
     :root { --m: 24px; --bar: 56px; --foot: 48px; --t: 18px; --col: calc(12.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.9 * var(--t)) / 3.431), calc((var(--in) - var(--col)) / 3.57), calc((100svh - var(--bar) - var(--foot) - 12px) / 1.58)); }
     main { flex-direction: row; justify-content: space-between; align-items: flex-end; }
     .side { width: var(--col); padding: 0; }
+    .bio { --w: var(--col); }
     /* the bar shares the edge of the column under it */
     .top nav { width: var(--col); justify-content: space-between; }
     footer { padding-bottom: 12px; }
@@ -168,7 +171,7 @@
     </div>
     <div class="side">
       <div class="bio">
-        <p><strong>I am the operator behind wellness creators&rsquo; resilient empires.</strong></p>
+        <p><strong><span>I am the operator behind wellness</span> <span>creators&rsquo; healthy empires.</span></strong></p>
         <p class="acts"><button class="ct ln" type="button">Contact me</button> <span class="np">(3 projects)</span></p>
       </div>
     </div>
