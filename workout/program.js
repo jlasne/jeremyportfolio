@@ -1,4 +1,4 @@
-/* jeremylasne.com/workout: the program both pages share, /workout (the 11 weeks)
+/* jeremylasne.com/workout: the program both pages share, /workout (the 12 weeks)
    and /workout/v2 (the app): the lifts, the sessions, the maths, the videos. */
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

@@ -25,7 +25,7 @@ export const RECORD = {
   10: { 'pull-up': [[30, 3]], deadlift: [[130, 3]] }, /* 26 Dec */
 };
 
-/* the goals of the test day, week 11: one rep each. */
+/* the goals of the test day, week 12 (week 11 is the deload): one rep each. */
 export const FINAL = { bench: 100, 'pull-up': 37.5, dip: 60, deadlift: 140, squat: 110 };
 
 /* the week I am in. I move it by hand when I start the next one, so a week

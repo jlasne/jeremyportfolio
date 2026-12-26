@@ -1,4 +1,4 @@
-/* jeremylasne.com/workout: the program, the 11-week wave, the maxes and the log.
+/* jeremylasne.com/workout: the program, the 12-week wave, the maxes and the log.
 
    Read only. The sets come from two places: workout/record.js, the top sets
    of each week I give by hand, and the Gym sessions of the wellness log (the
@@ -13,7 +13,8 @@ import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR
 
 /* the Monday of week 1 */
 const START = '2026-10-19';
-const WEEKS = [1, 3, 5, 7, 9, 0, 9, 7, 5, 3, 1]; /* 0: the light week */
+const WEEKS = [1, 3, 5, 7, 9, 0, 9, 7, 5, 3, 0, 1]; /* 0: a light week (6) or the deload (11); 12 is the test */
+const DELOAD = 11;
 
 const $ = id => document.getElementById(id);
 
@@ -73,8 +74,8 @@ function drawWave() {
   $('waveChart').innerHTML = WEEKS.map((r, i) => {
     const w = i + 1, cls = w < cur ? 'past' : w === cur ? 'cur' : '';
     const h = r === 0 ? 34 : Math.round(r / top * 100);
-    return `<li class="${cls}${r === 0 ? ' light' : ''}" data-tip="Week ${w}: ${r ? repsText(r) + ' per set' : 'light week'}">
-      <span class="bar-v">${r || 'L'}</span>
+    return `<li class="${cls}${r === 0 ? ' light' : ''}" data-tip="Week ${w}: ${r ? repsText(r) + ' per set' : w === DELOAD ? 'deload week: easier, about 60 % of my max' : 'light week'}">
+      <span class="bar-v">${r || (w === DELOAD ? 'D' : 'L')}</span>
       <span class="bar" style="--h:${h}%"></span>
       <span class="bar-w">W${w}</span></li>`;
   }).join('');
@@ -84,7 +85,7 @@ function drawWave() {
    week before, n and n reps (n: this week's reps) */
 function setsText() {
   const n = WEEKS[ctx.week - 1];
-  if (!n) return 'Light week: about 60 % of my max';
+  if (!n) return ctx.week === DELOAD ? 'Deload week: easier, about 60 % of my max' : 'Light week: about 60 % of my max';
   let before = n;
   for (let w = ctx.week - 1; w >= 1; w--) if (WEEKS[w - 1]) { before = WEEKS[w - 1]; break; }
   return `Light load, then ${n}, ${before}, ${n}, ${n} reps`;
@@ -203,7 +204,7 @@ function drawMaxes() {
       }
       return '<td><span class="dim">&middot;</span></td>';
     }).join('');
-    return `<tr class="${w === week ? 'cur' : ''}"><th scope="row">W${w}<small>${r ? repsText(r) : 'Light'}</small></th>${cells}</tr>`;
+    return `<tr class="${w === week ? 'cur' : ''}"><th scope="row">W${w}<small>${r ? repsText(r) : w === DELOAD ? 'Deload' : 'Light'}</small></th>${cells}</tr>`;
   }).join('');
   $('maxTable').innerHTML = `<caption class="sr-only">Top set of each lift per week, and the goal of each week to come</caption>${head}<tbody>${body}</tbody>`;
 }
@@ -241,7 +242,7 @@ function drawChart() {
     ${aim.length ? `<path class="tg" d="${line(aim)}"></path>
       ${aim.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="10" data-tip="Final goal, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}
       <circle class="tg-d" cx="${x(1)}" cy="${y(fin)}" r="7" data-tip="Week 11 goal: ${kgText(l, fin)} &times; 1"></circle>
-      <text class="gl-t" x="${x(1) + 14}" y="${y(fin) + 4}">W11 goal: ${kgText(l, fin)}</text>` : ''}
+      <text class="gl-t" x="${x(1) + 14}" y="${y(fin) + 4}">W${WEEKS.length} goal: ${kgText(l, fin)}</text>` : ''}
     <path class="th" d="${line(theory)}"></path>
     ${theory.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="12" data-tip="Theory, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}
     ${actual.length > 1 ? `<path class="ac" d="${line(actual)}"></path>` : ''}

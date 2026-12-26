@@ -1,4 +1,4 @@
-/* jeremylasne.com/workout/v2: the app after the 11 weeks.
+/* jeremylasne.com/workout/v2: the app after the 12 weeks.
 
    A plan that suggests, not a fixed week. Lifting turns full body 1
    (pull-up, dips, barbell row), full body 2 (bench, deadlift, overhead
@@ -12,7 +12,7 @@
    Every test comes after a taper: a light week, so the max is tried fresh.
 
    One method for the 5 lifts, on the estimated 1-rep max curve (Epley).
-   Each lift starts from its actual max, the one the 11 weeks leave. The plan
+   Each lift starts from its actual max, the one the 12 weeks leave. The plan
    reads that curve week after week, harder each week. Every lift: 3 warm-up
    sets (5, 3 and 2 reps, climbing to the working weight), then 3 working
    sets at the same weight, about 45 minutes a session. Pull-up, dips and
@@ -229,7 +229,7 @@ function drawHead() {
   const w = where(add(TODAY, 1));
   $('status').textContent = started(TODAY)
     ? `Block ${w.block}, week ${w.week} of 6`
-    : `Starts ${short(START)}, after the max test of week 11`;
+    : `Starts ${short(START)}, after the max test of week 12`;
 }
 
 /* the road plan: when the taper and the test should come with the plan as
@@ -246,8 +246,8 @@ function drawTrip() {
   }
   const taper = Object.values(tp).sort()[0] || null, test = Object.values(ts).sort().pop() || null;
   const rows = [];
-  if (TODAY < test11) rows.push([TODAY, `Now: the 11 weeks, week ${WEEK}`]);
-  if (TODAY < START) rows.push([test11, 'Max test of the 11 weeks'], [START, 'v2 starts']);
+  if (TODAY < test11) rows.push([TODAY, `Now: the 12 weeks, week ${WEEK}`]);
+  if (TODAY < START) rows.push([test11, 'Max test of the 12 weeks (week 12)'], [START, 'v2 starts']);
   if (taper) rows.push([taper, 'Taper starts: 2 × 2 at 80 %']);
   if (test) rows.push([test, 'Max test done for the 5 lifts (about)']);
   $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
@@ -268,9 +268,10 @@ function drawTrip() {
   $('road').innerHTML = `<caption class="sr-only">Block ${cur.block}, session by session</caption><thead><tr><th scope="col">Block ${cur.block}</th>${order.map(l => `<th scope="col">${l.name}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
 }
 
-/* the estimated max, week by week: the 11 weeks (record.js), then v2.
+/* the estimated max, week by week: the 12 weeks (record.js), then v2.
    Each lift keeps its best so far; the total adds them up. */
 let prog = 'total';
+const V1W = 12;   /* weeks of the first program */
 function drawProg() {
   const v1 = Object.keys(RECORD).map(Number).sort((a, b) => a - b);
   /* best: the estimated max so far; lift: the heaviest set of the week (a lift
@@ -291,7 +292,7 @@ function drawProg() {
   for (let i = 0; i <= now; i++) {
     const a = add(START, i * 7), b = add(a, 7);
     for (const e of entries()) if (e.lift && LIFT.get(e.lift) && e.day >= a && e.day < b) take(LIFT.get(e.lift), e.kg, e.reps || 1);
-    close(11 + i, `v2 w${i + 1}`);
+    close(V1W + i, `v2 w${i + 1}`);
   }
   const val = p => prog === 'total' ? LIFTS.reduce((s, l) => s + (p.v[l.id] || 0), 0) : p.v[prog] || 0;
   const l = prog === 'total' ? null : LIFT.get(prog);
@@ -299,21 +300,21 @@ function drawProg() {
   const real = p => l ? (p.fresh[l.id] ? p.fresh[l.id].kg : null) : (Object.keys(p.fresh).length && LIFTS.every(x => p.r[x.id]) ? LIFTS.reduce((s, x) => s + p.r[x.id].kg, 0) : null);
   const realTip = p => l ? `${p.w}: lifted ${kgText(l, p.fresh[l.id].kg)} × ${p.fresh[l.id].reps}` : `${p.w}: lifted ${LIFTS.map(x => `${x.name} ${kgText(x, p.r[x.id].kg)} × ${p.r[x.id].reps}${p.fresh[x.id] ? '' : ' (same)'}`).join(', ')}`;
   const rp = pts.filter(p => real(p) != null);
-  const T1 = Math.max(11 + 11, 11 + now + 3), box = $('prog');
+  const T1 = Math.max(V1W + 11, V1W + now + 3), box = $('prog');
   const Wd = Math.max(300, Math.round(box.clientWidth) || 700), H = Wd < 520 ? 200 : 240, L = 44, R = 12, Tp = 22, B = 30;
   const ys = [...pts.map(val), ...rp.map(real)], step = prog === 'total' ? 20 : 5;
   const lo = Math.floor(Math.min(...ys) / step) * step - step, hi = Math.ceil(Math.max(...ys) / step) * step + step;
   const x = t => L + t / T1 * (Wd - L - R), y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
   const gap = (hi - lo) / step > 5 ? step * 2 : step, ticks = [];
   for (let v = Math.ceil(lo / gap) * gap; v <= hi; v += gap) ticks.push(v);
-  const tests = [[10, 'Test']];
+  const tests = [[V1W - 1, 'Test']];
   const fmt = v => l ? kgText(l, Math.round(v * 2) / 2) : `${Math.round(v * 2) / 2} kg`;
   const last = pts[pts.length - 1];
   box.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Estimated max, week by week">
     ${ticks.map(v => `<line class="grid-l" x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}"></line><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${l?.body && v > 0 ? '+' : ''}${v}</text>`).join('')}
     ${tests.map(([t, n]) => `<line class="test-l" x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H - B}"></line><text class="ax ax-t" x="${x(t)}" y="${Tp - 8}" text-anchor="middle">${n}</text>`).join('')}
-    <line class="test-l" x1="${x(11)}" x2="${x(11)}" y1="${H - B}" y2="${H - B + 6}"></line>
-    <text class="ax" x="${x(0)}" y="${H - 8}">11 weeks</text><text class="ax" x="${x(11)}" y="${H - 8}">v2</text>
+    <line class="test-l" x1="${x(V1W)}" x2="${x(V1W)}" y1="${H - B}" y2="${H - B + 6}"></line>
+    <text class="ax" x="${x(0)}" y="${H - 8}">12 weeks</text><text class="ax" x="${x(V1W)}" y="${H - 8}">v2</text>
     <path class="ac" d="${pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(val(p)).toFixed(1)}`).join('')}"></path>
     ${pts.map(p => `<circle class="ac-d" cx="${x(p.t)}" cy="${y(val(p))}" r="4" data-tip="${p.w}: estimated max ${fmt(val(p))}"></circle>`).join('')}
     ${rp.map(p => `<circle class="real-d" cx="${x(p.t)}" cy="${y(real(p))}" r="6" data-tip="${esc(realTip(p))}"></circle>`).join('')}

@@ -1,13 +1,13 @@
 /* jeremylasne.com/workout/v2: what I set by hand.
 
-   START: the Monday of block 1, week 1, the week after the test of week 11.
+   START: the Monday of block 1, week 1, the week after the test of week 12.
    LOG: the sets and sessions I give in a Claude Code chat, added here. The
    page adds what was saved on the phone on top. One line per main lift
    (kg, reps, feel: easy, right or hard), per complement (lift: pull-up-iso,
    dip-iso, bench-iso in seconds, row, ohp or hip-thrust in reps), per mobility
    and core move (move: its id, v: the level done, feel) or per session
    marked done. */
-export const START = '2027-01-04';
+export const START = '2027-01-11';
 
 export const LOG = [
   // sessions: fb1, fb2, legs, mob-a, mob-b, stretch (any day: the app suggests, I choose)
