@@ -146,10 +146,18 @@
   @media (min-width: 800px) and (max-aspect-ratio: 4/5) { :root { --t: clamp(24px, 2.7vw, 44px); } }
   /* wide: the texts stand beside the name. On a low window the name gives way, so the tiles stay on the screen */
   @media (min-width: 800px) and (min-aspect-ratio: 4/5) {
-    :root { --col: calc(13.2 * var(--t)); --w: calc((var(--in) - var(--col) - 1.7 * var(--t)) / 3.431); --f: min(var(--w), max(96px, calc(var(--w) * .45), calc((100svh - var(--bar) - var(--foot) - 1.8 * var(--t) - var(--in) * .2) / 1.62))); }
+    :root { --gap: calc(1.9 * var(--t)); --w: calc((var(--in) * .63 - var(--gap)) / 3.431); --f: min(var(--w), max(96px, calc(var(--w) * .45), calc((100svh - var(--bar) - var(--foot) - 1.8 * var(--t) - var(--in) * .2) / 1.62))); --col: calc(var(--in) - 3.431 * var(--f) - var(--gap)); }
     main { padding-top: 0; }
-    .hero { display: flex; justify-content: space-between; align-items: flex-end; }
-    .side { flex: none; width: var(--col); padding: 0; margin-bottom: -.5em; }
+    .hero { display: flex; justify-content: space-between; }
+    .name { flex: none; }
+    /* the texts are the other half of the name: from the top of its J to the line it stands on, as large as they fit.
+       8.35 em is the widest of the short lines, 10.9 em the widest of the long ones */
+    .side { flex: none; width: var(--col); padding: 0; container-type: size; }
+    .side p { font-size: min(calc(100cqw / 8.35), calc(100cqh / 5.3)); line-height: 1.08; letter-spacing: -.022em; }
+    .what { position: absolute; top: -.19em; left: 0; white-space: nowrap; }
+    .what span { display: block; }
+    .two { position: absolute; bottom: -.42em; left: 0; margin: 0; white-space: nowrap; }
+    @container (min-aspect-ratio: 209/100) { .side p { font-size: min(calc(100cqw / 10.9), calc(100cqh / 4.45)); } .what span:nth-child(n + 3) { display: inline; } }
     .top nav { width: var(--col); justify-content: space-between; }
     .stage { min-height: min(calc(var(--in) * .2), max(150px, 40svh)); margin-top: calc(var(--t) * 1.8); }
   }
@@ -179,7 +187,7 @@
       <button class="coin" type="button" aria-label="Flip the coin"><span class="coin-in"><span class="face front"><img src="/media/avatar.webp" alt="Jeremy Lasne" width="512" height="512" fetchpriority="high"></span><span class="face back" aria-hidden="true"><span>JL</span></span></span></button>
     </div>
     <div class="side">
-      <p class="what">I am the operator behind 4&nbsp;wellness creators&rsquo; scaling empires</p>
+      <p class="what"><span>I am the operator</span> <span>behind 4&nbsp;wellness</span> <span>creators&rsquo; scaling</span> <span>empires</span></p>
       <p class="two"><button class="ct ln" type="button">Email to partner up</button></p>
     </div>
     </div>
