@@ -38,7 +38,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jeremy Lasne","url":"https://www.jeremylasne.com/","email":"mailto:hey@jeremylasne.com","jobTitle":"Founder","sameAs":["https://x.com/jeremylasne","https://www.youtube.com/@jeremyfounder","https://creatormatch.app/"]}
 </script>
@@ -47,6 +47,8 @@
   [data-theme="dark"] { --bg: #0c0e13; --fg: #efeeea; --muted: #9a9ca3; --acc: #ef9a66; --glass: #0c0e13; }
   :root {
     --sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* the hand-painted letters of the top bar and of the texts. calt off: the live glasses draw the letters one by one */
+    --brush: "Caveat Brush", var(--sans);
     --out: cubic-bezier(.22, 1, .36, 1);
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
@@ -67,12 +69,12 @@
   ::selection { background: var(--acc); color: #131312; }
 
   .page { min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: var(--st) calc(var(--m) + var(--sr)) var(--sb) calc(var(--m) + var(--sl)); }
-  .top { display: flex; justify-content: space-between; align-items: center; height: var(--bar); font-size: 15px; letter-spacing: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; height: var(--bar); font: 400 21px/1.3 var(--brush); font-feature-settings: "calt" 0; letter-spacing: 0; }
   .top a, .theme { display: flex; align-items: center; min-height: 44px; }
-  .me { font-weight: 700; }
+  @media (hover: hover) { .top a { transition: transform .35s var(--out); } .top a:hover { transform: rotate(-3deg) scale(1.06); } .theme svg { transition: transform .35s var(--out); } .theme:hover svg { transform: rotate(14deg) scale(1.1); } }
   .top nav { display: flex; align-items: center; gap: 24px; }
-  .theme { width: 44px; margin-right: -12px; justify-content: center; }
-  .theme svg { width: 20px; height: 20px; fill: currentColor; }
+  .theme { width: 44px; margin-right: -7px; justify-content: center; }
+  .theme svg { width: 30px; height: 30px; overflow: visible; }
   :root:not([data-theme="dark"]) .sun, :root[data-theme="dark"] .moon { display: none; }
 
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(0px, calc((100svh - var(--in) * 1.6) * .08), 40px); }
@@ -101,12 +103,42 @@
 
   /* above the boxes of the big letters, which reach down over the links */
   .side { position: relative; z-index: 1; padding-top: calc(var(--t) * 1.1); }
-  .what { font-weight: 600; text-wrap: balance; }
+  .side p { font: 400 1.22em/1.12 var(--brush); font-feature-settings: "calt" 0; letter-spacing: 0; }
+  .what { text-wrap: balance; }
   /* the breaks of the large block: s for four short lines, l for three long ones */
   .what br { display: none; }
   .two { margin-top: .45em; color: var(--muted); }
   .two .ln { color: var(--fg); }
-  .two svg { width: 1em; height: 1em; margin: 0 .24em 0 -.078em; vertical-align: -.145em; fill: currentColor; }
+  .two .ln { font-weight: 400; }
+  .two svg { width: 1.3em; height: 1.213em; margin: -.2em .22em -.2em -.03em; vertical-align: -.02em; overflow: visible; }
+  /* the envelope: he hops twice, looks around, blinks, and a letter comes out behind him. Always on */
+  @media (prefers-reduced-motion: no-preference) {
+    .two svg g { animation: 3.6s infinite both; }
+    .two .e-all { transform-origin: 60px 106px; animation-name: hop; }
+    .two .e-card { transform-origin: 60px 60px; animation-name: letter; animation-timing-function: var(--out); }
+    .two .e-eye { animation-name: look; }
+    .two .e-lid { transform-origin: 60px 66px; animation-name: blink; }
+    /* the sun turns his rays, bounces and lifts his glasses; the moon rocks and her star spins */
+    .theme svg g { animation: 3.6s infinite both; transform-origin: 60px 60px; }
+    .theme .s-ray { animation-name: ray; animation-timing-function: linear; }
+    .theme .s-all { animation-name: sway; }
+    .theme .s-gls { animation-name: lift; }
+    .theme .m-all { animation-name: rock; }
+    .theme .m-star { transform-origin: 88px 32px; animation-name: star; }
+  }
+  @keyframes hop {
+    0%, 28%, 100% { transform: none; } 4%, 16% { transform: scale(1.08, .88); } 9% { transform: translateY(-13px) rotate(-9deg) scale(.96, 1.05); animation-timing-function: ease-in; }
+    21% { transform: translateY(-13px) rotate(9deg) scale(.96, 1.05); animation-timing-function: ease-in; } 25% { transform: scale(1.08, .9); }
+    50% { transform: rotate(-5deg); } 62% { transform: rotate(5deg); } 74% { transform: rotate(-3deg); } 86% { transform: rotate(2deg); }
+  }
+  @keyframes ray { to { transform: rotate(90deg); } }
+  @keyframes sway { 0%, 50%, 100% { transform: none; } 10% { transform: scale(1.12, .92); } 20% { transform: rotate(-12deg) scale(1.1); } 32% { transform: rotate(12deg) scale(1.1); } 42% { transform: scale(1.06, .96); } }
+  @keyframes lift { 0%, 52%, 92%, 100% { transform: none; } 62%, 80% { transform: translateY(-17px) rotate(-8deg); } 86% { transform: translateY(4px); } }
+  @keyframes rock { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
+  @keyframes star { 0%, 100% { transform: none; } 25% { transform: scale(.45) rotate(45deg); } 50% { transform: scale(1.25) rotate(90deg); } 75% { transform: scale(.6) rotate(135deg); } 99.9% { transform: rotate(180deg); } }
+  @keyframes letter { 0%, 38%, 92%, 100% { transform: none; } 50%, 80% { transform: translateY(-25px) rotate(5deg); } }
+  @keyframes look { 0%, 34%, 94%, 100% { transform: none; } 40%, 52% { transform: translate(-10px, -4px); } 60%, 86% { transform: translate(-3px, -6px); } }
+  @keyframes blink { 0%, 30%, 34%, 55%, 59%, 100% { transform: none; } 32%, 57% { transform: scaleY(.1); } }
   @media (hover: hover) { .two .ln:hover { color: #131312; } }
 
   /* the four tiles: buddy.js draws them here. They take all the height the name and the texts leave */
@@ -143,7 +175,7 @@
   @media (orientation: landscape) and (min-width: 480px) and (max-height: 500px) { :root { --t: 18px; --bar: 56px; } }
   @media (min-width: 900px) {
     :root { --m: 40px; --bar: 88px; --foot: 72px; --t: clamp(20px, 1.65vw, 36px); --r: clamp(26px, 2.2vw, 42px); }
-    .top { font-size: clamp(15px, 1.05vw, 20px); } footer { font-size: clamp(13px, .9vw, 17px); }
+    .top { font-size: clamp(22px, 1.6vw, 32px); } .theme svg { width: clamp(30px, 2.1vw, 42px); height: auto; } footer { font-size: clamp(13px, .9vw, 17px); }
   }
   /* a large upright screen: the texts grow with the name */
   @media (min-width: 800px) and (max-aspect-ratio: 4/5) { :root { --t: clamp(24px, 2.7vw, 44px); } }
@@ -154,14 +186,13 @@
     .hero { display: flex; justify-content: space-between; }
     .name { flex: none; }
     /* the texts are the other half of the name: from the top of its J to the line it stands on, as large as they fit.
-       7.65 em is the widest of the short lines, 10.9 em the widest of the long ones */
+       6.3 em is the widest of the short lines, 8.9 em the widest of the long ones */
     .side { flex: none; width: var(--col); padding: 0; container-type: size; }
-    .side p { font-size: min(calc(100cqw / 7.65), calc(100cqh / 5.3)); line-height: 1.08; letter-spacing: -.022em; }
-    .what { position: absolute; top: -.19em; left: 0; white-space: nowrap; }
+    .side p { font-size: min(calc(100cqw / 6.3), calc(100cqh / 5.4)); line-height: 1; }
+    .what { position: absolute; top: -.2em; left: 0; white-space: nowrap; }
     .what .s { display: inline; }
     .two { position: absolute; bottom: -.42em; left: 0; margin: 0; white-space: nowrap; }
-    @container (min-aspect-ratio: 209/100) { .side p { font-size: min(calc(100cqw / 10.9), calc(100cqh / 4.45)); } .what .s { display: none; } .what .l { display: inline; } }
-    .top nav { width: var(--col); justify-content: space-between; }
+    @container (min-aspect-ratio: 165/100) { .side p { font-size: min(calc(100cqw / 8.9), calc(100cqh / 4.45)); } .what .s { display: none; } .what .l { display: inline; } }
     .stage { min-height: min(calc(var(--in) * .2), max(150px, 40svh)); margin-top: calc(var(--t) * 1.8); }
   }
   @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
@@ -176,8 +207,8 @@
     <nav aria-label="Main">
       <a href="/workout/">Workout</a>
       <button class="theme" type="button" aria-label="Switch theme">
-        <svg class="sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"/></svg>
-        <svg class="moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"/></svg>
+        <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
+        <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
       </button>
     </nav>
   </div>
@@ -191,7 +222,7 @@
     </div>
     <div class="side">
       <p class="what">I am the operator <br class="s">behind <br class="l">wellness <br class="s">creators&rsquo; <br class="l">scaling <br class="s">ecosystems</p>
-      <p class="two"><button class="ct ln" type="button"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44Zm-96,83.72L62.85,68h130.3ZM92.79,128,44,172.72V83.28Zm17.76,16.28,9.34,8.57a12,12,0,0,0,16.22,0l9.34-8.57L193.15,188H62.85ZM163.21,128,212,83.28v89.44Z"/></svg>Contact me</button></p>
+      <p class="two"><button class="ct ln" type="button"><svg viewBox="0 0 120 112" aria-hidden="true"><g class="e-all"><path d="M40 88V105M80 88V105" fill="none" stroke="#f3cd8c" stroke-width="13" stroke-linecap="round"/><g class="e-card"><path d="M28 18H92A6 6 0 0 1 98 24V70H22V24A6 6 0 0 1 28 18Z" fill="#a9c4b1"/><path d="M34 29H86" fill="none" stroke="#131312" stroke-width="6" stroke-linecap="round"/></g><path d="M26 14H94A20 20 0 0 1 114 34V74A20 20 0 0 1 94 94H26A20 20 0 0 1 6 74V34A20 20 0 0 1 26 14Z" fill="#f3cd8c"/><path d="M26 14H94A20 20 0 0 1 110 22L67 51Q60 55 53 51L10 22A20 20 0 0 1 26 14Z" fill="#e3ae62"/><path d="M20 67A18 18 0 1 0 56 67A18 18 0 1 0 20 67ZM64 67A18 18 0 1 0 100 67A18 18 0 1 0 64 67Z" fill="#fff6e2" stroke="#e98f58" stroke-width="7"/><g class="e-eye"><g class="e-lid"><path d="M36.5 67A6.5 6.5 0 1 0 49.5 67A6.5 6.5 0 1 0 36.5 67ZM80.5 67A6.5 6.5 0 1 0 93.5 67A6.5 6.5 0 1 0 80.5 67Z" fill="#131312"/></g></g></g></svg>Contact me</button></p>
     </div>
     </div>
     <h2 class="sr">What I make</h2>
@@ -501,7 +532,12 @@ void main() {
     }
     x.fillStyle = p.acc;
     page.querySelectorAll(".ln").forEach(function (l) { var b = l.getBoundingClientRect(), f = parseFloat(getComputedStyle(l).fontSize); var y = snap(b.bottom + scrollY - f * .42 - 2), l0 = snap(b.left + scrollX); x.fillRect(l0, y, snap(b.right + scrollX) - l0, 2); });
-    page.querySelectorAll(".theme svg, .ln svg").forEach(function (v) { if (getComputedStyle(v).display === "none") return; var b = v.getBoundingClientRect(); x.save(); x.translate(b.left + scrollX, b.top + scrollY); x.scale(b.width / 256, b.width / 256); x.fillStyle = getComputedStyle(v).color; x.fill(new Path2D(v.firstElementChild.getAttribute("d"))); x.restore(); });
+    /* the small drawings, path by path, each as it stands at rest */
+    page.querySelectorAll(".theme svg, .ln svg").forEach(function (v) {
+      if (getComputedStyle(v).display === "none") return; var b = v.getBoundingClientRect(), k = b.width / v.viewBox.baseVal.width; x.save(); x.translate(b.left + scrollX, b.top + scrollY); x.scale(k, k);
+      v.querySelectorAll("path").forEach(function (e) { var s = getComputedStyle(e), d = new Path2D(e.getAttribute("d")); if (s.fill !== "none") { x.fillStyle = s.fill; x.fill(d); } if (s.stroke !== "none") { x.strokeStyle = s.stroke; x.lineWidth = parseFloat(s.strokeWidth); x.lineCap = s.strokeLinecap; x.stroke(d); } });
+      x.restore();
+    });
     paintCoin(x, i, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); c.width = 0;
   }
