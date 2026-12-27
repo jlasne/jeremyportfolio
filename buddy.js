@@ -137,19 +137,18 @@
   }
 
   /* ---- size, time ---- */
-  var RAD = 22, still = matchMedia("(prefers-reduced-motion: reduce)").matches, clock = 0, last = 0, raf = 0, seen = true, held = false, hush = 0;
+  var RAD = 22, still = matchMedia("(prefers-reduced-motion: reduce)").matches, clock = 0, last = 0, raf = 0, seen = true, hush = 0;
   function fit() {
     var b = box.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2.5); if (!b.width || (b.width === W && b.height === H && k === K)) return;
     var phase = T ? clock / T : 0; W = b.width; H = b.height; K = k; row = W > H * 2; PAD = Math.round(H * .3); TXT = row ? Math.min(26, W * .0158) : Math.min(W < 800 ? 20 : 24, W * .0414, H * .042); RAD = parseFloat(getComputedStyle(box).borderTopLeftRadius);
     FLY = [.72, .72, .72, row ? 1.05 : .72]; AT = [0]; for (var i = 1; i < 4; i++) AT[i] = AT[i - 1] + HOLD + FLY[i - 1]; T = AT[3] + HOLD + FLY[3]; clock = phase * T;
     cv.width = Math.round(W * K); cv.height = Math.round((H + PAD) * K); cv.style.cssText = "position:absolute;left:0;top:" + -PAD + "px;width:" + W + "px;height:" + (H + PAD) + "px;pointer-events:none"; draw(still ? 1.3 : clock);
   }
-  function tick(now) { raf = 0; var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now; if (now > hush && !held) { clock = at(clock + dt); draw(clock); } go(); }
-  function go() { if (!raf && seen && !held && !still && !buddy.wait) raf = requestAnimationFrame(tick); else if (!raf) last = 0; }
+  function tick(now) { raf = 0; var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now; if (now > hush) { clock = at(clock + dt); draw(clock); } go(); }
+  function go() { if (!raf && seen && !still && !buddy.wait) raf = requestAnimationFrame(tick); else if (!raf) last = 0; }
   /* the glasses need a picture that stands still while they cross it: rest(ms), or wait until told */
   window.buddy = { canvas: cv, box: box, pad: function () { return PAD; }, wait: false, rest: function (ms) { hush = performance.now() + ms; }, go: go, draw: function (t) { clock = t; draw(t); }, time: function () { return clock; } };
   box.appendChild(cv); fit();
-  box.addEventListener("click", function () { held = !held; box.setAttribute("aria-label", held ? "Play the animation" : "Pause the animation"); go(); });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(box); else addEventListener("resize", fit);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; go(); }).observe(box);
   if (document.fonts) Promise.all([document.fonts.load("700 20px Figtree"), document.fonts.load("500 20px Figtree")]).then(function () { draw(still ? 1.3 : clock); }, function () {});

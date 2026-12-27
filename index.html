@@ -51,7 +51,8 @@
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
     --m: 20px; --bar: 64px; --foot: 56px; --t: 20px;  --r: 22px;
-    --in: calc(100vw - 2 * var(--m) - var(--sl) - var(--sr));
+    /* --sw: the scrollbar, which 100vw counts in */
+    --in: calc(100vw - var(--sw, 0px) - 2 * var(--m) - var(--sl) - var(--sr));
     /* the name sets the scale: "Jeremy" is 3.431 em wide and fills the page. On a low screen it leaves room for the line, and for the top of the pictures */
     --f: min(calc(var(--in) / 3.431), max(60px, calc((100svh - var(--bar) - 8.4 * var(--t)) / 1.62)));
   }
@@ -184,7 +185,7 @@
     </div>
     <h2 class="sr">What I make</h2>
     <ul class="sr"><li>Mobile app</li><li>Game</li><li>Communities: live, events, sponsors</li><li>Blog: SEO, AEO, GEO</li></ul>
-    <button class="stage" type="button" aria-label="Pause the animation"></button>
+    <div class="stage" aria-hidden="true"></div>
   </main>
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Dec 2026</footer>
 </div>
@@ -279,7 +280,14 @@ void main() {
   gl_FragColor = c;
 }
 </script>
-<script src="/buddy.js?v=3"></script>
+<script>
+(function () {
+  var d = document.documentElement;
+  function bar() { d.style.setProperty("--sw", "0px"); d.style.setProperty("--sw", innerWidth - d.clientWidth + "px"); }
+  bar(); addEventListener("resize", bar);
+})();
+</script>
+<script src="/buddy.js?v=4"></script>
 <script>
 (function () {
   var root = document.documentElement, q = function (s) { return document.querySelector(s); };
