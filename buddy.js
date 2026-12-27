@@ -1,6 +1,6 @@
 /* The four tiles of the home page, drawn on one canvas. A small character in glasses goes from tile to tile,
    and each tile grows as it jumps in. Everything is a function of time, so the loop has no seam.
-   Four tiles in a row from 800 px, two by two under that. */
+   Four tiles in a row where the space is wide, two by two where it is tall. */
 (function () {
   var box = document.querySelector(".stage"), cv = document.createElement("canvas"), x = cv.getContext("2d");
   if (!box || !x) return;
@@ -53,7 +53,9 @@
       Z.forEach(function (z, n) { var X = C[n][0], Y = C[n][1]; o[z] = { x: X ? wl + gap : 0, y: Y ? ht + gap : 0, w: X ? W - gap - wl : wl, h: Y ? H - gap - ht : ht }; });
     }
     Z.forEach(function (z) {
-      var c = o[z], m = c.w / 800, n = c.h / 900; c.s = Math.pow(Math.min(m, n), row ? .72 : .5) * Math.pow(Math.max(m, n), row ? .28 : .5);
+      var c = o[z], m = c.w / 800, n = c.h / 900, e = row || m > n ? .72 : .5; c.s = Math.pow(Math.min(m, n), e) * Math.pow(Math.max(m, n), 1 - e);
+      /* nobody stands on a label */
+      if (z === "com") c.s = Math.min(c.s, (c.h - TXT * 1.9) / 635); if (z === "blog") c.s = Math.min(c.s, (c.h - TXT * 3) / 534);
       c.ox = c.x + c.w / 2 - 400 * c.s; c.oy = c.y + c.h - 900 * c.s;
       /* the phone stays under its label */
       if (z === "app") c.oy += Math.max(0, c.y + TXT * 2.55 - c.oy - 230 * c.s);
@@ -133,7 +135,7 @@
   var RAD = 22, still = matchMedia("(prefers-reduced-motion: reduce)").matches, clock = 0, last = 0, raf = 0, seen = true, held = false, hush = 0;
   function fit() {
     var b = box.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2.5); if (!b.width || (b.width === W && b.height === H && k === K)) return;
-    var phase = T ? clock / T : 0; W = b.width; H = b.height; K = k; row = innerWidth >= 800; PAD = Math.round(H * .3); TXT = row ? Math.min(26, W * .0158) : Math.min(20, W * .0414); RAD = parseFloat(getComputedStyle(box).borderTopLeftRadius);
+    var phase = T ? clock / T : 0; W = b.width; H = b.height; K = k; row = W > H * 2; PAD = Math.round(H * .3); TXT = row ? Math.min(26, W * .0158) : Math.min(W < 800 ? 20 : 24, W * .0414, H * .042); RAD = parseFloat(getComputedStyle(box).borderTopLeftRadius);
     FLY = [.72, .72, .72, row ? 1.05 : .72]; AT = [0]; for (var i = 1; i < 4; i++) AT[i] = AT[i - 1] + HOLD + FLY[i - 1]; T = AT[3] + HOLD + FLY[3]; clock = phase * T;
     cv.width = Math.round(W * K); cv.height = Math.round((H + PAD) * K); cv.style.cssText = "position:absolute;left:0;top:" + -PAD + "px;width:" + W + "px;height:" + (H + PAD) + "px;pointer-events:none"; draw(still ? 1.3 : clock);
   }
