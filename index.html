@@ -50,7 +50,7 @@
     --out: cubic-bezier(.22, 1, .36, 1);
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-    --m: 20px; --bar: 64px; --foot: 56px; --t: 20px; --g: 10px; --r: 22px; --l: 16px;
+    --m: 20px; --bar: 64px; --foot: 56px; --t: 20px;  --r: 22px;
     --in: calc(100vw - 2 * var(--m) - var(--sl) - var(--sr));
     /* the name sets the scale: "Jeremy" is 3.431 em wide and fills the page. On a low screen it leaves room for the line, and for the top of the pictures */
     --f: min(calc(var(--in) / 3.431), max(60px, calc((100svh - var(--bar) - 8.4 * var(--t)) / 1.62)));
@@ -98,22 +98,18 @@
   .flat.rim { fill: none; stroke: var(--acc); stroke-width: 58; }
   .gl .flat { display: none; }
 
-  /* two short texts, on the two halves of the grid under them */
   /* above the boxes of the big letters, which reach down over the links */
-  .side { position: relative; z-index: 1; display: grid; gap: calc(var(--t) * .7) var(--g); padding-top: calc(var(--t) * 1.1); }
+  .side { position: relative; z-index: 1; padding-top: calc(var(--t) * 1.1); }
   .what { font-weight: 600; text-wrap: balance; }
-  .dm { color: var(--muted); }
+  .two { margin-top: .45em; color: var(--muted); }
+  .two span { display: inline-block; }
+  .dm { margin-top: .1em; color: var(--muted); }
   .dm .ln { color: var(--fg); }
   @media (hover: hover) { .dm .ln:hover { color: #131312; } }
 
-  /* what I make: four pictures of one size, the same by day and by night, so the lenses can show them */
-  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); margin-top: calc(var(--t) * 1.1); }
-  .bento li { position: relative; overflow: hidden; border-radius: var(--r); color: #131312; aspect-ratio: 8 / 9; }
-  .bento img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .bento h2, .bento p { position: relative; margin: 0; font-size: var(--l); line-height: 1.25; font-weight: 700; }
-  .bento h2 { padding: calc(var(--l) * .9) var(--l) 0; }
-  .bento p { padding: 0 var(--l); font-weight: 500; }
-  .bento .game { color: #f3f2ee; }
+  /* the four tiles: buddy.js draws them here */
+  .stage { position: relative; display: block; width: 100%; height: calc(var(--in) * 1.28); margin-top: calc(var(--t) * .9); border-radius: var(--r); }
+  .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ln:focus-visible { outline-offset: 0; }
   .ln { display: inline-block; padding: .5em 0; font-weight: 600; background: linear-gradient(var(--acc), var(--acc)) 0 calc(100% - .42em) / 100% 2px no-repeat; transition: background-size .35s var(--out); }
   @media (hover: hover) { .ln:hover { background-size: 100% 1.36em; color: #131312; transition: background-size .35s var(--out), color .1s; } }
@@ -140,15 +136,22 @@
   .page { transition: opacity .3s; }
   .card .page { opacity: .22; }
 
-  @media (min-width: 600px) { :root { --m: 32px; --t: 24px; --bar: 80px; --foot: 84px; --g: 14px; --r: 26px; --l: 18px; } footer { padding-bottom: 32px; } }
-  @media (min-width: 700px) { .side { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 800px) { :root { --l: 16px; } .bento { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 600px) { :root { --m: 32px; --t: 24px; --bar: 80px; --foot: 84px; --r: 26px; } footer { padding-bottom: 32px; } }
+  @media (min-width: 600px) { .stage { height: calc(var(--in) * .92); } }
   @media (orientation: landscape) and (min-width: 480px) and (max-height: 500px) { :root { --t: 18px; --bar: 56px; } }
   @media (min-width: 900px) {
-    :root { --m: 40px; --bar: 88px; --foot: 72px; --t: clamp(20px, 1.65vw, 36px); --g: clamp(14px, 1.25vw, 24px); --l: clamp(18px, 1.4vw, 28px); --r: clamp(26px, 2.2vw, 42px); }
+    :root { --m: 40px; --bar: 88px; --foot: 72px; --t: clamp(20px, 1.65vw, 36px); --r: clamp(26px, 2.2vw, 42px); }
     .top { font-size: clamp(15px, 1.05vw, 20px); } footer { font-size: clamp(13px, .9vw, 17px); }
   }
-  @media (max-width: 359px) { :root { --l: 14px; } .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
+  /* wide: the texts stand beside the name, the tiles in one row */
+  @media (min-width: 800px) {
+    :root { --col: calc(13.2 * var(--t)); --f: min(calc((var(--in) - var(--col) - 1.7 * var(--t)) / 3.431), calc((100svh - var(--bar) - 7 * var(--t)) / 1.62)); }
+    .hero { display: flex; justify-content: space-between; align-items: flex-end; }
+    .side { flex: none; width: var(--col); padding: 0; margin-bottom: -.5em; }
+    .top nav { width: var(--col); justify-content: space-between; }
+    .stage { height: calc(var(--in) * .255); margin-top: calc(var(--t) * 1.8); }
+  }
+  @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
   @media print { .face + .back { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover { transition: none; } }
 </style>
@@ -166,6 +169,7 @@
     </nav>
   </div>
   <main>
+    <div class="hero">
     <div class="name">
       <h1 aria-label="Jeremy Lasne"><span class="j">Je<i>r</i>emy</span> <span class="l">Lasne</span></h1>
       <svg class="flat lens" viewBox="0 0 3431 900" aria-hidden="true"><circle cx="821" cy="453" r="306"/><circle cx="1740" cy="453" r="306"/></svg>
@@ -173,21 +177,14 @@
       <button class="coin" type="button" aria-label="Flip the coin"><span class="coin-in"><span class="face front"><img src="/media/avatar.webp" alt="Jeremy Lasne" width="512" height="512" fetchpriority="high"></span><span class="face back" aria-hidden="true"><span>JL</span></span></span></button>
     </div>
     <div class="side">
-      <div>
-        <p class="what">I am the operator behind wellness creators&rsquo; scaling empire.</p>
-        <button class="ct ln" type="button">Contact me</button>
-      </div>
-      <div>
-        <p class="what">Partnered with 4&nbsp;creators on their&nbsp;projects, plus&nbsp;2&nbsp;of&nbsp;my&nbsp;own.</p>
-        <p class="dm">Stealth, <button class="ct ln" type="button">DM to know more</button></p>
-      </div>
+      <p class="what">I build apps, games, blogs and communities with wellness creators.</p>
+      <p class="two">4&nbsp;creator&nbsp;partnerships. <span>2&nbsp;projects of&nbsp;my&nbsp;own.</span></p>
+      <p class="dm">Stealth, <button class="ct ln" type="button">DM to know more</button></p>
     </div>
-    <ul class="bento">
-      <li class="app"><img src="/media/bento/app.svg" alt="" width="800" height="900"><h2>Mobile app</h2></li>
-      <li class="game"><img src="/media/bento/game.svg" alt="" width="800" height="900"><h2>Game</h2></li>
-      <li class="blog"><img src="/media/bento/blog.svg" alt="" width="800" height="900"><h2>Blog</h2><p>SEO, AEO, GEO</p></li>
-      <li class="com"><img src="/media/bento/communities.svg" alt="" width="800" height="900"><h2>Communities</h2></li>
-    </ul>
+    </div>
+    <h2 class="sr">What I make</h2>
+    <ul class="sr"><li>Mobile app</li><li>Game</li><li>Communities</li><li>Blog: SEO, AEO, GEO</li></ul>
+    <button class="stage" type="button" aria-label="Pause the animation"></button>
   </main>
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Nov 2026</footer>
 </div>
@@ -282,10 +279,11 @@ void main() {
   gl_FragColor = c;
 }
 </script>
+<script src="/buddy.js?v=1"></script>
 <script>
 (function () {
   var root = document.documentElement, q = function (s) { return document.querySelector(s); };
-  var page = q(".page"), name = q(".name"), side = q(".side"), bar = q(".top"), word = q(".j"), coin = q(".coin"), flip = q(".coin-in"), face = q(".front img"), pop = q(".pop"), copy = q(".pop-copy"), pics = [].slice.call(document.querySelectorAll(".bento img"));
+  var page = q(".page"), name = q(".name"), side = q(".side"), bar = q(".top"), word = q(".j"), coin = q(".coin"), flip = q(".coin-in"), face = q(".front img"), pop = q(".pop"), copy = q(".pop-copy");
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches, theme = root.getAttribute("data-theme"), sheet = document.createElement("canvas"), gl = null, live = false;
   /* R: radius of a lens; SP: half the distance between the lenses, in radii; HX, HY: home, between the two e; K: pixel ratio */
   var R = 0, HX = 0, HY = 0, SP = 0, W = 0, H = 0, K = 1, DPR = 1, EM = 0, box = null;
@@ -295,18 +293,18 @@ void main() {
   q(".theme").addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("theme", theme); } catch (e) {}
-    if (live && !still) { turn(); wake(); } else { show(theme); if (live) poster(); }
+    if (live && !still) { if (window.buddy) buddy.rest(1500); again(); turn(); wake(); } else { show(theme); if (live) poster(); }
   });
   var heads = false, over = false;
   coin.addEventListener("click", function () { heads = !heads; wake(); });
   coin.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { over = true; wake(); } });
   coin.addEventListener("pointerleave", function () { over = false; wake(); });
-  document.querySelectorAll(".ct").forEach(function (b) { b.addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; pop.showModal(); root.classList.add("card"); wake(); }); });
+  document.querySelectorAll(".ct").forEach(function (b) { b.addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; if (window.buddy) buddy.wait = true; again(); pop.showModal(); root.classList.add("card"); wake(); }); });
   q(".pop-x").addEventListener("click", function () { pop.close(); });
   function off(e) { return e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2; }
   var began = false; pop.addEventListener("pointerdown", function (e) { began = off(e); });
   pop.addEventListener("click", function (e) { if (began && off(e)) pop.close(); });
-  pop.addEventListener("close", function () { root.classList.remove("card"); drop(); });
+  pop.addEventListener("close", function () { root.classList.remove("card"); if (window.buddy) { buddy.wait = false; buddy.rest(700); buddy.go(); } drop(); });
   copy.addEventListener("click", function () { navigator.clipboard.writeText("hey@jeremylasne.com").then(function () { copy.textContent = "Copied"; }, function () { getSelection().selectAllChildren(q(".pop-mail")); }); });
 
   /* ---- springs: value, speed ---- */
@@ -460,22 +458,24 @@ void main() {
     var d = document.createElement("div"), r = document.createRange(), v; d.style.cssText = "position:absolute;visibility:hidden;line-height:2;font-family:" + s.fontFamily.replace(/"/g, "'") + ";font-size:" + s.fontSize + ";font-weight:" + s.fontWeight;
     d.innerHTML = 'x<i style="display:inline-block"></i>'; document.body.appendChild(d); r.selectNodeContents(d.firstChild); v = d.lastChild.getBoundingClientRect().bottom - r.getBoundingClientRect().top; d.remove(); return v;
   }
+  /* the tiles move: before the lenses cross them, they rest, and their part of both pictures is taken again */
+  function tiles(x) { var b = window.buddy, r; if (!b) return; r = b.box.getBoundingClientRect(); x.drawImage(b.canvas, r.left + scrollX, r.top + scrollY - b.pad(), r.width, r.height + b.pad()); }
+  function again() {
+    var b = window.buddy; if (!b || !live) return;
+    var r = b.box.getBoundingClientRect(), t = Math.max(0, Math.floor((r.top + scrollY) * K)), c = document.createElement("canvas"), x = c.getContext("2d", { alpha: false });
+    c.width = Math.round(W * K); c.height = Math.min(Math.ceil(r.height * K) + 2, Math.round(H * K) - t);
+    for (var i = 0; i < 2; i++) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = pal[i].bg; x.fillRect(0, 0, c.width, c.height); x.setTransform(K, 0, 0, K, 0, -t); tiles(x); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t, gl.RGBA, gl.UNSIGNED_BYTE, c); }
+  }
   function paint(i) {
     var c = document.createElement("canvas"), x = c.getContext("2d", { alpha: false }), n, r = document.createRange();
     c.width = Math.round(W * K); c.height = Math.round(H * K);
     root.setAttribute("data-theme", i ? "light" : "dark");
     var cs = getComputedStyle(document.body), p = pal[i] = { bg: cs.backgroundColor, fg: cs.color, acc: cs.getPropertyValue("--acc") };
     x.fillStyle = p.bg; x.fillRect(0, 0, c.width, c.height); x.setTransform(K, 0, 0, K, 0, 0); if ("textRendering" in x) x.textRendering = "geometricPrecision";
-    pics.forEach(function (m) {
-      if (!m.complete || !m.naturalWidth) return;
-      var b = m.getBoundingClientRect(), a = m.parentNode.getBoundingClientRect(), z = getComputedStyle(m.parentNode), o = getComputedStyle(m).objectPosition.split(" "), k = Math.max(b.width / m.naturalWidth, b.height / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k, l = a.left + scrollX, t = a.top + scrollY;
-      x.save(); x.beginPath(); if (x.roundRect) x.roundRect(l, t, a.width, a.height, parseFloat(z.borderTopLeftRadius)); else x.rect(l, t, a.width, a.height); x.clip(); x.fillStyle = z.backgroundColor; x.fillRect(l, t, a.width, a.height);
-      x.beginPath(); x.rect(b.left + scrollX, b.top + scrollY, b.width, b.height); x.clip();
-      x.drawImage(m, b.left + scrollX + (b.width - w) * parseFloat(o[0]) / 100, b.top + scrollY + (b.height - h) * parseFloat(o[1]) / 100, w, h); x.restore();
-    });
+    tiles(x);
     var walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
     while ((n = walk.nextNode())) {
-      if (!n.data.trim() || n.parentNode.closest(".back")) continue;
+      if (!n.data.trim() || n.parentNode.closest(".back, .sr")) continue;
       var s = getComputedStyle(n.parentNode); x.font = s.fontWeight + " " + s.fontSize + " " + s.fontFamily; x.fillStyle = s.color;
       var up = baseline(s);
       for (var j = 0; j < n.data.length; j++) { if (/\s/.test(n.data[j])) continue; r.setStart(n, j); r.setEnd(n, j + 1); var b = r.getBoundingClientRect(); x.fillText(n.data[j], b.left + scrollX, snap(b.top + scrollY + up)); }
@@ -558,11 +558,11 @@ void main() {
     if (ptr.x === null) { ptr.x = e.pageX; ptr.y = e.pageY; return; }
     if (ptr.sx === e.screenX && ptr.sy === e.screenY) return; ptr.sx = e.screenX; ptr.sy = e.screenY;
     /* over the bar, the text and the links they step aside and go home */
-    if (e.target.closest && e.target.closest(".top, .side, .bento, footer")) { if (ptr.on) drop(); return; }
+    if (e.target.closest && e.target.closest(".top, .side, .stage, footer")) { if (ptr.on) drop(); return; }
     point(e);
   }, { passive: true });
   addEventListener("pointerdown", function (e) {
-    if (e.pointerType !== "touch" || pop.open || root.classList.contains("near") || e.target.closest(".bento, footer")) return;
+    if (e.pointerType !== "touch" || pop.open || root.classList.contains("near") || e.target.closest(".stage, footer")) return;
     clearTimeout(ptr.idle); ptr.down = true; ptr.key = e.target.closest(".page a, .page button"); ptr.x = e.pageX; ptr.y = e.pageY; if (!ptr.key) point(e);
   }, { passive: true });
   /* a tap on the photo: one lens takes a look at it, then goes home */
@@ -599,7 +599,7 @@ void main() {
   sheet.className = "eyes"; sheet.setAttribute("aria-hidden", "true");
   try { gl = sheet.getContext("webgl", { antialias: false, premultipliedAlpha: true }); } catch (e) {}
   if (!gl) return flat();
-  face.addEventListener("load", redo); pics.forEach(function (m) { m.addEventListener("load", redo); });
+  face.addEventListener("load", redo);
   sheet.addEventListener("webglcontextlost", function (e) { e.preventDefault(); live = false; word.style.transform = ""; root.classList.remove("gl", "live"); show(theme); });
   sheet.addEventListener("webglcontextrestored", function () { if (!gl || !setup()) return flat(); root.classList.add("gl"); root.classList.toggle("live", !still); live = true; show(theme); night.on = theme === "light"; day.on = !night.on; build(); poster(); if (pop.open && !still) under(theme === "light" ? night : day); wake(); });
   /* wait for the letters and the photo, but not for long: the page is there already */
