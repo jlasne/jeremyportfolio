@@ -5,7 +5,7 @@
   var box = document.querySelector(".stage"), cv = document.createElement("canvas"), x = cv.getContext("2d");
   if (!box || !x) return;
   var A = "#e98f58", G = "#f3cd8c", I = "#131312", P = "#f3f2ee", N = "#1f2c4a", S = "#5d7f6b", M = "#a9c4b1", L = "#46567c", F = "#6d6b63", PI = Math.PI;
-  var Z = ["app", "game", "com", "blog"], BG = { app: A, game: N, com: M, blog: G }, NAME = { app: ["Mobile app"], game: ["Game"], com: ["Communities"], blog: ["Blog", "SEO, AEO, GEO"] };
+  var Z = ["app", "game", "com", "blog"], BG = { app: A, game: N, com: M, blog: G }, NAME = { app: ["Mobile app"], game: ["Game"], com: ["Communities", "Live, events, sponsors"], blog: ["Blog", "SEO, AEO, GEO"] };
   /* each tile: HOLD seconds on it, then the flight to the next. The way back along the row is longer */
   var HOLD = 1.98, FLY, AT, T, W = 0, H = 0, K = 1, PAD = 0, TXT = 16, row = false, g;
 
@@ -55,7 +55,7 @@
     Z.forEach(function (z) {
       var c = o[z], m = c.w / 800, n = c.h / 900, e = row || m > n ? .72 : .5; c.s = Math.pow(Math.min(m, n), e) * Math.pow(Math.max(m, n), 1 - e);
       /* nobody stands on a label */
-      if (z === "com") c.s = Math.min(c.s, (c.h - TXT * 1.9) / 635); if (z === "blog") c.s = Math.min(c.s, (c.h - TXT * 3) / 534);
+      if (z === "com") c.s = Math.min(c.s, (c.h - TXT * (1.05 + 1.24 * NAME.com.length)) / mix(560, 690, cl((a === 2 ? 1 - k : 0) + (b === 2 ? k : 0)))); if (z === "blog") c.s = Math.min(c.s, (c.h - TXT * 3) / 534);
       c.ox = c.x + c.w / 2 - 400 * c.s; c.oy = c.y + c.h - 900 * c.s;
       /* the phone stays under its label */
       if (z === "app") c.oy += Math.max(0, c.y + TXT * 2.55 - c.oy - 230 * c.s);
@@ -84,7 +84,7 @@
     com: function (u) {
       var on = u < HOLD, up = on ? back((u + .1) / .5) : u > T - .3 ? back((u - T + .1) / .5) : 1 - sm((u - HOLD - .25) / .5);
       CROWD.forEach(function (p, i) {
-        var d = .1 + Math.abs(p[0] - 400) / 1400, j = on ? (bump(u, .45 + d, .85 + d) + bump(u, 1.05 + d, 1.45 + d)) * 62 : 0;
+        var d = .1 + Math.abs(p[0] - 400) / 1400, j = on ? (bump(u, .45 + d, .85 + d) + bump(u, 1.05 + d, 1.45 + d)) * 40 : 0;
         guy(p[0], p[1] + 103 * p[3] + (1 - up) * 175 - j, p[3], { body: p[2], bare: true, air: j > 3 ? 1 : 0, q: on ? .16 * (bump(u, .85 + d, 1 + d) + bump(u, 1.45 + d, 1.6 + d)) : 0, blink: bump(at(u + i * 1.7) % 3.1, .2, .34) });
       });
     },
@@ -111,8 +111,13 @@
   function size(z) { return g[z].s * (z === "com" ? 1.8 : 1.6); }
   function into(z) { var c = g[z]; x.translate(c.ox, c.oy); x.scale(c.s, c.s); }
 
+  /* the line under Communities breaks in two when its tile, at its narrowest, cannot hold it */
+  function subs() {
+    var a = "Live, events, sponsors", w = row ? (W - 3 * cl(W * .013, 12, 24)) * .2 : (W - cl(W * .028, 8, 18)) * .4; x.font = "500 " + TXT + "px Figtree, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-.012em";
+    NAME.com = x.measureText(a).width > w - TXT * 1.7 ? ["Communities", "Live, events,", "sponsors"] : ["Communities", a];
+  }
   function draw(t) {
-    t = at(t); g = grid(t); var i = 3; while (AT[i] > t) i--; var u = t - AT[i], z = Z[i], n = Z[(i + 1) % 4], on = u < HOLD, o, f = TXT, pad = f * 1.02;
+    t = at(t); subs(); g = grid(t); var i = 3; while (AT[i] > t) i--; var u = t - AT[i], z = Z[i], n = Z[(i + 1) % 4], on = u < HOLD, o, f = TXT, pad = f * 1.02;
     x.setTransform(K, 0, 0, K, 0, 0); x.clearRect(0, 0, W, H + PAD); x.translate(0, PAD);
     Z.forEach(function (k, q) {
       var c = g[k], v = at(t - AT[q]); x.save(); path(c.x, c.y, c.w, c.h, RAD); x.clip(); x.fillStyle = BG[k]; x.fillRect(c.x, c.y, c.w, c.h);
