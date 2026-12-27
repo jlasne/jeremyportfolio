@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeremy Lasne</title>
-<meta name="description" content="I am the operator behind 4 wellness creators’ scaling empires">
+<meta name="description" content="I am the operator behind wellness creators’ scaling ecosystems">
 <link rel="canonical" href="https://www.jeremylasne.com/">
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Jeremy Lasne">
 <meta property="og:url" content="https://www.jeremylasne.com/">
 <meta property="og:title" content="Jeremy Lasne">
-<meta property="og:description" content="I am the operator behind 4 wellness creators’ scaling empires">
+<meta property="og:description" content="I am the operator behind wellness creators’ scaling ecosystems">
 <meta property="og:image" content="https://www.jeremylasne.com/og-image.png?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta name="twitter:site" content="@jeremylasne">
 <meta name="twitter:creator" content="@jeremylasne">
 <meta name="twitter:title" content="Jeremy Lasne">
-<meta name="twitter:description" content="I am the operator behind 4 wellness creators’ scaling empires">
+<meta name="twitter:description" content="I am the operator behind wellness creators’ scaling ecosystems">
 <meta name="twitter:image" content="https://www.jeremylasne.com/og-image.png?v=8">
 <script>
   /* The theme a visitor picked last time; without one, dark from 7 pm to 7 am, light otherwise.
@@ -102,6 +102,8 @@
   /* above the boxes of the big letters, which reach down over the links */
   .side { position: relative; z-index: 1; padding-top: calc(var(--t) * 1.1); }
   .what { font-weight: 600; text-wrap: balance; }
+  /* the breaks of the large block: s for four short lines, l for three long ones */
+  .what br { display: none; }
   .two { margin-top: .45em; color: var(--muted); }
   .two .ln { color: var(--fg); }
   @media (hover: hover) { .two .ln:hover { color: #131312; } }
@@ -155,9 +157,9 @@
     .side { flex: none; width: var(--col); padding: 0; container-type: size; }
     .side p { font-size: min(calc(100cqw / 8.35), calc(100cqh / 5.3)); line-height: 1.08; letter-spacing: -.022em; }
     .what { position: absolute; top: -.19em; left: 0; white-space: nowrap; }
-    .what span { display: block; }
+    .what .s { display: inline; }
     .two { position: absolute; bottom: -.42em; left: 0; margin: 0; white-space: nowrap; }
-    @container (min-aspect-ratio: 209/100) { .side p { font-size: min(calc(100cqw / 10.9), calc(100cqh / 4.45)); } .what span:nth-child(n + 3) { display: inline; } }
+    @container (min-aspect-ratio: 209/100) { .side p { font-size: min(calc(100cqw / 10.9), calc(100cqh / 4.45)); } .what .s { display: none; } .what .l { display: inline; } }
     .top nav { width: var(--col); justify-content: space-between; }
     .stage { min-height: min(calc(var(--in) * .2), max(150px, 40svh)); margin-top: calc(var(--t) * 1.8); }
   }
@@ -187,7 +189,7 @@
       <button class="coin" type="button" aria-label="Flip the coin"><span class="coin-in"><span class="face front"><img src="/media/avatar.webp" alt="Jeremy Lasne" width="512" height="512" fetchpriority="high"></span><span class="face back" aria-hidden="true"><span>JL</span></span></span></button>
     </div>
     <div class="side">
-      <p class="what"><span>I am the operator</span> <span>behind 4&nbsp;wellness</span> <span>creators&rsquo; scaling</span> <span>empires</span></p>
+      <p class="what">I am the operator <br class="s">behind <br class="l">wellness <br class="s">creators&rsquo; <br class="l">scaling <br class="s">ecosystems</p>
       <p class="two"><button class="ct ln" type="button">Email to partner up</button></p>
     </div>
     </div>
