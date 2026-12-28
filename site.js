@@ -1,11 +1,8 @@
-/* jeremylasne.com, every page: the theme, the nav, the hand-drawn schemas of the lessons, the email
+/* jeremylasne.com, every page: the theme, the nav, the hand-drawn schemas, the email
    links, and on the home the line that types itself and the 3 apps that open the way a phone does. */
 (function () {
   var root = document.documentElement;
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* An old link to the lessons on the home (/#archive) goes to /lessons. */
-  if (location.pathname === "/" && location.hash === "#archive") { location.replace("/lessons/"); return; }
 
   /* The theme: light by day, dark from 7 pm to 7 am (set in each page head), or the one a visitor picked, remembered. The ocean redraws in the new colours. */
   function paint() {
@@ -32,7 +29,7 @@
     shade();
   }
 
-  /* A hand-drawn schema in a lesson: its arrows draw themselves, one after the other, the first
+  /* A hand-drawn schema: its arrows draw themselves, one after the other, the first
      time it comes on screen. Without the observer, or with less motion, it shows drawn. */
   var sketches = document.querySelectorAll(".sketch");
   if (sketches.length && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
