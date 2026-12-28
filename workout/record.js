@@ -22,7 +22,8 @@ export const RECORD = {
   9: { 'pull-up': [[22.5, 5], [25, 3]], /* 19 Dec */
        deadlift: [[120, 5]], dip: [[42.5, 5], [47.5, 3], [43.75, 5]],
        bench: [[87.5, 5], [87.5, 3]], squat: [[90, 5], [100, 3]] },
-  10: { 'pull-up': [[30, 3]], deadlift: [[130, 3]] }, /* 26 Dec */
+  10: { 'pull-up': [[30, 3]], deadlift: [[130, 3]], /* 26 Dec */
+        dip: [[52.5, 3]] },
 };
 
 /* the goals of the test day, week 12 (week 11 is the deload): one rep each. */
