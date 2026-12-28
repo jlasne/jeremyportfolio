@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
-<link rel="stylesheet" href="/timer/timer.css?v=3">
+<link rel="stylesheet" href="/timer/timer.css?v=4">
 </head>
 <body data-s="idle">
 <div class="page">
@@ -53,17 +53,33 @@
   </div>
   <main>
     <h1 class="sr">Timer</h1>
-    <time class="clock"><b></b><b></b><svg class="pal" viewBox="100 40 200 214" aria-hidden="true">
-        <g class="notes" fill="none" stroke="#e98f58" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M264 80V54L284 48V74M264 80A7 7 0 1 1 263 79M284 74A7 7 0 1 1 283 73"/><path d="M132 92V66M132 92A7 7 0 1 1 131 91"/></g>
-          <g class="zz" fill="currentColor"><path d="M264 152H282L270 168H284V174H258L271 158H264Z"/><path d="M264 106H292L272 132H294V140H258L278 114H264Z"/><path d="M250 48H286L260 82H288V92H242L268 58H250Z"/></g>
+    <time class="clock"><b></b><b></b><svg class="pal" viewBox="100 120 200 282" aria-hidden="true">
+        <!-- the two dots of the clock. The first: looks around, listens, sleeps. The second: taps its foot, dances, has a coffee -->
+        <g class="one">
+          <path class="note-a" d="M212 88V56L238 50V82M212 88A8 8 0 1 1 211 87M238 82A8 8 0 1 1 237 81"/>
+          <g class="zz" fill="currentColor"><path d="M238 88H256L244 104H258V110H232L245 94H238Z"/><path d="M252 46H278L260 70H280V78H246L264 54H252Z"/></g>
           <g class="guy">
-            <path class="legs" d="M172 222V244M228 222V244" stroke="var(--guy)" stroke-width="18" stroke-linecap="round"/>
+            <path class="leg" d="M176 226V243"/><path class="leg tap" d="M224 226V243"/>
             <rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/>
-            <g class="phones" fill="none"><path d="M140 166C136 88 264 88 260 166" stroke="#e98f58" stroke-width="9"/><rect x="128" y="154" width="20" height="38" rx="9" fill="#e98f58"/><rect x="252" y="154" width="20" height="38" rx="9" fill="#e98f58"/></g>
-            <g class="specs" stroke="#e98f58" stroke-width="5" fill="#f3cd8c"><path d="M189 163Q200 157 211 163" fill="none"/><circle cx="168" cy="169" r="22"/><circle cx="232" cy="169" r="22"/></g>
-            <g class="open"><g class="lid" fill="#131312"><circle cx="172" cy="171" r="7"/><circle cx="236" cy="171" r="7"/></g></g>
-            <path class="shut" d="M157 171Q168 180 179 171M221 171Q232 180 243 171" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/>
+            <g class="phones" fill="none"><path d="M140 166C136 88 264 88 260 166" stroke="#e98f58" stroke-width="10"/><rect x="127" y="152" width="22" height="40" rx="10" fill="#e98f58"/><rect x="251" y="152" width="22" height="40" rx="10" fill="#e98f58"/></g>
+            <g class="specs" stroke="#e98f58" stroke-width="6" fill="#f3cd8c"><path d="M189 163Q200 157 211 163" fill="none"/><circle cx="168" cy="169" r="23"/><circle cx="232" cy="169" r="23"/></g>
+            <g class="open"><g class="look"><g class="lid" fill="#131312"><circle cx="168" cy="169" r="8.5"/><circle cx="232" cy="169" r="8.5"/></g></g></g>
+            <path class="shut" d="M156 169Q168 179 180 169M220 169Q232 179 244 169" fill="none" stroke="#131312" stroke-width="6" stroke-linecap="round"/>
           </g>
+        </g>
+        <g transform="translate(0 156)"><g class="two-b">
+          <path class="note-b" d="M284 160V128M284 160A8 8 0 1 1 283 159"/>
+          <g class="guy">
+            <path class="arm" d="M150 196L124 172"/><path class="arm r" d="M250 196L276 172"/>
+            <path class="leg" d="M176 226V243"/><path class="leg tap" d="M224 226V243"/>
+            <rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/>
+            <g class="specs" stroke="#e98f58" stroke-width="6" fill="#f3cd8c"><path d="M189 163Q200 157 211 163" fill="none"/><circle cx="168" cy="169" r="23"/><circle cx="232" cy="169" r="23"/></g>
+            <g class="open"><g class="look"><g class="lid" fill="#131312"><circle cx="168" cy="169" r="8.5"/><circle cx="232" cy="169" r="8.5"/></g></g></g>
+            <path class="shut" d="M156 169Q168 179 180 169M220 169Q232 179 244 169" fill="none" stroke="#131312" stroke-width="6" stroke-linecap="round"/>
+            <path class="grin" d="M188 204Q200 215 212 204" fill="none" stroke="#e98f58" stroke-width="6" stroke-linecap="round"/>
+            <g transform="translate(34 0)"><g class="cup"><path class="steam" d="M222 186Q216 179 222 172M236 186Q230 179 236 172" fill="none" stroke="#e98f58" stroke-width="4" stroke-linecap="round"/><path d="M244 200H252A8 8 0 0 1 252 216H244" fill="none" stroke="#e98f58" stroke-width="6"/><path d="M212 194H246V212A12 12 0 0 1 234 224H224A12 12 0 0 1 212 212Z" fill="#e98f58"/></g></g>
+          </g>
+        </g></g>
       </svg><b></b><b></b></time>
     <form class="setup">
       <label>I stop at <input type="time" class="end" required></label>
