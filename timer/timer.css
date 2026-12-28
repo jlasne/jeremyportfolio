@@ -133,6 +133,7 @@ body[data-s="focus"] :is(.phones, .note-a, .note-b, .arm, .grin), body[data-s="r
 body[data-s="focus"] .mode, body[data-s="rest"] .mode { display: none; }
 .top nav { min-width: 0; } .menu { min-width: 0; } .menu .name { min-width: 0; }
 @media (max-width: 379px) { .me span { display: none; } .left { gap: 8px; } .top nav { gap: 8px; } }
+body:not([data-m="sleep"]) .music .voice { display: none; }
 /* sleep: nightcaps, heavy eyes, then a black screen with the two buddies and no hour */
 .cap { opacity: 0; transition: opacity .4s; } body[data-m="sleep"] .cap { opacity: 1; }
 body[data-m="sleep"][data-s="idle"] .zz { opacity: 1; } body[data-m="sleep"][data-s="idle"] .one :is(.shut) { opacity: 1; } body[data-m="sleep"][data-s="idle"] .one .open { opacity: 0; }

@@ -76,7 +76,7 @@
   function set(m) {
     mode = m; mine = false; body.setAttribute("data-m", m); q(".mode").setAttribute("aria-checked", m === "sleep");
     q(".what").textContent = m === "sleep" ? "I wake up at" : "I stop at"; q(".go").textContent = m === "sleep" ? "Good night" : "OK, go"; note("");
-    if (m === "sleep") { tone(true); end.value = get("wake", "07:00"); tip(); }
+    if (m === "sleep") { voice(); tone(true); end.value = get("wake", "07:00"); tip(); }
     else { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} tone(t === "dark" || (t !== "light" && (h >= 19 || h < 7))); offer(); }
   }
   q(".mode").addEventListener("click", function () { over = false; set(mode === "sleep" ? "work" : "sleep"); paint(); });
@@ -84,19 +84,31 @@
   function tip() { if (N || !end.value) return; var p = end.value.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1); var bed = d - 480 * MIN; note(bed > Date.now() ? "8 hours if you sleep by " + hour(bed) : ""); }
   function lie(to) {
     var now = Date.now(), all = to - now; over = false; note("");
-    N = { k: "breathe", wake: to, calm: now + Math.min(draw(4, .6, 3, 5), all / 6), edge: Math.min(draw(50, 8, 30, 70), all / 4) }; N.quiet = Math.min(N.calm + draw(27.5, 6, 15, 40), to - DAWN);
-    q(".music").hidden = true; q(".menu").setAttribute("aria-expanded", false); sound(); play(true); if (doc.activeElement) doc.activeElement.blur();
+    N = { k: "breathe", wake: to, calm: now + Math.round(Math.min(draw(4, .6, 3, 5), all / 6) / 1e4) * 1e4 /* whole breaths: it ends on a breath out */, edge: Math.min(draw(50, 8, 30, 70), all / 4) }; N.quiet = Math.min(N.calm + draw(27.5, 6, 15, 40), to - DAWN);
+    q(".music").hidden = true; q(".menu").setAttribute("aria-expanded", false); sound(); play(true); turnAt = 0; from = now; if (doc.activeElement) doc.activeElement.blur();
     if (root.requestFullscreen) try { root.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {}
     go("breathe");
   }
   function go(k) { N.k = k; N.seen = Date.now(); put("night", N); if (k === "breathe") q(".second").textContent = "Skip"; paint(); dark(); }
+  /* the voice of the breath, to follow with closed eyes: "breathe in", 5 s later "breathe out". Each word is set on the clock of the sound a moment ahead, so it falls with the buddies */
+  var WORDS = ["in", "out"], words = [], vv = get("voice", 70), said = null, from = 0, turnAt = 0, BREATH = 5000;
+  function voice() { WORDS.forEach(function (w, i) { if (!words[i]) { words[i] = {}; fetch("/timer/breathe-" + w + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { words[i].raw = b; ready(); }).catch(function () { words[i] = null; }); } }); }
+  function ready() { if (ac) words.forEach(function (w) { if (w && w.raw) { var b = w.raw; w.raw = null; ac.decodeAudioData(b, function (a) { w.play = a; if (N) talk(); }, function () {}); } }); }
+  function word(i, t) { var w = words[i]; if (!w || !w.play || !vv) return; var g = ac.createGain(); g.gain.value = Math.pow(vv / 100, 1.6) * 1.6; said = ac.createBufferSource(); said.buffer = w.play; said.connect(g); g.connect(ac.destination); said.start(t); }
+  function talk() {
+    if (!N || N.k !== "breathe" || !from || !ac || ac.state !== "running") return; var now = Date.now(), at = from + turnAt * BREATH;
+    if (now - at > 1500) { turnAt = Math.ceil((now - from) / BREATH); at = from + turnAt * BREATH; }
+    if (at - now > 1200 || at > N.calm - 1000 || !words[turnAt % 2] || !words[turnAt % 2].play) return; word(turnAt % 2, ac.currentTime + Math.max(0, at - now) / 1e3); turnAt++;
+  }
+  function quietly() { if (said) try { said.stop(); } catch (e) {} said = null; }
+  q(".vv").value = vv; q(".vv").addEventListener("input", function () { vv = +this.value; put("voice", vv); }); q(".vv").addEventListener("change", function () { sound(); quietly(); if (ac) word(0, ac.currentTime + .08); });
   /* twice a second: what has to end ends, and the last ten minutes bring the light */
   function dark() {
     var now = Date.now(), left = N.quiet - now, x = Math.max(0, Math.min(1, 1 - (N.wake - now) / DAWN));
     root.style.setProperty("--bg", "rgb(" + [243, 205, 140].map(function (c) { return Math.round(c * x * x); }) + ")");
     if (now >= N.wake) { if (!rings) { N.k = "morning"; paint(); bell("wake"); } return; }
     if (N.quiet) { if (left <= 0) { N.quiet = 0; wish = false; clearInterval(fade); song.pause(); if (N.k === "fall") return go("night"); put("night", N); } else if (left < MIN) { clearInterval(fade); song.volume = level() * left / MIN; } }
-    if (N.k === "breathe" && now >= N.calm) go("fall"); else if (N.k === "awake" && now > N.seen + 3e4) go(N.quiet ? "fall" : "night");
+    talk(); if (N.k === "breathe" && now >= N.calm) go("fall"); else if (N.k === "awake" && now > N.seen + 3e4) go(N.quiet ? "fall" : "night");
   }
   /* a touch at night. Far from the hour set: back to sleep, with new music. Close to it: you can get up. "edge" is drawn once a night */
   function near() { return N.wake - Date.now() < N.edge; }
@@ -106,7 +118,7 @@
   doc.addEventListener("click", function (e) { if (!N || rings || e.target.closest("button")) return; if (N.k === "fall" || N.k === "night") wakes(); });
   addEventListener("keydown", function (e) { if (N && !rings && (N.k === "fall" || N.k === "night") && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); wakes(); q(".first").focus(); } });
   q(".first").addEventListener("click", function () { if (!N) return; if (near()) rise(); else back(); });
-  q(".second").addEventListener("click", function () { if (!N) return; if (N.k === "breathe") go("fall"); else if (near()) back(); else rise(); });
+  q(".second").addEventListener("click", function () { if (!N) return; if (N.k === "breathe") { quietly(); go("fall"); } else if (near()) back(); else rise(); });
 
   /* ---- the bell: a few soft notes ---- */
   var ac = null, out, late = [], vb = get("bell", 70), hum;
@@ -117,7 +129,7 @@
       /* far too soft to hear: it keeps the page awake in a tab at the back */
       hum = ac.createOscillator(); var g = ac.createGain(); hum.frequency.value = 60; g.gain.value = .0004; hum.connect(g); g.connect(ac.destination); hum.start();
     }
-    if (ac.state !== "running") ac.resume();
+    ready(); if (ac.state !== "running") ac.resume();
   }
   /* a soft note: it swells in 40 ms, then fades on its own. No sharp strike, almost no high sound */
   function bar(f, t, v) { [[1, 1, 2.6], [2, .16, 1.4], [3, .04, .8]].forEach(function (p) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .04); g.gain.setTargetAtTime(0, t + .04, p[2] / 5); o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + .3); late.push(o); }); }
