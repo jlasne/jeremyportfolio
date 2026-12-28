@@ -13,7 +13,7 @@ import { execSync } from "node:child_process";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SITE = "https://www.jeremylasne.com";
-const SKIP = new Set([".git", "node_modules", "brandmatchapp", "wellness-api", "docs-out", "media", "scripts", "grid-tycoon", "assets"]);
+const SKIP = new Set([".git", "node_modules", "wellness-api", "docs-out", "media", "scripts", "assets"]);
 const ARTICLES = "apps/lessons/";
 
 function pages(dir) {
