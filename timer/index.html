@@ -27,12 +27,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
-<link rel="stylesheet" href="/timer/timer.css?v=5">
+<link rel="stylesheet" href="/timer/timer.css?v=6">
 </head>
 <body data-s="idle">
 <div class="page">
   <div class="top">
-    <a class="me" href="/">Jeremy Lasne</a>
+    <div class="left">
+      <a class="me" href="/" aria-label="Jeremy Lasne">Jeremy<span> Lasne</span></a>
+      <button class="mode" type="button" role="switch" aria-checked="false" aria-label="Sleep mode"><span class="w">Work</span><span class="s">Sleep</span><svg viewBox="112 84 168 156" aria-hidden="true"><rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/><g class="cap"><path d="M152 126C160 98 200 88 232 104C246 111 252 120 254 128Z" fill="#7fa08c"/><path d="M170 106C146 98 122 112 120 142C134 130 148 126 166 126Z" fill="#7fa08c"/><circle cx="119" cy="147" r="12" fill="#f3cd8c"/><rect x="138" y="114" width="124" height="21" rx="10.5" fill="#f3cd8c"/></g><g stroke="#e98f58" stroke-width="7" fill="#f3cd8c"><path d="M189 167Q200 161 211 167" fill="none"/><circle cx="168" cy="173" r="23"/><circle cx="232" cy="173" r="23"/></g><g class="up" fill="#131312"><circle cx="168" cy="173" r="10"/><circle cx="232" cy="173" r="10"/></g><path class="down" d="M156 173Q168 183 180 173M220 173Q232 183 244 173" fill="none" stroke="#131312" stroke-width="7" stroke-linecap="round"/></svg></button>
+    </div>
     <nav>
       <button class="menu" type="button" aria-expanded="false" aria-controls="music"><span class="name">Music</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="theme" type="button" aria-label="Switch theme">
@@ -84,7 +87,6 @@
         </g></g>
       </svg><b></b><b></b></time>
     <form class="setup">
-      <p class="mode" role="group" aria-label="Mode"><button type="button" data-m="work" aria-pressed="true">Work<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button> <button type="button" data-m="sleep" aria-pressed="false">Sleep<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button></p>
       <label><span class="what">I stop at</span> <input type="time" class="end" required></label>
       <button class="ln go">OK, go</button>
       <p class="note" role="status"></p>
@@ -105,6 +107,6 @@
 <dialog class="alarm" aria-labelledby="say"><p class="alarm-say" id="say" role="alert"></p><button type="button" class="snooze">Snooze</button></dialog>
 <audio loop preload="metadata"></audio>
 <script src="/timer/plan.js?v=2"></script>
-<script src="/timer/timer.js?v=6"></script>
+<script src="/timer/timer.js?v=7"></script>
 </body>
 </html>

@@ -124,9 +124,15 @@ body[data-s="focus"] :is(.phones, .note-a, .note-b, .arm, .grin), body[data-s="r
 
 
 
-/* work or sleep: the pen circles the one that is on */
-.mode { flex: 0 0 100%; display: flex; justify-content: center; gap: 1.9em; margin-bottom: .55em; font-size: .8em; } .mode button { position: relative; min-height: 44px; color: var(--muted); transition: color .3s; } .mode [aria-pressed="true"] { color: var(--fg); }
-[aria-pressed="true"] .ring-o { opacity: 1; } [aria-pressed="true"] .ring-o path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--out) .1s; }
+/* work or sleep: a switch at the top left, away during a session. Its knob is a buddy, awake or asleep */
+.top { gap: 10px; } .me { white-space: pre; }
+.left { display: flex; align-items: center; gap: 14px; flex: none; }
+.mode { position: relative; display: block; width: 92px; height: 44px; font-size: 18px; line-height: 44px; } .mode::before { content: ""; position: absolute; inset: 5px 0; border-radius: 17px; background: var(--card); }
+.mode span { position: absolute; top: 0; transition: opacity .3s; } .mode .w { right: 13px; } .mode .s { left: 12px; opacity: 0; } .mode svg { position: absolute; left: 1px; top: 4px; width: 36px; height: 33px; overflow: visible; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+.mode .down { opacity: 0; } [aria-checked="true"].mode svg { transform: translateX(53px); } [aria-checked="true"] :is(.up, .w) { opacity: 0; } [aria-checked="true"] :is(.down, .s) { opacity: 1; }
+body[data-s="focus"] .mode, body[data-s="rest"] .mode { display: none; }
+.top nav { min-width: 0; } .menu { min-width: 0; } .menu .name { min-width: 0; }
+@media (max-width: 379px) { .me span { display: none; } .left { gap: 8px; } .top nav { gap: 8px; } }
 /* sleep: nightcaps, heavy eyes, then a black screen with the two buddies and no hour */
 .cap { opacity: 0; transition: opacity .4s; } body[data-m="sleep"] .cap { opacity: 1; }
 body[data-m="sleep"][data-s="idle"] .zz { opacity: 1; } body[data-m="sleep"][data-s="idle"] .one :is(.shut) { opacity: 1; } body[data-m="sleep"][data-s="idle"] .one .open { opacity: 0; }
@@ -144,7 +150,7 @@ body[data-s="breathe"] .night, body[data-s="awake"] .night { display: flex; } .n
 body[data-s="morning"] { --guy: #1f2c4a; --fg: #131312; } body[data-s="morning"] main { padding-bottom: 38svh; } body[data-s="morning"] .grin { opacity: 1; }
 .alarm[data-k="wake"] { margin-bottom: 7svh; animation: none; } .alarm[data-k="wake"]::backdrop { background: none; }
 @media (prefers-reduced-motion: no-preference) {
-  [aria-pressed="true"] .ring-o { animation: pen 3.2s ease-in-out infinite; }
+  .mode svg g.up { transform-box: fill-box; transform-origin: 50% 50%; animation: wink 4.2s infinite; }
   body[data-m="sleep"][data-s="idle"] .guy { animation: sleep 5s ease-in-out infinite; } body[data-m="sleep"][data-s="idle"] .two-b .lid { animation: heavy 6s ease-in-out infinite; }
   body[data-s="breathe"] .pal { transform-origin: 50% 60%; animation: air 10s ease-in-out infinite; } body[data-s="breathe"] .guy { animation: none; }
   :is(body[data-s="fall"], body[data-s="night"]) .guy { animation: sleep 7s ease-in-out infinite; }

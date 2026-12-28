@@ -74,12 +74,12 @@
   function draw(m, s, a, b) { return Math.min(b, Math.max(a, m + s * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()))) * MIN; }
   function tone(d) { root.setAttribute("data-theme", d ? "dark" : "light"); }
   function set(m) {
-    mode = m; mine = false; body.setAttribute("data-m", m); doc.querySelectorAll(".mode button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === m); });
+    mode = m; mine = false; body.setAttribute("data-m", m); q(".mode").setAttribute("aria-checked", m === "sleep");
     q(".what").textContent = m === "sleep" ? "I wake up at" : "I stop at"; q(".go").textContent = m === "sleep" ? "Good night" : "OK, go"; note("");
     if (m === "sleep") { tone(true); end.value = get("wake", "07:00"); tip(); }
     else { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} tone(t === "dark" || (t !== "light" && (h >= 19 || h < 7))); offer(); }
   }
-  doc.querySelectorAll(".mode button").forEach(function (b) { b.addEventListener("click", function () { over = false; set(b.dataset.m); paint(); }); });
+  q(".mode").addEventListener("click", function () { over = false; set(mode === "sleep" ? "work" : "sleep"); paint(); });
   /* the bedtime that leaves 8 hours, as long as it is ahead */
   function tip() { if (N || !end.value) return; var p = end.value.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1); var bed = d - 480 * MIN; note(bed > Date.now() ? "8 hours if you sleep by " + hour(bed) : ""); }
   function lie(to) {
