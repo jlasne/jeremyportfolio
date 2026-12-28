@@ -148,7 +148,7 @@
     e.preventDefault(); unlock(this.querySelector("input").value);
   });
   function unlock(code) {
-    tell("Opening"); return ask("POST", "open", { code: code }).then(function () { q(".code input").value = ""; mineOn = true; put("mine", true); door(); tell(""); return far(); }, function (s) { tell(s === 403 ? "Wrong code" : s === 429 ? "Wait a minute, then try again" : "The storage is closed for now"); });
+    tell("Opening"); return ask("POST", "open", { code: code }).then(function () { q(".code input").value = ""; mineOn = true; put("mine", true); door(); tell(""); return far(); }, function (s) { tell(s === 403 ? "Wrong code" : s === 429 ? "Too many tries. Try again in an hour" : "The storage is closed for now"); });
   }
   /* the personal link, /timer/#music=code: it opens the storage, then the code leaves the address bar */
   var key = /^#music=(.+)$/.exec(location.hash); if (key) history.replaceState(null, "", location.pathname);

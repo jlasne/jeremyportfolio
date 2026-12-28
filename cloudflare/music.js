@@ -1,26 +1,26 @@
 // The private songs of /timer, kept in an R2 bucket (binding MUSIC). Nothing here is public:
 // every answer needs the cookie that the code (secret MUSIC_CODE, 4 characters at least) gives.
-// The code is short, so each address gets 5 tries a minute (binding TRIES).
+// The code is short, so the door takes 20 tries an hour, counted in the bucket (object "tries").
+// The cookie is made with a long random secret (MUSIC_KEY), so the code alone does not give it.
 //   POST   /timer/music/open        { code }: sets the cookie for a year. DELETE takes it back
 //   GET    /timer/music/            the list
 //   GET    /timer/music/<id>        a song, with byte ranges (iPhones ask for them)
 //   POST   /timer/music/<id>?name=&gain=   starts an upload, PUT ?up=&part= sends a part, POST ?up= ends it
 //   DELETE /timer/music/<id>
-const BASE = "/timer/music/", YEAR = 31536000, MOST = 50;
+const BASE = "/timer/music/", YEAR = 31536000, MOST = 50, TRIES = 20;
 
 export const isMusic = path => path.startsWith(BASE);
 
 export async function music(request, env) {
-  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 4 || !env.TRIES) return say(503, { error: "closed" });
-  const url = new URL(request.url), what = url.pathname.slice(BASE.length), method = request.method, pass = await hash(env.MUSIC_CODE);
+  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 4 || !env.MUSIC_KEY || env.MUSIC_KEY.length < 32) return say(503, { error: "closed" });
+  const url = new URL(request.url), what = url.pathname.slice(BASE.length), method = request.method, pass = await hash(env.MUSIC_KEY + ":" + env.MUSIC_CODE);
 
   if (what === "open") {
     if (method === "DELETE") return say(200, {}, { "set-cookie": cookie("", 0) });
     if (method !== "POST") return say(405, {});
-    const { success } = await env.TRIES.limit({ key: request.headers.get("cf-connecting-ip") || "none" });
-    if (!success) return say(429, { error: "wait" });
+    if (!(await counted(env))) return say(429, { error: "wait" });
     const body = await request.json().catch(() => ({}));
-    if ((await hash(String(body.code || "").trim().toLowerCase())) !== pass) return say(403, { error: "code" });
+    if ((await hash(env.MUSIC_KEY + ":" + String(body.code || "").trim().toLowerCase())) !== pass) return say(403, { error: "code" });
     return say(200, {}, { "set-cookie": cookie(pass, YEAR) });
   }
   const got = /(?:^|;\s*)music=([0-9a-f]{64})(?:;|$)/.exec(request.headers.get("cookie") || "");
@@ -46,6 +46,19 @@ export async function music(request, env) {
     if (method === "POST") { await env.MUSIC.resumeMultipartUpload(what, up).complete(await request.json()); return say(200, {}); }
   } catch (e) { return say(400, { error: "upload" }); }
   return say(405, {});
+}
+
+// Every try is written down before the code is looked at. The write only goes through if nobody
+// wrote in between, so a burst of tries at the same moment cannot slip past the count.
+async function counted(env) {
+  const hour = Math.floor(Date.now() / 3600000);
+  for (let i = 0; i < 3; i++) {
+    const o = await env.MUSIC.get("tries"), was = o ? await o.json().catch(() => ({})) : {}, n = was.hour === hour ? was.n : 0;
+    if (n >= TRIES) return false;
+    const done = await env.MUSIC.put("tries", JSON.stringify({ hour, n: n + 1 }), { onlyIf: o ? { etagMatches: o.etag } : { etagDoesNotMatch: "*" } }).catch(() => null);
+    if (done) return true;
+  }
+  return false;
 }
 
 async function list(env) {
