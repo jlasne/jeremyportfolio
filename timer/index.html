@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Timer · Jeremy Lasne</title>
-<meta name="description" content="A clock, music and a bell. Work 25 to 60 minutes, rest, repeat, until the hour you set.">
+<meta name="description" content="A clock, music and a bell. Focus, rest, repeat, until the hour you set.">
 <link rel="canonical" href="https://www.jeremylasne.com/timer/">
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.jeremylasne.com/timer/">
 <meta property="og:title" content="Timer · Jeremy Lasne">
-<meta property="og:description" content="A clock, music and a bell. Work 25 to 60 minutes, rest, repeat, until the hour you set.">
+<meta property="og:description" content="A clock, music and a bell. Focus, rest, repeat, until the hour you set.">
 <meta property="og:image" content="https://www.jeremylasne.com/og-image.png?v=8">
 <script>
   /* same theme as the home page */
@@ -33,20 +33,24 @@
 <div class="page">
   <div class="top">
     <a class="me" href="/">Jeremy Lasne</a>
-    <button class="theme" type="button" aria-label="Switch theme">
-      <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
-      <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
-    </button>
+    <nav>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="music">Music<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
+        <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
+      </button>
+    </nav>
+    <section class="music" id="music" aria-label="Music" hidden>
+      <ul class="tracks"></ul>
+      <label class="add"><input type="file" accept="audio/*,.mp3" multiple>+ Add music</label>
+      <label class="vol">Music <input type="range" class="vm" min="0" max="100"></label>
+      <label class="vol">Bell <input type="range" class="vb" min="0" max="100"></label>
+      <button type="button" class="ring">Test the bell</button>
+    </section>
   </div>
   <main>
     <h1 class="sr">Timer</h1>
-    <time class="clock">
-        <span class="digits"><b></b><b></b><i></i><b></b><b></b></span>
-        <span class="glass" aria-hidden="true"><span class="digits"><b></b><b></b><i></i><b></b><b></b></span></span>
-        <svg class="rim" viewBox="0 0 294 100" aria-hidden="true"><path d="M130 31Q147 14 164 31M52 38L42 34M242 38L252 34"/><circle cx="93" cy="50" r="42"/><circle cx="201" cy="50" r="42"/></svg>
-      </time>
-    <div class="say">
-      <svg class="pal" viewBox="100 40 200 215" aria-hidden="true">
+    <time class="clock"><b></b><b></b><svg class="pal" viewBox="100 40 200 214" aria-hidden="true">
         <g class="notes" fill="none" stroke="#e98f58" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M264 80V54L284 48V74M264 80A7 7 0 1 1 263 79M284 74A7 7 0 1 1 283 73"/><path d="M132 92V66M132 92A7 7 0 1 1 131 91"/></g>
           <g class="zz" fill="currentColor"><path d="M264 152H282L270 168H284V174H258L271 158H264Z"/><path d="M264 106H292L272 132H294V140H258L278 114H264Z"/><path d="M250 48H286L260 82H288V92H242L268 58H250Z"/></g>
           <g class="guy">
@@ -57,33 +61,19 @@
             <g class="open"><g class="lid" fill="#131312"><circle cx="172" cy="171" r="7"/><circle cx="236" cy="171" r="7"/></g></g>
             <path class="shut" d="M157 171Q168 180 179 171M221 171Q232 180 243 171" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/>
           </g>
-          <g class="desk"><path d="M138 196H262A8 8 0 0 1 270 204V250H130V204A8 8 0 0 1 138 196Z" fill="#46567c"/><path d="M112 246H288" stroke="#a9c4b1" stroke-width="10" stroke-linecap="round"/><circle cx="200" cy="223" r="7" fill="#e98f58"/></g>
-      </svg>
-      <div>
-        <p class="ask">I have <select class="ahead" aria-label="Time ahead"></select>, until <input type="time" class="end" aria-label="Stop at" required>, in rounds of about <select class="want" aria-label="Length of a round"></select></p>
-        <p class="state" aria-live="polite"></p>
-        <p class="dots" role="img"></p>
-        <p class="act"><button class="ln go" type="button"></button> <button class="skip" type="button"></button> <button class="quit" type="button">Stop</button></p>
-        <p class="note" role="status"></p>
-      </div>
+      </svg><b></b><b></b></time>
+    <form class="setup">
+      <label>I stop at <input type="time" class="end" required></label>
+      <button class="ln">OK, go</button>
+      <p class="note" role="status"></p>
+    </form>
+    <div class="now" role="group" aria-label="Now">
+      <button type="button" data-k="focus">Focus</button>
+      <button type="button" data-k="rest">Rest</button>
+      <button type="button" data-k="stop">Stop <span class="at"></span></button>
     </div>
   </main>
-  <footer>
-    <div class="play"><button type="button" class="pp" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="i-play" d="M18 13L36 24L18 35Z"/><path class="i-pause" d="M17 14V34M31 14V34"/></svg></button><button type="button" class="name" aria-haspopup="dialog"></button></div>
-    <div class="words"><button type="button" class="next" aria-label="Next quote"><span class="line"></span> <span class="who"></span></button><button type="button" class="new" aria-label="Quotes" aria-haspopup="dialog">+</button></div>
-  </footer>
 </div>
-<dialog class="music" aria-label="Music">
-  <ul class="tracks"></ul>
-  <label class="add"><input type="file" accept="audio/*,.mp3" multiple>+ Add music</label>
-  <label>Music <input type="range" class="vm" min="0" max="100"></label>
-  <label>Bell <input type="range" class="vb" min="0" max="100"></label>
-  <div class="keys"><button type="button" class="ring">Test the bell</button><button type="button" class="x">Close</button></div>
-</dialog>
-<dialog class="quotes" aria-label="Quotes">
-  <form><textarea rows="3" maxlength="160" placeholder="Your quote" aria-label="Your quote" required></textarea><input type="text" maxlength="60" placeholder="Who said it" aria-label="Who said it"><div class="keys"><button>Add</button><button type="button" class="x">Close</button></div></form>
-  <button type="button" class="del">Remove the quote on screen</button>
-</dialog>
 <audio loop preload="metadata"></audio>
 <script src="/timer/plan.js?v=1"></script>
 <script src="/timer/timer.js?v=1"></script>
