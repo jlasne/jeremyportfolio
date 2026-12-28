@@ -1,4 +1,5 @@
 /* /timer. A clock, a session cut in rounds by plan.js, music and a bell. What is left is never shown.
+   Sleep mode: a breath to follow, music that fades, a black screen with no hour, and a soft bell in the morning.
    The music stays in this browser, unless its owner opens the private storage with a code. */
 (function () {
   var doc = document, root = doc.documentElement, body = doc.body, q = function (s) { return doc.querySelector(s); }, MIN = 6e4;
@@ -25,19 +26,19 @@
 
   /* ---- the setup: one hour, the one to stop at. It opens on the quarter that is about 2 hours away ---- */
   var LOW = 25, HIGH = 600, WANT = 50, end = q(".end"), mine = false;
-  function offer() { if (!S && !mine && doc.activeElement !== end) end.value = hour(Math.ceil((Date.now() + 112 * MIN) / (15 * MIN)) * 15 * MIN); }
+  function offer() { if (mode === "sleep") return tip(); if (!S && !mine && doc.activeElement !== end) end.value = hour(Math.ceil((Date.now() + 112 * MIN) / (15 * MIN)) * 15 * MIN); }
   function note(t) { q(".note").textContent = t; }
-  end.addEventListener("input", function () { mine = true; note(""); });
+  end.addEventListener("input", function () { mine = true; note(""); if (mode === "sleep") { put("wake", end.value); tip(); } });
   q(".setup").addEventListener("submit", function (e) {
     e.preventDefault(); var p = end.value.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
-    var m = (d - Date.now()) / MIN; if (m < LOW) return note("At least 25 minutes from now"); if (m > HIGH) return note("At most 10 hours from now"); note(""); start(+d);
+    var m = (d - Date.now()) / MIN; if (mode === "sleep") return m < 20 ? note("At least 20 minutes from now") : lie(+d); if (m < LOW) return note("At least 25 minutes from now"); if (m > HIGH) return note("At most 10 hours from now"); note(""); start(+d);
   });
 
   /* ---- the session. S: { end, list: [{ k, at }], i, from }, "at" is the moment a part ends ---- */
   var S = get("run", null), over = false;
   if (S && (!S.list || S.end < Date.now())) S = null;
   function lay(from, parts) { var t = from; return parts.map(function (p) { t += p.d * MIN; return { k: p.k, at: t }; }); }
-  function kind() { return S ? S.list[S.i].k : over ? "done" : "idle"; }
+  function kind() { return N ? N.k : S ? S.list[S.i].k : over ? "done" : "idle"; }
   function save() { put("run", S); }
   function start(to) { var now = Date.now(); over = false; S = { end: to, i: 0, from: now, list: lay(now, rhythm.plan((to - now) / MIN, WANT)) }; save(); sound(); play(true); paint(); }
   function stop(done) { S = null; mine = false; over = !!done; save(); hush(); play(false); paint(); offer(); }
@@ -46,7 +47,7 @@
   function finish() { stop(true); bell("done"); }
   function enter() { var k = kind(); play(false); paint(); bell(k); }
   function check() {
-    face(); loop(); if (!S) return; var n = 0;
+    face(); loop(); if (N) return dark(); if (!S) return; var n = 0;
     while (S && Date.now() >= S.list[S.i].at && n++ < 99) turn();
     if (S && n) enter();
   }
@@ -60,9 +61,52 @@
   q(".when").addEventListener("click", function () { if (S) { road(); ahead.showModal(); } });
   ahead.addEventListener("click", function () { ahead.close(); });
   function paint() {
-    var k = kind(); body.setAttribute("data-s", k); doc.title = (S ? k[0].toUpperCase() + k.slice(1) : "Timer") + " · Jeremy Lasne"; awake(); if (!S) return ahead.close(); if (ahead.open) road();
+    var k = kind(); body.setAttribute("data-s", k); doc.title = (N ? "Good night" : S ? k[0].toUpperCase() + k.slice(1) : mode === "sleep" ? "Sleep" : "Timer") + " · Jeremy Lasne"; awake(); if (!S) return ahead.close(); if (ahead.open) road();
     var d = new Date(S.end); q(".at").textContent = hour(S.end) + ", " + d.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); doc.querySelectorAll(".part").forEach(function (b) { b.setAttribute("aria-current", b.dataset.k === k); });
   }
+
+  /* ---- sleep mode. N: { k, wake, from, calm, quiet, edge, seen }
+     breathe: a breath to follow, until "calm". fall: the music, until "quiet". night: nothing.
+     awake: somebody touched the screen. morning: the bell. The hour is never shown before the morning ---- */
+  var N = get("night", null), mode = "work", DAWN = 10 * MIN;
+  if (N && (!N.wake || N.wake < Date.now())) N = null;
+  /* a length drawn on a bell curve, never outside a..b */
+  function draw(m, s, a, b) { return Math.min(b, Math.max(a, m + s * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()))) * MIN; }
+  function tone(d) { root.setAttribute("data-theme", d ? "dark" : "light"); }
+  function set(m) {
+    mode = m; mine = false; body.setAttribute("data-m", m); doc.querySelectorAll(".mode button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === m); });
+    q(".what").textContent = m === "sleep" ? "I wake up at" : "I stop at"; q(".go").textContent = m === "sleep" ? "Good night" : "OK, go"; note("");
+    if (m === "sleep") { tone(true); end.value = get("wake", "07:00"); tip(); }
+    else { var t = null, h = new Date().getHours(); try { t = localStorage.getItem("theme"); } catch (e) {} tone(t === "dark" || (t !== "light" && (h >= 19 || h < 7))); offer(); }
+  }
+  doc.querySelectorAll(".mode button").forEach(function (b) { b.addEventListener("click", function () { over = false; set(b.dataset.m); paint(); }); });
+  /* the bedtime that leaves 8 hours, as long as it is ahead */
+  function tip() { if (N || !end.value) return; var p = end.value.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1); var bed = d - 480 * MIN; note(bed > Date.now() ? "8 hours if you sleep by " + hour(bed) : ""); }
+  function lie(to) {
+    var now = Date.now(), all = to - now; over = false; note("");
+    N = { k: "breathe", wake: to, calm: now + Math.min(draw(4, .6, 3, 5), all / 6), edge: Math.min(draw(50, 8, 30, 70), all / 4) }; N.quiet = Math.min(N.calm + draw(27.5, 6, 15, 40), to - DAWN);
+    q(".music").hidden = true; q(".menu").setAttribute("aria-expanded", false); sound(); play(true); if (doc.activeElement) doc.activeElement.blur();
+    if (root.requestFullscreen) try { root.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {}
+    go("breathe");
+  }
+  function go(k) { N.k = k; N.seen = Date.now(); put("night", N); if (k === "breathe") q(".second").textContent = "Skip"; paint(); dark(); }
+  /* twice a second: what has to end ends, and the last ten minutes bring the light */
+  function dark() {
+    var now = Date.now(), left = N.quiet - now, x = Math.max(0, Math.min(1, 1 - (N.wake - now) / DAWN));
+    root.style.setProperty("--bg", "rgb(" + [243, 205, 140].map(function (c) { return Math.round(c * x * x); }) + ")");
+    if (now >= N.wake) { if (!rings) { N.k = "morning"; paint(); bell("wake"); } return; }
+    if (N.quiet) { if (left <= 0) { N.quiet = 0; wish = false; clearInterval(fade); song.pause(); if (N.k === "fall") return go("night"); put("night", N); } else if (left < MIN) { clearInterval(fade); song.volume = level() * left / MIN; } }
+    if (N.k === "breathe" && now >= N.calm) go("fall"); else if (N.k === "awake" && now > N.seen + 3e4) go(N.quiet ? "fall" : "night");
+  }
+  /* a touch at night. Far from the hour set: back to sleep, with new music. Close to it: you can get up. "edge" is drawn once a night */
+  function near() { return N.wake - Date.now() < N.edge; }
+  function wakes() { var up = near(); q(".can").hidden = !up; q(".first").textContent = up ? "I\u2019m up" : "Go back to sleep"; q(".second").textContent = up ? "Go back to sleep" : "End the night"; go("awake"); }
+  function back() { var now = Date.now(); N.quiet = Math.min(now + draw(27.5, 6, 15, 40), N.wake - DAWN); if (N.quiet - now > MIN) play(true); else N.quiet = 0; go(N.quiet ? "fall" : "night"); }
+  function rise() { var day = N.k === "morning" || near(); N = null; put("night", null); hush(); play(false); root.style.removeProperty("--bg"); if (doc.fullscreenElement) doc.exitFullscreen().catch(function () {}); over = day; set(day ? "work" : "sleep"); paint(); }
+  doc.addEventListener("click", function (e) { if (!N || rings || e.target.closest("button")) return; if (N.k === "fall" || N.k === "night") wakes(); });
+  addEventListener("keydown", function (e) { if (N && !rings && (N.k === "fall" || N.k === "night") && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); wakes(); q(".first").focus(); } });
+  q(".first").addEventListener("click", function () { if (!N) return; if (near()) rise(); else back(); });
+  q(".second").addEventListener("click", function () { if (!N) return; if (N.k === "breathe") go("fall"); else if (near()) back(); else rise(); });
 
   /* ---- the bell: a few soft notes ---- */
   var ac = null, out, late = [], vb = get("bell", 70), hum;
@@ -78,22 +122,22 @@
   /* a soft note: it swells in 40 ms, then fades on its own. No sharp strike, almost no high sound */
   function bar(f, t, v) { [[1, 1, 2.6], [2, .16, 1.4], [3, .04, .8]].forEach(function (p) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .04); g.gain.setTargetAtTime(0, t + .04, p[2] / 5); o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + .3); late.push(o); }); }
   /* the alarm: a phrase that comes back every 3.2 s until "Snooze". It starts soft and is at full volume on the 4th */
-  var TUNE = { rest: [784, 659, 523], focus: [523, 659, 784], done: [523, 659, 784, 1047] }, SAY = { rest: "Time to rest", focus: "Back to work", done: "Done. Well worked" }, box = q(".alarm"), rings = null;
+  var TUNE = { rest: [784, 659, 523], focus: [523, 659, 784], done: [523, 659, 784, 1047], wake: [392, 494, 587, 784] }, SAY = { rest: "Time to rest", focus: "Back to work", done: "Done. Well worked", wake: "Good morning" }, box = q(".alarm"), rings = null;
   function phrase(k, t, v) { TUNE[k].forEach(function (f, i) { bar(f, t + i * .36, v); }); }
-  function loud() { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(vb / 100, 1.6), ac.currentTime); }
+  function loud() { var v = N ? Math.max(vb, 45) : vb; out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(v / 100, 1.6), ac.currentTime); }
   function bell(k) {
-    sound(); hush(); rings = { k: k, n: 0, at: 0 }; q(".alarm-say").textContent = SAY[k]; if (!box.open) box.showModal(); q(".snooze").focus(); doc.title = SAY[k] + " \u00b7 Timer"; loop();
+    sound(); hush(); rings = { k: k, n: 0, at: 0 }; q(".alarm-say").textContent = SAY[k]; box.setAttribute("data-k", k); q(".snooze").textContent = k === "wake" ? "I\u2019m up" : "Snooze"; if (!box.open) box.showModal(); q(".snooze").focus(); doc.title = SAY[k] + " \u00b7 Timer"; loop();
   }
   function loop() {
     if (!rings || !ac) return; if (ac.state !== "running") ac.resume(); if (ac.currentTime < rings.at - .9) return;
-    if (!rings.n) loud(); var t = Math.max(rings.at, ac.currentTime + .08); phrase(rings.k, t, Math.min(.6, .24 + rings.n++ * .12)); rings.at = t + 3.2; late = late.slice(-36);
-    if (navigator.vibrate) try { navigator.vibrate([200, 200, 200]); } catch (e) {}
+    if (!rings.n) loud(); var t = Math.max(rings.at, ac.currentTime + .08); phrase(rings.k, t, rings.k === "wake" ? Math.min(.6, .04 + rings.n++ * .035) : Math.min(.6, .24 + rings.n++ * .12)); /* in the morning, 50 s to reach full volume */ rings.at = t + 3.2; late = late.slice(-36);
+    if (navigator.vibrate && (rings.k !== "wake" || rings.n > 6)) try { navigator.vibrate([200, 200, 200]); } catch (e) {}
   }
   function hush() { rings = null; late.forEach(function (o) { try { o.stop(); } catch (e) {} }); late = []; if (box.open) box.close(); }
   /* one tap, or Space, Enter, Escape: silence, and the music comes in if it is time to work */
-  function snooze() { if (!rings) return; hush(); paint(); if (S) play(kind() === "focus"); }
+  function snooze() { if (!rings) return; if (N) return rise(); hush(); paint(); if (S) play(kind() === "focus"); }
   q(".snooze").addEventListener("click", snooze); box.addEventListener("cancel", function (e) { e.preventDefault(); snooze(); });
-  addEventListener("pointerdown", function () { if (S || rings) sound(); if (S && !rings && kind() === "focus" && song.paused && blocked) play(true); }, true);
+  addEventListener("pointerdown", function () { if (S || N || rings) sound(); if (S && !rings && kind() === "focus" && song.paused && blocked) play(true); }, true);
   q(".vb").value = vb; q(".vb").addEventListener("input", function () { vb = +this.value; put("bell", vb); }); q(".vb").addEventListener("change", function () { sound(); if (ac && !rings) { loud(); phrase("focus", ac.currentTime + .08, .6); } }); q(".ring").addEventListener("click", function () { bell(S ? kind() : "focus"); });
 
   /* ---- the music: files kept in this browser ---- */
@@ -175,10 +219,12 @@
   /* ---- keep time ---- */
   /* the screen stays on during a session */
   var lock = null;
-  function awake() { if (!navigator.wakeLock) return; if (S && !doc.hidden) { if (!lock) { lock = navigator.wakeLock.request("screen"); lock.catch(function () { lock = null; }); } } else if (lock) { lock.then(function (l) { l.release(); }, function () {}); lock = null; } }
+  function awake() { if (!navigator.wakeLock) return; if ((S || N) && !doc.hidden) { if (!lock) { lock = navigator.wakeLock.request("screen"); lock.catch(function () { lock = null; }); } } else if (lock) { lock.then(function (l) { l.release(); }, function () {}); lock = null; } }
   doc.addEventListener("visibilitychange", function () { lock = null; awake(); check(); });
   /* a worker counts, since a page at the back is slowed down */
   try { new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},500)"], { type: "text/javascript" }))).onmessage = check; } catch (e) { setInterval(check, 500); }
-  addEventListener("beforeunload", function (e) { if (S) e.preventDefault(); });
+  addEventListener("beforeunload", function (e) { if (S || N) e.preventDefault(); });
+  /* from 9 pm to 5 am the page opens on sleep, and so does /timer/#sleep. A night that was reloaded waits for a touch: without it the browser keeps the bell silent */
+  var h0 = new Date().getHours(); if (N) { S = null; set("sleep"); wakes(); } else set(!S && (location.hash === "#sleep" || h0 >= 21 || h0 < 5) ? "sleep" : "work");
   paint(); check(); offer();
 })();

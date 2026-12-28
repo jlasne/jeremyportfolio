@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
-<link rel="stylesheet" href="/timer/timer.css?v=4">
+<link rel="stylesheet" href="/timer/timer.css?v=5">
 </head>
 <body data-s="idle">
 <div class="page">
@@ -62,6 +62,7 @@
             <path class="leg" d="M176 226V243"/><path class="leg tap" d="M224 226V243"/>
             <rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/>
             <g class="phones" fill="none"><path d="M140 166C136 88 264 88 260 166" stroke="#e98f58" stroke-width="10"/><rect x="127" y="152" width="22" height="40" rx="10" fill="#e98f58"/><rect x="251" y="152" width="22" height="40" rx="10" fill="#e98f58"/></g>
+            <g class="cap"><path d="M152 126C160 98 200 88 232 104C246 111 252 120 254 128Z" fill="#7fa08c"/><path d="M170 106C146 98 122 112 120 142C134 130 148 126 166 126Z" fill="#7fa08c"/><circle cx="119" cy="147" r="12" fill="#f3cd8c"/><rect x="138" y="114" width="124" height="21" rx="10.5" fill="#f3cd8c"/></g>
             <g class="specs" stroke="#e98f58" stroke-width="6" fill="#f3cd8c"><path d="M189 163Q200 157 211 163" fill="none"/><circle cx="168" cy="169" r="23"/><circle cx="232" cy="169" r="23"/></g>
             <g class="open"><g class="look"><g class="lid" fill="#131312"><circle cx="168" cy="169" r="8.5"/><circle cx="232" cy="169" r="8.5"/></g></g></g>
             <path class="shut" d="M156 169Q168 179 180 169M220 169Q232 179 244 169" fill="none" stroke="#131312" stroke-width="6" stroke-linecap="round"/>
@@ -73,6 +74,7 @@
             <path class="arm" d="M150 196L124 172"/><path class="arm r" d="M250 196L276 172"/>
             <path class="leg" d="M176 226V243"/><path class="leg tap" d="M224 226V243"/>
             <rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/>
+            <g class="cap"><path d="M152 126C160 98 200 88 232 104C246 111 252 120 254 128Z" fill="#7fa08c"/><path d="M170 106C146 98 122 112 120 142C134 130 148 126 166 126Z" fill="#7fa08c"/><circle cx="119" cy="147" r="12" fill="#f3cd8c"/><rect x="138" y="114" width="124" height="21" rx="10.5" fill="#f3cd8c"/></g>
             <g class="specs" stroke="#e98f58" stroke-width="6" fill="#f3cd8c"><path d="M189 163Q200 157 211 163" fill="none"/><circle cx="168" cy="169" r="23"/><circle cx="232" cy="169" r="23"/></g>
             <g class="open"><g class="look"><g class="lid" fill="#131312"><circle cx="168" cy="169" r="8.5"/><circle cx="232" cy="169" r="8.5"/></g></g></g>
             <path class="shut" d="M156 169Q168 179 180 169M220 169Q232 179 244 169" fill="none" stroke="#131312" stroke-width="6" stroke-linecap="round"/>
@@ -82,13 +84,20 @@
         </g></g>
       </svg><b></b><b></b></time>
     <form class="setup">
-      <label>I stop at <input type="time" class="end" required></label>
-      <button class="ln">OK, go</button>
+      <p class="mode" role="group" aria-label="Mode"><button type="button" data-m="work" aria-pressed="true">Work<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button> <button type="button" data-m="sleep" aria-pressed="false">Sleep<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button></p>
+      <label><span class="what">I stop at</span> <input type="time" class="end" required></label>
+      <button class="ln go">OK, go</button>
       <p class="note" role="status"></p>
     </form>
     <div class="now" role="group" aria-label="Now">
       <p class="two"><span class="part" data-k="focus">Focus<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></span> <span class="part" data-k="rest">Rest<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></span></p>
       <p class="off"><button type="button" class="stop">Stop now</button> / <button type="button" class="when" aria-haspopup="dialog">stops automatically at <span class="at"></span></button></p>
+    </div>
+    <div class="night" role="group" aria-label="Night">
+      <p class="breath"><span class="in">Breathe in</span><span class="out">Breathe out</span></p>
+      <p class="can">You can get up</p>
+      <button type="button" class="ln first"></button>
+      <button type="button" class="second"></button>
     </div>
   </main>
 </div>
@@ -96,6 +105,6 @@
 <dialog class="alarm" aria-labelledby="say"><p class="alarm-say" id="say" role="alert"></p><button type="button" class="snooze">Snooze</button></dialog>
 <audio loop preload="metadata"></audio>
 <script src="/timer/plan.js?v=2"></script>
-<script src="/timer/timer.js?v=5"></script>
+<script src="/timer/timer.js?v=6"></script>
 </body>
 </html>
