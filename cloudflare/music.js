@@ -50,7 +50,7 @@ export async function music(request, env) {
 
 // Every try is written down before the code is looked at. The write only goes through if nobody
 // wrote in between, so a burst of tries at the same moment cannot slip past the count.
-async function counted(env) {
+export async function counted(env) {
   const hour = Math.floor(Date.now() / 3600000);
   for (let i = 0; i < 3; i++) {
     const o = await env.MUSIC.get("tries"), was = o ? await o.json().catch(() => ({})) : {}, n = was.hour === hour ? was.n : 0;

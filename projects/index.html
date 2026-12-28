@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projects · Jeremy Lasne</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+  /* same theme as the home page */
+  (function () {
+    var t = null, h = new Date().getHours(), d = document.documentElement;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    d.setAttribute("data-theme", t === "dark" || (t !== "light" && (h >= 19 || h < 7)) ? "dark" : "light");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
+<style>
+  :root, [data-theme="light"] { --bg: #f3f2ee; --fg: #131312; --muted: #62615c; --acc: #e2864f; --guy: #1f2c4a; --ours: #7fa08c; --theirs: #f0c477; --edge: rgba(19, 19, 18, .1); }
+  [data-theme="dark"] { --bg: #0c0e13; --fg: #efeeea; --muted: #9a9ca3; --acc: #ef9a66; --guy: #f3f2ee; --ours: #7fa08c; --theirs: #f3cd8c; --edge: rgba(255, 255, 255, .16); }
+  :root { --sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --brush: "Caveat Brush", var(--sans); --out: cubic-bezier(.22, 1, .36, 1);
+    --m: 20px; --bar: 64px; --in: calc(100vw - var(--sw, 0px) - 2 * var(--m) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    --f: calc(var(--in) / 3.66); --node: 64px; --t: 15px; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 500 var(--t)/1.25 var(--sans); letter-spacing: -.012em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; } h1, h2, p, ul { margin: 0; padding: 0; list-style: none; font-size: 1em; }
+  button, input { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; border-radius: 0; } button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; } ::selection { background: var(--acc); color: #131312; }
+  .page { display: flex; flex-direction: column; min-height: 100svh; padding: env(safe-area-inset-top, 0) calc(var(--m) + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0) calc(var(--m) + env(safe-area-inset-left, 0px)); }
+  .top { display: flex; justify-content: space-between; align-items: center; height: var(--bar); font: 400 21px/1.3 var(--brush); letter-spacing: 0; }
+  .top a, .theme { display: flex; align-items: center; min-height: 44px; } .theme { width: 44px; margin-right: -7px; justify-content: center; } .theme svg { width: 30px; height: 30px; overflow: visible; }
+  :root:not([data-theme="dark"]) .sun, :root[data-theme="dark"] .moon { display: none; }
+  main { flex: 1; display: flex; flex-direction: column; }
+
+  /* the word, with the glasses on its "o" and its "e" */
+  .words { position: relative; width: 3.655em; margin-left: -.05em; font-size: var(--f); display: flow-root; isolation: isolate; background: var(--bg); }
+  h1 { margin: -.077em 0 0; font-size: 1em; line-height: .98; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+  .specs { position: absolute; left: 0; top: .06em; width: 3.655em; height: .9em; overflow: visible; pointer-events: none; }
+  .specs g { transform-box: view-box; transform-origin: 1648px 453px; } .specs.lens { mix-blend-mode: difference; fill: #fff; } .specs.rim { fill: none; stroke: var(--acc); stroke-width: 56; }
+
+  /* the door */
+  .door { display: flex; align-items: center; gap: 22px; margin: auto 0; padding: 24px 0 12vh; }
+  .bud { flex: none; width: clamp(110px, 24vw, 230px); height: auto; overflow: visible; }
+  .door label { display: block; font: 400 clamp(26px, 4vw, 54px)/1 var(--brush); letter-spacing: 0; }
+  .door div { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+  .door input { width: 6em; min-height: 52px; font-size: clamp(20px, 2vw, 28px); font-weight: 600; background: linear-gradient(var(--acc), var(--acc)) 0 100% / 100% 2px no-repeat; } .door input:focus-visible { outline: 0; background-size: 100% 4px; }
+  .door button { min-height: 52px; padding: 0 24px; border-radius: 26px; background: var(--acc); color: #131312; font: 400 24px/1 var(--brush); letter-spacing: 0; }
+  .door p { min-height: 1.3em; margin-top: 10px; color: var(--muted); }
+  .door.no .bud { animation: no .4s; }
+
+  /* the tree */
+  .tree { position: relative; flex: 1; margin-top: 22px; --gx: 14px; }
+  .tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tree path { fill: none; stroke: var(--ours); stroke-linecap: round; } .tree path.them { stroke: var(--theirs); } .tree .coin { fill: var(--acc); stroke: var(--bg); stroke-width: 2.5; }
+  .node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: max-content; justify-self: center; text-align: center; }
+  .node i { display: grid; place-items: center; width: var(--node); height: var(--node); border-radius: 24%; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 1px var(--edge); font: 400 calc(var(--node) * .5)/1 var(--brush); }
+  .node i.who { border-radius: 50%; background: #1f2c4a; color: #f3cd8c; } .node img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .node b { margin-top: 7px; padding: 1px 6px; font-weight: 700; white-space: nowrap; background: var(--bg); border-radius: 6px; }
+  .share { position: absolute; z-index: 2; transform: translate(-50%, -50%); padding: 2px 7px; text-align: center; white-space: nowrap; background: var(--bg); border-radius: 10px; font: 400 26px/1 var(--brush); letter-spacing: 0; }
+  .share small { display: block; margin-top: 3px; font: 600 12px/1.2 var(--sans); letter-spacing: -.01em; color: var(--muted); }
+  .owners { display: flex; justify-content: space-between; align-items: flex-start; } .owners .node { width: 96px; } .owners .who { margin-top: calc(var(--node) * .15); } .owners .hub i { width: calc(var(--node) * 1.3); height: calc(var(--node) * 1.3); }
+  /* a phone: one row a project, the trunk on the left */
+  .rows { display: grid; gap: 26px; margin-top: 44px; } .row { display: grid; grid-template-columns: minmax(0, 1.5fr) var(--w) minmax(0, 1fr) var(--w); align-items: start; padding-left: 10px; --w: 88px; }
+  .row .node:first-of-type { grid-column: 2; } .row .node + .node { grid-column: 4; }
+  .row .node { width: 100%; }
+  @media (max-width: 759px) { .owners .hub i { width: calc(var(--node) * 1.1); height: calc(var(--node) * 1.1); } .owners .who { margin-top: calc(var(--node) * .05); } .owners .node { width: 84px; } .tree > .share { font-size: 22px; } .row .share, .share small { white-space: normal; } .share small { width: 68px; } .share { padding: 2px 4px; } }
+  @media (max-width: 374px) { :root { --node: 52px; --t: 13px; } .tree > .share { font-size: 18px; } .share small { font-size: 11px; width: 62px; } .row { --w: 76px; } .owners .node { width: 82px; } }
+  footer { padding: 26px 0 24px; font-size: 13px; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+
+  .jump, .lid, .key { transform-box: fill-box; transform-origin: 50% 100%; } .lid { transform-origin: 50% 50%; } .key { transform-origin: 0 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .specs g { animation: land .9s var(--out) both, wiggle 6s 1.4s ease-in-out infinite; }
+    .jump { animation: jump 2.8s infinite; } .lid { animation: blink 4.4s infinite; } .key { animation: key 1.4s ease-in-out infinite; }
+    .tree.in .node { animation: pop .6s var(--out) backwards; animation-delay: calc(var(--i) * 80ms); } .tree.in .share { animation: fade .4s calc(var(--i) * 80ms + .5s) backwards; } .tree.in path { animation: draw .9s calc(var(--i) * 80ms + .15s) var(--out) backwards; }
+    .theme svg g { animation: 3.6s infinite both; transform-origin: 60px 60px; } .theme .s-ray { animation-name: ray; animation-timing-function: linear; } .theme .s-all { animation-name: sway; } .theme .s-gls { animation-name: lift; } .theme .m-all { animation-name: rock; } .theme .m-star { transform-origin: 88px 32px; animation-name: star; }
+  }
+  @keyframes key { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  @keyframes no { 25%, 75% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } } @keyframes fade { from { opacity: 0; } } @keyframes draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+  @keyframes ray { to { transform: rotate(90deg); } }
+  @keyframes sway { 0%, 50%, 100% { transform: none; } 10% { transform: scale(1.12, .92); } 20% { transform: rotate(-12deg) scale(1.1); } 32% { transform: rotate(12deg) scale(1.1); } 42% { transform: scale(1.06, .96); } }
+  @keyframes lift { 0%, 52%, 92%, 100% { transform: none; } 62%, 80% { transform: translateY(-17px) rotate(-8deg); } 86% { transform: translateY(4px); } }
+  @keyframes rock { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
+  @keyframes star { 0%, 100% { transform: none; } 25% { transform: scale(.45) rotate(45deg); } 50% { transform: scale(1.25) rotate(90deg); } 75% { transform: scale(.6) rotate(135deg); } 99.9% { transform: rotate(180deg); } }
+  @keyframes blink { 0%, 30%, 34%, 55%, 59%, 100% { transform: none; } 32%, 57% { transform: scaleY(.1); } }
+  @keyframes land { from { transform: translate(900px, -700px) rotate(24deg); } }
+  @keyframes wiggle { 0%, 60%, 100% { transform: none; } 66%, 78% { transform: translateY(-34px) rotate(-4deg); } 72%, 84% { transform: translateY(-34px) rotate(4deg); } 91% { transform: translateY(8px); } }
+  @keyframes jump { 0%, 50%, 100% { transform: none; } 8% { transform: scale(1.08, .9); } 24% { transform: translateY(-20px) rotate(-5deg); } 42% { transform: scale(1.08, .9); } }
+  @media (hover: hover) { .top a, .theme svg { transition: transform .35s var(--out); } .top a:hover { transform: rotate(-3deg) scale(1.06); } .theme:hover svg { transform: rotate(14deg) scale(1.1); } }
+  @media (min-width: 600px) { :root { --m: 32px; --bar: 80px; --t: 17px; } }
+  @media (min-width: 900px) { :root { --m: 40px; --bar: 88px; } .top { font-size: clamp(22px, 1.6vw, 32px); } .theme svg { width: clamp(30px, 2.1vw, 42px); height: auto; } }
+  /* wide: the tree spreads, one column a project */
+  @media (min-width: 760px) {
+    :root { --t: clamp(15px, 1.25vw, 24px); --node: clamp(64px, min(6.4vw, 9.6svh), 150px); --f: clamp(84px, min(14vw, 17.5svh), 420px); }
+    .tree { display: flex; flex-direction: column; justify-content: space-between; margin-top: clamp(6px, 1.4svh, 26px); justify-content: flex-start; }
+    .owners { justify-content: center; gap: clamp(90px, 14vw, 300px); } .owners .node { width: calc(var(--node) * 1.7); }
+    .rows { grid-template-columns: repeat(var(--n), 1fr); gap: 0; margin-top: calc(var(--node) * 1.05 + 30px); } .row { display: flex; flex-direction: column; align-items: center; gap: calc(var(--node) * .4 + 32px); padding: 0; }
+    .share { font-size: clamp(26px, 2.4vw, 46px); } .share small { font-size: clamp(12px, .95vw, 18px); }
+    .door { gap: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <a href="/">Jeremy Lasne</a>
+    <button class="theme" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
+        <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
+      </button>
+  </div>
+  <main>
+    <div class="words">
+      <h1>Projects</h1>
+      <svg class="specs lens" viewBox="0 0 3655 900" aria-hidden="true"><g><circle cx="1242" cy="453" r="288"/><circle cx="2054" cy="453" r="288"/></g></svg>
+      <svg class="specs rim" viewBox="0 0 3655 900" aria-hidden="true"><g><path d="M1524 384q124-48 248 0"/><circle cx="1242" cy="453" r="291"/><circle cx="2054" cy="453" r="291"/></g></svg>
+    </div>
+    <!-- no name and no number in this file: they come from the private bucket, with the code (cloudflare/projects.js) -->
+    <form class="door" hidden>
+      <svg class="bud" viewBox="-14 -26 108 104" aria-hidden="true"><g class="jump"><path d="M17 56V72M43 56V72" stroke="var(--guy)" stroke-width="10" stroke-linecap="round"/><rect width="60" height="60" rx="17" fill="var(--guy)"/><path d="M26 25Q30 22 34 25" fill="none" stroke="#e98f58" stroke-width="3.4"/><g fill="#f3cd8c" stroke="#e98f58" stroke-width="3.6"><circle cx="16" cy="27" r="11"/><circle cx="44" cy="27" r="11"/></g><g class="lid" fill="#131312"><circle cx="17" cy="28" r="4"/><circle cx="45" cy="28" r="4"/></g><g class="key"><path d="M58 44L74 28" stroke="var(--guy)" stroke-width="9" stroke-linecap="round"/><path d="M76 24V-4M76 -1H85M76 7H83" fill="none" stroke="#e98f58" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="-13" r="8" fill="none" stroke="#e98f58" stroke-width="6"/></g></g></svg>
+      <span><label for="code">What is the code?</label><div><input id="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="60"><button type="submit">Open</button></div><p role="status"></p></span>
+    </form>
+    <div class="tree" hidden><svg aria-hidden="true"></svg><div class="owners"></div><ul class="rows"></ul></div>
+  </main>
+  <footer>&copy; 2026 Jeremy Lasne</footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, q = function (s) { return document.querySelector(s); }, still = matchMedia("(prefers-reduced-motion: reduce)");
+  function bar() { root.style.setProperty("--sw", innerWidth - root.clientWidth + "px"); } bar(); addEventListener("resize", bar);
+  q(".theme").addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t);
+    try { localStorage.setItem("theme", t); } catch (e) {}
+  });
+
+  var door = q(".door"), tree = q(".tree"), code = q(".door input"), msg = q(".door p"), NS = "http://www.w3.org/2000/svg", links = [], n = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function node(d, who, cls) {
+    var e = el("div", "node " + (cls || "")), i = el("i", who ? "who" : "");
+    if (d.img) { var m = new Image(); m.src = d.img; m.alt = ""; i.appendChild(m); } else i.textContent = d.name[0];
+    e.style.setProperty("--i", n++); e.appendChild(i); e.appendChild(el("b", "", d.name)); return e;
+  }
+  /* a line goes from what is owned to who owns it, as thick as the share */
+  function link(kind, owned, owner, d, says) {
+    var s = el("div", "share"), p = document.createElementNS(NS, "path"), c = null;
+    s.setAttribute("aria-label", says); s.appendChild(document.createTextNode(d.pct + "%")); if (d.extra) s.appendChild(el("small", "", "+ " + d.extra));
+    p.setAttribute("pathLength", 1); p.setAttribute("stroke-width", Math.max(3, d.pct * .13)); if (kind === "partner") p.setAttribute("class", "them");
+    s.style.setProperty("--i", n); p.style.setProperty("--i", n); q(".tree > svg").appendChild(p); tree.appendChild(s);
+    if (!still.matches) { c = document.createElementNS(NS, "circle"); c.setAttribute("class", "coin"); c.setAttribute("r", 6.5); q(".tree > svg").appendChild(c); }
+    links.push({ kind: kind, a: owned.firstChild, b: owner.firstChild, s: s, p: p, c: c });
+  }
+  function show(d) {
+    var top = q(".owners"), rows = q(".rows"), hub = node(d.hub, false, "hub"), ends = d.owners.map(function (o) { return node(o, true); });
+    top.appendChild(ends[0]); top.appendChild(hub); top.appendChild(ends[1]);
+    d.owners.forEach(function (o, i) { link("owner", hub, ends[i], o, o.name + " owns " + o.pct + "% of " + d.hub.name); });
+    rows.style.setProperty("--n", d.projects.length);
+    d.projects.forEach(function (p) {
+      var row = el("li", "row"), a = node(p, false); row.appendChild(a); rows.appendChild(row);
+      link("hub", a, hub, p, d.hub.name + " owns " + p.pct + "% of " + p.name + (p.extra ? ", plus " + p.extra : ""));
+      if (p.partner) { var b = node(p.partner, true); row.appendChild(b); link("partner", a, b, p.partner, p.partner.name + " owns " + p.partner.pct + "% of " + p.name); }
+    });
+    door.hidden = true; tree.hidden = false; tree.classList.add("in"); draw();
+    new ResizeObserver(draw).observe(tree); document.fonts.ready.then(draw);
+    if (!still.matches) requestAnimationFrame(roll);
+  }
+  /* offsets, so an animation under way does not move the lines */
+  function box(e) { var x = e.offsetWidth / 2, y = e.offsetHeight / 2, w = e.offsetWidth, h = e.offsetHeight; while (e && e !== tree) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y, w: w, h: h }; }
+  function draw() {
+    var wide = matchMedia("(min-width: 760px)").matches;
+    links.forEach(function (l) {
+      var a = box(l.a), b = box(l.b), d, x, y;
+      if (l.kind === "owner" || (l.kind === "partner" && !wide)) { d = "M" + a.x + " " + a.y + "L" + b.x + " " + b.y; var s = b.x > a.x ? 1 : -1; x = (a.x + s * a.w / 2 + b.x - s * b.w / 2) / 2; y = (a.y + b.y) / 2; }
+      else if (l.kind === "partner") { d = "M" + a.x + " " + a.y + "L" + b.x + " " + b.y; x = a.x; y = (l.a.parentNode.offsetHeight - a.h / 2 + a.y + b.y - b.h / 2) / 2; }
+      else if (wide) {
+        /* down from the hub, along, then down on the project */
+        var top = a.y - a.h / 2, low = b.y + b.h / 2 + (l.b.parentNode.offsetHeight - b.h), mid = low + (top - low) * .3, r = Math.min(26, Math.abs(a.x - b.x) / 2, mid - low + 10), k = a.x < b.x ? -1 : 1;
+        d = Math.abs(a.x - b.x) < 2 ? "M" + a.x + " " + a.y + "L" + b.x + " " + b.y : "M" + a.x + " " + a.y + "V" + (mid + r) + "Q" + a.x + " " + mid + " " + (a.x - k * r) + " " + mid + "H" + (b.x + k * r) + "Q" + b.x + " " + mid + " " + b.x + " " + (mid - r) + "V" + b.y;
+        x = a.x; y = (mid + top) / 2 + 4;
+      } else {
+        var left = 8, t = b.y + b.h / 2 + (l.b.parentNode.offsetHeight - b.h) + 20, q2 = 18;
+        d = "M" + a.x + " " + a.y + "H" + (left + q2) + "Q" + left + " " + a.y + " " + left + " " + (a.y - q2) + "V" + (t + q2) + "Q" + left + " " + t + " " + (left + q2) + " " + t + "H" + (b.x - q2) + "Q" + b.x + " " + t + " " + b.x + " " + (t - q2) + "V" + b.y;
+        x = (left + a.x - a.w / 2) / 2 + 3; y = a.y;
+      }
+      l.p.setAttribute("d", d); l.s.style.left = x + "px"; l.s.style.top = y + "px"; l.len = l.p.getTotalLength();
+    });
+  }
+  /* a coin rolls to each owner, forever */
+  function roll(t) {
+    links.forEach(function (l, i) { if (!l.c) return; var at = (t / 4200 + i * .13) % 1, e = at < .5 ? 2 * at * at : 1 - 2 * (1 - at) * (1 - at), p = l.p.getPointAtLength(e * l.len); l.c.setAttribute("cx", p.x); l.c.setAttribute("cy", p.y); });
+    requestAnimationFrame(roll);
+  }
+
+  function ask(opt) { return fetch("/projects/tree", opt).then(function (r) { return r.ok ? r.json().then(function (d) { show(d); return 200; }) : r.status; }, function () { return 0; }); }
+  door.addEventListener("submit", function (e) {
+    e.preventDefault(); if (!code.value.trim()) return code.focus();
+    msg.textContent = "Opening..."; door.classList.remove("no");
+    ask({ method: "POST", body: JSON.stringify({ code: code.value }) }).then(function (s) {
+      if (s === 200) return; door.classList.add("no");
+      msg.textContent = s === 403 ? "Wrong code. Try again." : s === 429 ? "20 tries this hour. Come back in an hour." : "The page could not open. Try again."; code.select();
+    });
+  });
+  ask().then(function (s) { if (s !== 200) door.hidden = false; });
+})();
+</script>
+</body>
+</html>
