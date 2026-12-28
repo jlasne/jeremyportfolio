@@ -56,16 +56,24 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 .ln { padding: .12em .5em .16em; border-radius: 2em; background: var(--acc); color: #131312; }
 .note { position: absolute; top: calc(100% + 10px); font: 500 16px/1.3 var(--sans); color: var(--muted); }
 .now { flex-direction: column; align-items: center; gap: .55em; } .now button { min-height: 44px; }
-.two { display: flex; gap: 1.7em; } .two button { position: relative; color: var(--muted); transition: color .3s; } .now [aria-pressed="true"] { color: var(--fg); }
-.off { font-size: max(17px, .46em); color: var(--muted); text-align: center; } .off button { color: var(--fg); text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 2px; text-underline-offset: .2em; } .at { white-space: nowrap; }
+.two { display: flex; gap: 1.7em; } .part { position: relative; color: var(--muted); transition: color .3s; } .now [aria-current="true"] { color: var(--fg); }
+.off { font-size: max(17px, .46em); color: var(--muted); text-align: center; } .off button { min-height: 36px; color: var(--fg); text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 2px; text-underline-offset: .2em; } .off .when { color: inherit; } .at { white-space: nowrap; }
 /* a pen circles the part that runs */
 .ring-o { position: absolute; left: 50%; top: 50%; width: 3.1em; height: 1.705em; margin: -.83em 0 0 -1.55em; overflow: visible; pointer-events: none; fill: none; stroke: var(--acc); stroke-width: 5.5; stroke-linecap: round; opacity: 0; transition: opacity .25s; }
-.ring-o path { stroke-dasharray: 1 1; stroke-dashoffset: 1; } [aria-pressed="true"] .ring-o { opacity: 1; } [aria-pressed="true"] .ring-o path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--out) .1s; }
-@media (prefers-reduced-motion: no-preference) { [aria-pressed="true"] .ring-o { animation: pen 3.2s ease-in-out infinite; } }
+.ring-o path { stroke-dasharray: 1 1; stroke-dashoffset: 1; } [aria-current="true"] .ring-o { opacity: 1; } [aria-current="true"] .ring-o path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--out) .1s; }
+@media (prefers-reduced-motion: no-preference) { [aria-current="true"] .ring-o { animation: pen 3.2s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .ring-o, .ring-o path { transition: none !important; } }
 @keyframes pen { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2deg) scale(1.035); } }
 body[data-s="focus"] .setup, body[data-s="rest"] .setup, body[data-s="idle"] .now, body[data-s="done"] .now { display: none; }
-@media (hover: hover) { .now button:hover { color: var(--fg); } .top a, .theme svg, .ln { transition: transform .35s var(--out); } .top a:hover, .theme:hover svg, .ln:hover { transform: rotate(-3deg) scale(1.06); } }
+@media (hover: hover) { .when:hover { color: var(--fg); } .top a, .theme svg, .ln { transition: transform .35s var(--out); } .top a:hover, .theme:hover svg, .ln:hover { transform: rotate(-3deg) scale(1.06); } }
+
+/* the rounds up to the hour set. Each has the same size: how long they last stays a surprise */
+.ahead { width: min(440px, calc(100vw - 32px)); margin: auto; border: 0; border-radius: 34px; padding: 26px 28px 24px; background: var(--card); color: var(--fg); font: 400 34px/1.15 var(--brush); letter-spacing: 0; } .ahead::backdrop { background: rgba(12, 14, 19, .6); } .ahead:focus { outline: 0; }
+.road { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 9px; margin: 24px 0 22px; padding: 0; list-style: none; }
+.road li, .key i { flex: none; width: 46px; height: 24px; border-radius: 12px; background: var(--acc); } .road .rest, .key .rest { width: 14px; height: 14px; border-radius: 50%; background: #7fa08c; }
+.road .did { opacity: .3; } .road .on { position: relative; margin: 0 9px; } .road .on::after { content: ""; position: absolute; inset: -8px; border: 3px solid var(--fg); border-radius: 22px; }
+.key { display: flex; align-items: center; gap: 8px; font: 500 16px/1.3 var(--sans); color: var(--muted); } .key i { width: 23px; height: 12px; } .key .rest { width: 10px; height: 10px; margin-left: 12px; }
+@media (prefers-reduced-motion: no-preference) { .road .on::after { animation: pen 3.2s ease-in-out infinite; } }
 
 /* the alarm: one sentence, one big button */
 .alarm { width: min(440px, calc(100vw - 32px)); margin: auto; border: 0; border-radius: 34px; padding: 34px 28px 28px; background: #f3cd8c; color: #131312; text-align: center; font: 400 clamp(38px, 10vw, 56px)/1.1 var(--brush); letter-spacing: 0; } .alarm::backdrop { background: rgba(12, 14, 19, .6); }

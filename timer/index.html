@@ -68,14 +68,15 @@
       <p class="note" role="status"></p>
     </form>
     <div class="now" role="group" aria-label="Now">
-      <p class="two"><button type="button" data-k="focus">Focus<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button> <button type="button" data-k="rest">Rest<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button></p>
-      <p class="off"><button type="button" data-k="stop">Stop now</button> <span>/ stops automatically at <span class="at"></span></span></p>
+      <p class="two"><span class="part" data-k="focus">Focus<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></span> <span class="part" data-k="rest">Rest<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></span></p>
+      <p class="off"><button type="button" class="stop">Stop now</button> / <button type="button" class="when" aria-haspopup="dialog">stops automatically at <span class="at"></span></button></p>
     </div>
   </main>
 </div>
+<dialog class="ahead" aria-labelledby="until"><p id="until">Until <span class="until"></span></p><ol class="road"></ol><p class="key"><i class="focus"></i> Focus <i class="rest"></i> Rest</p></dialog>
 <dialog class="alarm" aria-labelledby="say"><p class="alarm-say" id="say" role="alert"></p><button type="button" class="snooze">Snooze</button></dialog>
 <audio loop preload="metadata"></audio>
-<script src="/timer/plan.js?v=1"></script>
-<script src="/timer/timer.js?v=1"></script>
+<script src="/timer/plan.js?v=2"></script>
+<script src="/timer/timer.js?v=2"></script>
 </body>
 </html>

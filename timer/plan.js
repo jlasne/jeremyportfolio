@@ -35,12 +35,5 @@
     for (i = 0; i < n; i++) { list.push({ k: "focus", d: f[i] }); if (i < n - 1) list.push({ k: "rest", d: r[i] }); }
     return list;
   }
-  /* what is left of a session, after a pause or a skip. rest: it starts with a break, earned by "did" minutes of work */
-  function tail(t, want, rest, did, rnd) {
-    rnd = rnd || Math.random; if (!rest) return plan(t, want, rnd);
-    if (t < 10) return [];
-    var b = Math.min(bell(cl(did * RULE.share, 5, 12), RULE.rest[0], RULE.rest[1], rnd), Math.max(RULE.rest[0], t - RULE.focus[0]));
-    return [{ k: "rest", d: b }].concat(plan(t - b, want, rnd));
-  }
-  out.plan = plan; out.tail = tail; out.rounds = rounds; out.RULE = RULE;
+  out.plan = plan; out.rounds = rounds; out.RULE = RULE;
 })(typeof module === "object" ? module.exports : (window.rhythm = {}));

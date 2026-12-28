@@ -41,23 +41,27 @@
   function save() { put("run", S); }
   function start(to) { var now = Date.now(); over = false; S = { end: to, i: 0, from: now, list: lay(now, rhythm.plan((to - now) / MIN, WANT)) }; save(); sound(); play(true); paint(); }
   function stop(done) { S = null; mine = false; over = !!done; save(); hush(); play(false); paint(); offer(); }
-  /* the next part starts now. On time, the plan holds; when it is asked for early, the rest is drawn again up to the same hour */
-  function turn(early) {
-    var now = Date.now(), was = S.list[S.i];
-    if (early) { var tail = lay(now, rhythm.tail((S.end - now) / MIN, WANT, was.k === "focus", (now - S.from) / MIN)); S.list = S.list.slice(0, S.i + 1).concat(tail); }
-    S.i++; if (S.i >= S.list.length) return finish(); S.from = now; save();
-  }
+  /* the hours decide, never a click: a part starts when the one before it ends */
+  function turn() { S.i++; if (S.i >= S.list.length) return finish(); save(); }
   function finish() { stop(true); bell("done"); }
-  function enter(ring) { if (!S) return; var k = kind(); play(k === "focus" && !ring); paint(); if (ring) bell(k); }
+  function enter() { var k = kind(); play(false); paint(); bell(k); }
   function check() {
     face(); loop(); if (!S) return; var n = 0;
-    while (S && Date.now() >= S.list[S.i].at && n++ < 99) turn(false);
-    if (S && n) enter(true);
+    while (S && Date.now() >= S.list[S.i].at && n++ < 99) turn();
+    if (S && n) enter();
   }
-  doc.querySelectorAll(".now button").forEach(function (b) { b.addEventListener("click", function () { var k = b.dataset.k; hush(); if (!S || k === kind()) return; if (k === "stop") return stop(false); sound(); turn(true); enter(false); }); });
+  q(".stop").addEventListener("click", function () { if (S) stop(false); });
+  /* the rounds up to the end: what is done, where you are, what is left. No hour, no length */
+  var ahead = q(".ahead");
+  function road() {
+    var u = q(".road"); u.textContent = ""; q(".until").textContent = hour(S.end);
+    S.list.forEach(function (p, i) { var li = doc.createElement("li"); li.className = p.k + (i < S.i ? " did" : i === S.i ? " on" : ""); li.setAttribute("aria-label", (p.k === "focus" ? "Focus" : "Rest") + (i < S.i ? ", done" : i === S.i ? ", now" : "")); u.append(li); });
+  }
+  q(".when").addEventListener("click", function () { if (S) { road(); ahead.showModal(); } });
+  ahead.addEventListener("click", function () { ahead.close(); });
   function paint() {
-    var k = kind(); body.setAttribute("data-s", k); doc.title = (S ? k[0].toUpperCase() + k.slice(1) : "Timer") + " · Jeremy Lasne"; awake(); if (!S) return;
-    var d = new Date(S.end); q(".at").textContent = hour(S.end) + ", " + d.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); doc.querySelectorAll(".now button").forEach(function (b) { if (b.dataset.k !== "stop") b.setAttribute("aria-pressed", b.dataset.k === k); });
+    var k = kind(); body.setAttribute("data-s", k); doc.title = (S ? k[0].toUpperCase() + k.slice(1) : "Timer") + " · Jeremy Lasne"; awake(); if (!S) return ahead.close(); if (ahead.open) road();
+    var d = new Date(S.end); q(".at").textContent = hour(S.end) + ", " + d.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); doc.querySelectorAll(".part").forEach(function (b) { b.setAttribute("aria-current", b.dataset.k === k); });
   }
 
   /* ---- the bell: a few soft notes ---- */
