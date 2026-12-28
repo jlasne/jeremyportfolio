@@ -1,5 +1,5 @@
 // The private songs of /timer, kept in an R2 bucket (binding MUSIC). Nothing here is public:
-// every answer needs the cookie that the code (secret MUSIC_CODE, 8 characters at least) gives.
+// every answer needs the cookie that the code (secret MUSIC_CODE, 4 characters at least) gives.
 // The code is short, so each address gets 5 tries a minute (binding TRIES).
 //   POST   /timer/music/open        { code }: sets the cookie for a year. DELETE takes it back
 //   GET    /timer/music/            the list
@@ -11,7 +11,7 @@ const BASE = "/timer/music/", YEAR = 31536000, MOST = 50;
 export const isMusic = path => path.startsWith(BASE);
 
 export async function music(request, env) {
-  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 8 || !env.TRIES) return say(503, { error: "closed" });
+  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 4 || !env.TRIES) return say(503, { error: "closed" });
   const url = new URL(request.url), what = url.pathname.slice(BASE.length), method = request.method, pass = await hash(env.MUSIC_CODE);
 
   if (what === "open") {
