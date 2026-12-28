@@ -34,7 +34,7 @@
   <div class="top">
     <a class="me" href="/">Jeremy Lasne</a>
     <nav>
-      <button class="menu" type="button" aria-expanded="false" aria-controls="music">Music<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="music"><span class="name">Music</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
         <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
@@ -68,9 +68,8 @@
       <p class="note" role="status"></p>
     </form>
     <div class="now" role="group" aria-label="Now">
-      <button type="button" data-k="focus">Focus</button>
-      <button type="button" data-k="rest">Rest</button>
-      <button type="button" data-k="stop">Stop <span class="at"></span></button>
+      <p class="two"><button type="button" data-k="focus">Focus<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button> <button type="button" data-k="rest">Rest<svg class="ring-o" viewBox="0 0 200 110" aria-hidden="true"><path pathLength="1" d="M128 9C74 2 14 20 10 56C6 92 62 104 108 101C158 98 193 80 189 50C185 22 132 8 84 15C70 17 58 21 48 26"/></svg></button></p>
+      <p class="off"><button type="button" data-k="stop">Stop now</button> <span>/ stops automatically at <span class="at"></span></span></p>
     </div>
   </main>
 </div>

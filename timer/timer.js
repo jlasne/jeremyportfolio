@@ -57,10 +57,10 @@
   doc.querySelectorAll(".now button").forEach(function (b) { b.addEventListener("click", function () { var k = b.dataset.k; hush(); if (!S || k === kind()) return; if (k === "stop") return stop(false); sound(); turn(true); enter(false); }); });
   function paint() {
     var k = kind(); body.setAttribute("data-s", k); doc.title = (S ? k[0].toUpperCase() + k.slice(1) : "Timer") + " · Jeremy Lasne"; awake(); if (!S) return;
-    q(".at").textContent = hour(S.end); doc.querySelectorAll(".now button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === k); });
+    var d = new Date(S.end); q(".at").textContent = hour(S.end) + ", " + d.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); doc.querySelectorAll(".now button").forEach(function (b) { if (b.dataset.k !== "stop") b.setAttribute("aria-pressed", b.dataset.k === k); });
   }
 
-  /* ---- the bell: small bars struck one after the other. A tap anywhere stops it ---- */
+  /* ---- the bell: a few soft notes. A tap anywhere stops it ---- */
   var ac = null, out, late = [], vb = get("bell", 70), hum;
   function sound() {
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -71,17 +71,18 @@
     }
     if (ac.state !== "running") ac.resume();
   }
-  function bar(f, t, v, len) { [[1, 1], [3.93, .22], [9.2, .06]].forEach(function (p) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len / Math.sqrt(p[0])); o.connect(g); g.connect(out); o.start(t); o.stop(t + len); late.push(o); }); }
-  /* rest: three notes going down, twice. focus: four going up, six times, louder each time. done: a small tune */
-  var TUNE = { rest: [[784, 659, 523], .34, 2, 2.6], focus: [[523, 659, 784, 1047], .17, 6, 2.2], done: [[523, 659, 784, 1047, 784, 1047, 1319], .2, 2, 3.4] };
-  function bell(k) {
-    var u = TUNE[k]; if (!u) return; sound(); if (!ac) return; hush(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(vb / 100, 1.6) * .9, ac.currentTime);
-    for (var n = 0; n < u[2]; n++) u[0].forEach(function (f, i) { bar(f, ac.currentTime + .08 + n * u[3] + i * u[1], k === "focus" ? Math.min(.75, .4 + n * .1) : .5, 1.9); });
-    if (navigator.vibrate) try { navigator.vibrate(k === "focus" ? [300, 150, 300, 150, 300] : [250]); } catch (e) {}
+  /* a soft note: it swells in 40 ms, then fades on its own. No sharp strike, almost no high sound */
+  function bar(f, t, v) { [[1, 1, 2.6], [2, .16, 1.4], [3, .04, .8]].forEach(function (p) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .04); g.gain.setTargetAtTime(0, t + .04, p[2] / 5); o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + .3); late.push(o); }); }
+  /* rest: two notes going down, once. focus: three going up, twice, then once more 20 s later for who left the desk. done: four */
+  var TUNE = { rest: [[523, 392], [0]], focus: [[392, 523, 659], [0, 3.2, 20]], done: [[392, 523, 659, 523], [0]] };
+  function bell(k, test) {
+    var u = TUNE[k]; if (!u) return; sound(); if (!ac) return; hush(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(vb / 100, 1.6) * .55, ac.currentTime);
+    u[1].forEach(function (s) { if (!test || s < 9) u[0].forEach(function (f, i) { bar(f, ac.currentTime + .08 + s + i * .42, .5); }); });
+    if (navigator.vibrate) try { navigator.vibrate(k === "focus" ? [200, 200, 200] : 200); } catch (e) {}
   }
   function hush() { late.forEach(function (o) { try { o.stop(); } catch (e) {} }); late = []; }
   addEventListener("pointerdown", function (e) { if (S) sound(); if (!e.target.closest(".ring, .vb")) hush(); if (S && kind() === "focus" && song.paused && blocked) play(true); }, true);
-  q(".vb").value = vb; q(".vb").addEventListener("input", function () { vb = +this.value; put("bell", vb); }); q(".vb").addEventListener("change", function () { bell("rest"); }); q(".ring").addEventListener("click", function () { bell("focus"); });
+  q(".vb").value = vb; q(".vb").addEventListener("input", function () { vb = +this.value; put("bell", vb); }); q(".vb").addEventListener("change", function () { bell("rest"); }); q(".ring").addEventListener("click", function () { bell("focus", true); });
 
   /* ---- the music: files kept in this browser ---- */
   var song = q("audio"), tracks = [], cur = get("track", 0), vm = get("vol", 50), url = "", loaded = 0, blocked = false, fade = 0, db = null, wish = false;
@@ -98,7 +99,7 @@
     else if (!song.paused) ramp(0, function () { song.pause(); });
   }
   function list() {
-    var u = q(".tracks"); u.textContent = ""; tracks.forEach(function (t) {
+    var u = q(".tracks"), on = tracks.filter(function (t) { return t.id === cur; })[0]; q(".name").textContent = on ? on.name : "Music"; u.textContent = ""; tracks.forEach(function (t) {
       var li = doc.createElement("li"), a = doc.createElement("button"), x = doc.createElement("button"); li.className = t.id === cur ? "on" : ""; a.type = x.type = "button"; a.className = "pick"; a.textContent = a.title = t.name; if (t.id === cur) a.setAttribute("aria-current", "true"); x.className = "out"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + t.name);
       a.addEventListener("click", function () { if (cur === t.id && !song.paused && wish) return play(false); if (cur !== t.id) keep(); cur = t.id; put("track", cur); list(); play(true); });
       x.addEventListener("click", function () { if (!confirm("Remove " + t.name + " from this browser?")) return; if (loaded === t.id) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (o) { return o !== t; }); store("readwrite", function (s) { return s.delete(t.id); }).catch(function () {}); if (cur === t.id) cur = tracks[0] ? tracks[0].id : 0; list(); });
