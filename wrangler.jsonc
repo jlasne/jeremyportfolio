@@ -12,9 +12,11 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
     // The Worker runs first only here: the 2 Convex MCP paths, the 2 Knowledge redirects that carry a query,
-    // and the videos (byte ranges for iPhones). Every other request is a free static file.
-    "run_worker_first": ["/knowledge/mcp/*", "/knowledge/octopus*", "/knowledge/squidgy*", "/*.mp4"]
+    // the private songs of /timer, and the videos (byte ranges for iPhones). Every other request is a free static file.
+    "run_worker_first": ["/knowledge/mcp/*", "/knowledge/octopus*", "/knowledge/squidgy*", "/timer/music/*", "/*.mp4"]
   },
+  // The private songs of /timer. The code that opens them is the secret MUSIC_CODE, set in the dashboard.
+  "r2_buckets": [{ "binding": "MUSIC", "bucket_name": "timer-music" }],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "www.jeremylasne.com/*", "zone_name": "jeremylasne.com" }],

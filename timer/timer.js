@@ -1,5 +1,5 @@
 /* /timer. A clock, a session cut in rounds by plan.js, music and a bell. What is left is never shown.
-   The music stays in this browser: nothing is sent anywhere. */
+   The music stays in this browser, unless its owner opens the private storage with a code. */
 (function () {
   var doc = document, root = doc.documentElement, body = doc.body, q = function (s) { return doc.querySelector(s); }, MIN = 6e4;
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem("timer." + k)); return v === null ? d : v; } catch (e) { return d; } }
@@ -103,7 +103,7 @@
   function store(mode, f) { return new Promise(function (ok, no) { if (!db) return no(); var t = db.transaction("tracks", mode), r = f(t.objectStore("tracks")); t.oncomplete = function () { ok(r.result); }; t.onerror = t.onabort = no; }); }
   function load() {
     var t = tracks.filter(function (t) { return t.id === cur; })[0] || tracks[0]; if (!t) { loaded = 0; song.removeAttribute("src"); return false; } cur = t.id; if (loaded === cur) return true;
-    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(t.file); song.src = url; loaded = cur; var at = get("at." + cur, 0); if (at) song.addEventListener("loadedmetadata", function () { if (at < song.duration - 5) song.currentTime = at; }, { once: true }); return true;
+    if (url) URL.revokeObjectURL(url); url = t.file ? URL.createObjectURL(t.file) : ""; song.src = url || HOME + t.id; loaded = cur; var at = get("at." + cur, 0); if (at) song.addEventListener("loadedmetadata", function () { if (at < song.duration - 5) song.currentTime = at; }, { once: true }); return true;
   }
   function ramp(to, then) { clearInterval(fade); var from = song.volume, n = 0; fade = setInterval(function () { n++; song.volume = Math.max(0, Math.min(1, from + (to - from) * n / 25)); if (n >= 25) { clearInterval(fade); if (then) then(); } }, 60); }
   function play(on) {
@@ -114,7 +114,7 @@
     var u = q(".tracks"), on = tracks.filter(function (t) { return t.id === cur; })[0]; q(".name").textContent = on ? on.name : "Music"; u.textContent = ""; tracks.forEach(function (t) {
       var li = doc.createElement("li"), a = doc.createElement("button"), x = doc.createElement("button"); li.className = t.id === cur ? "on" : ""; a.type = x.type = "button"; a.className = "pick"; a.textContent = a.title = t.name; if (t.id === cur) a.setAttribute("aria-current", "true"); x.className = "out"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + t.name);
       a.addEventListener("click", function () { if (cur === t.id && !song.paused && wish) return play(false); if (cur !== t.id) keep(); cur = t.id; put("track", cur); list(); if (!S || (kind() === "focus" && !rings)) play(true); /* a break stays silent: the song is ready for the next round */ });
-      x.addEventListener("click", function () { if (!confirm("Remove " + t.name + " from this browser?")) return; if (loaded === t.id) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (o) { return o !== t; }); store("readwrite", function (s) { return s.delete(t.id); }).catch(function () {}); if (cur === t.id) cur = tracks[0] ? tracks[0].id : 0; list(); });
+      x.addEventListener("click", function () { if (!confirm("Remove " + t.name + (t.far ? " from every device?" : " from this browser?"))) return; if (t.far) ask("DELETE", t.far); if (loaded === t.id) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (o) { return o !== t; }); store("readwrite", function (s) { return s.delete(t.id); }).catch(function () {}); if (cur === t.id) cur = tracks[0] ? tracks[0].id : 0; list(); });
       li.append(a, x); u.append(li);
     });
   }
@@ -128,15 +128,45 @@
     var files = [].slice.call(this.files), box = this, first = !tracks.length; if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     files.reduce(function (p, f, n) {
       return p.then(function () { return weigh(f); }).then(function (g) {
-        var t = { id: Date.now() + n, name: f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s+/g, " ").trim(), file: f, gain: g }; tracks.push(t); if (!cur || tracks.length === 1) { cur = t.id; put("track", cur); } list();
+        var t = { id: Date.now() + n, size: f.size, name: f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s+/g, " ").trim(), file: f, gain: g }; tracks.push(t); if (!cur || tracks.length === 1) { cur = t.id; put("track", cur); } list();
         return store("readwrite", function (s) { return s.put(t); }).catch(function () { note("Not enough room to keep " + t.name + ": it plays until you close the page"); });
       });
-    }, Promise.resolve()).then(function () { box.value = ""; if (first && S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); });
+    }, Promise.resolve()).then(function () { box.value = ""; if (first && S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); if (mineOn) share(); });
   });
   q(".vm").value = vm; q(".vm").addEventListener("input", function () { vm = +this.value; put("vol", vm); clearInterval(fade); song.volume = level(); });
   q(".menu").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", o); q(".music").hidden = !o; });
-  list(); setInterval(keep, 1e4); addEventListener("pagehide", keep);
-  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {});
+  /* ---- the private storage: the same songs on every device, behind a code ---- */
+  var HOME = "/timer/music/", mineOn = get("mine", false), busy = false, PART = 2e7;
+  function ask(how, path, data) { return fetch(HOME + path, { method: how, body: data === undefined ? undefined : data instanceof Blob ? data : JSON.stringify(data) }).then(function (r) { if (r.status === 401) { mineOn = false; put("mine", false); door(); } if (!r.ok) throw r.status; return r.json(); }); }
+  function tell(t) { q(".sync").textContent = t; }
+  function door() { q(".mine").textContent = mineOn ? "Close my music on this device" : "My music on every device"; q(".code").hidden = true; }
+  q(".mine").addEventListener("click", function () {
+    tell(""); if (!mineOn) { q(".code").hidden = !q(".code").hidden; if (!q(".code").hidden) q(".code input").focus(); return; }
+    ask("DELETE", "open").catch(function () {}); mineOn = false; put("mine", false); tracks.forEach(function (t) { delete t.far; }); if (!tracks.some(function (t) { return t.file && t.id === loaded; })) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (t) { return t.file; }); if (!tracks.some(function (t) { return t.id === cur; })) cur = tracks[0] ? tracks[0].id : 0; door(); list();
+  });
+  q(".code").addEventListener("submit", function (e) {
+    e.preventDefault(); var i = this.querySelector("input"); tell("Opening");
+    ask("POST", "open", { code: i.value }).then(function () { i.value = ""; mineOn = true; put("mine", true); door(); tell(""); return far(); }, function (s) { tell(s === 403 ? "Wrong code" : "The storage is closed for now"); });
+  });
+  /* the list of the storage joins the one of this browser: a song in both shows once, and plays from here */
+  function far() {
+    return ask("GET", "").then(function (a) {
+      a.forEach(function (o) { var t = tracks.filter(function (t) { return t.id === o.id || (t.name === o.name && (t.size || t.file && t.file.size) === o.size); })[0]; if (t) t.far = String(o.id); else tracks.push({ id: o.id, name: o.name, gain: o.gain, size: o.size, far: String(o.id) }); });
+      if (!cur && tracks[0]) { cur = tracks[0].id; put("track", cur); } if (!loaded) load(); list(); body.setAttribute("data-tracks", tracks.length); if (S && !rings && kind() === "focus" && song.paused) play(true); return share();
+    }).catch(function () { if (mineOn) tell("No connection to your music"); });
+  }
+  /* what only this browser has goes up, 20 MB at a time */
+  function share() {
+    var t = tracks.filter(function (t) { return t.file && !t.far; })[0]; if (busy || !mineOn) return; if (!t) return; busy = true;
+    var f = t.file, n = Math.ceil(f.size / PART), id = String(t.id), done = [];
+    return ask("POST", id + "?name=" + encodeURIComponent(t.name) + "&gain=" + (t.gain || 1)).then(function (r) {
+      var p = Promise.resolve(); for (var i = 0; i < n; i++) (function (i) { p = p.then(function () { tell("Copying " + t.name + ", " + Math.round(i / n * 100) + "%"); return again(function () { return ask("PUT", id + "?up=" + encodeURIComponent(r.up) + "&part=" + (i + 1), f.slice(i * PART, (i + 1) * PART)); }, 3); }).then(function (x) { done.push(x); }); })(i);
+      return p.then(function () { return ask("POST", id + "?up=" + encodeURIComponent(r.up), done); });
+    }).then(function () { busy = false; t.far = id; tell("On every device"); return share(); }, function () { busy = false; tell("Copy stopped. Reload the page to try again"); });
+  }
+  function again(f, n) { return f().catch(function (e) { if (n < 2) throw e; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return again(f, n - 1); }); }); }
+  door(); list(); setInterval(keep, 1e4); addEventListener("pagehide", keep);
+  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {}).then(function () { if (mineOn) far(); });
 
   /* ---- keep time ---- */
   /* the screen stays on during a session */

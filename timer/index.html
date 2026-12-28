@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
-<link rel="stylesheet" href="/timer/timer.css?v=2">
+<link rel="stylesheet" href="/timer/timer.css?v=3">
 </head>
 <body data-s="idle">
 <div class="page">
@@ -43,6 +43,9 @@
     <section class="music" id="music" aria-label="Music" hidden>
       <ul class="tracks"></ul>
       <label class="add"><input type="file" accept="audio/*,.mp3" multiple>+ Add music</label>
+      <button type="button" class="mine">My music on every device</button>
+      <form class="code" hidden><input type="password" autocomplete="current-password" placeholder="Code" aria-label="Code" required><button>Open</button></form>
+      <p class="sync" role="status"></p>
       <label class="vol">Music <input type="range" class="vm" min="0" max="100"></label>
       <label class="vol">Bell <input type="range" class="vb" min="0" max="100"></label>
       <button type="button" class="ring">Test the bell</button>
@@ -77,6 +80,6 @@
 <dialog class="alarm" aria-labelledby="say"><p class="alarm-say" id="say" role="alert"></p><button type="button" class="snooze">Snooze</button></dialog>
 <audio loop preload="metadata"></audio>
 <script src="/timer/plan.js?v=2"></script>
-<script src="/timer/timer.js?v=2"></script>
+<script src="/timer/timer.js?v=3"></script>
 </body>
 </html>
