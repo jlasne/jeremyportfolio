@@ -24,7 +24,7 @@
   }
 
   /* ---- the setup: one hour, the one to stop at. It opens on the quarter that is about 2 hours away ---- */
-  var LOW = 25, HIGH = 600, WANT = 40, end = q(".end"), mine = false;
+  var LOW = 25, HIGH = 600, WANT = 50, end = q(".end"), mine = false;
   function offer() { if (!S && !mine && doc.activeElement !== end) end.value = hour(Math.ceil((Date.now() + 112 * MIN) / (15 * MIN)) * 15 * MIN); }
   function note(t) { q(".note").textContent = t; }
   end.addEventListener("input", function () { mine = true; note(""); });
@@ -51,10 +51,10 @@
     if (S && n) enter();
   }
   q(".stop").addEventListener("click", function () { if (S) stop(false); });
-  /* the rounds up to the end: what is done, where you are, what is left. No hour, no length */
+  /* the rounds up to the end: what is done, where you are, what is left. No length */
   var ahead = q(".ahead");
   function road() {
-    var u = q(".road"); u.textContent = ""; q(".until").textContent = hour(S.end);
+    var u = q(".road"); u.textContent = ""; q(".until").textContent = hour(S.end); q(".which").textContent = (kind() === "focus" ? "Focus " : "Rest ") + ((S.i >> 1) + 1) + " of " + (S.list.length + (kind() === "focus" ? 1 : -1)) / 2;
     S.list.forEach(function (p, i) { var li = doc.createElement("li"); li.className = p.k + (i < S.i ? " did" : i === S.i ? " on" : ""); li.setAttribute("aria-label", (p.k === "focus" ? "Focus" : "Rest") + (i < S.i ? ", done" : i === S.i ? ", now" : "")); u.append(li); });
   }
   q(".when").addEventListener("click", function () { if (S) { road(); ahead.showModal(); } });
@@ -113,7 +113,7 @@
   function list() {
     var u = q(".tracks"), on = tracks.filter(function (t) { return t.id === cur; })[0]; q(".name").textContent = on ? on.name : "Music"; u.textContent = ""; tracks.forEach(function (t) {
       var li = doc.createElement("li"), a = doc.createElement("button"), x = doc.createElement("button"); li.className = t.id === cur ? "on" : ""; a.type = x.type = "button"; a.className = "pick"; a.textContent = a.title = t.name; if (t.id === cur) a.setAttribute("aria-current", "true"); x.className = "out"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + t.name);
-      a.addEventListener("click", function () { if (cur === t.id && !song.paused && wish) return play(false); if (cur !== t.id) keep(); cur = t.id; put("track", cur); list(); play(true); });
+      a.addEventListener("click", function () { if (cur === t.id && !song.paused && wish) return play(false); if (cur !== t.id) keep(); cur = t.id; put("track", cur); list(); if (!S || (kind() === "focus" && !rings)) play(true); /* a break stays silent: the song is ready for the next round */ });
       x.addEventListener("click", function () { if (!confirm("Remove " + t.name + " from this browser?")) return; if (loaded === t.id) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (o) { return o !== t; }); store("readwrite", function (s) { return s.delete(t.id); }).catch(function () {}); if (cur === t.id) cur = tracks[0] ? tracks[0].id : 0; list(); });
       li.append(a, x); u.append(li);
     });
