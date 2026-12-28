@@ -48,9 +48,9 @@
     S.i++; if (S.i >= S.list.length) return finish(); S.from = now; save();
   }
   function finish() { stop(true); bell("done"); }
-  function enter(ring) { if (!S) return; var k = kind(); play(k === "focus"); if (ring) bell(k); paint(); }
+  function enter(ring) { if (!S) return; var k = kind(); play(k === "focus" && !ring); paint(); if (ring) bell(k); }
   function check() {
-    face(); if (!S) return; var n = 0;
+    face(); loop(); if (!S) return; var n = 0;
     while (S && Date.now() >= S.list[S.i].at && n++ < 99) turn(false);
     if (S && n) enter(true);
   }
@@ -60,7 +60,7 @@
     var d = new Date(S.end); q(".at").textContent = hour(S.end) + ", " + d.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); doc.querySelectorAll(".now button").forEach(function (b) { if (b.dataset.k !== "stop") b.setAttribute("aria-pressed", b.dataset.k === k); });
   }
 
-  /* ---- the bell: a few soft notes. A tap anywhere stops it ---- */
+  /* ---- the bell: a few soft notes ---- */
   var ac = null, out, late = [], vb = get("bell", 70), hum;
   function sound() {
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -73,16 +73,24 @@
   }
   /* a soft note: it swells in 40 ms, then fades on its own. No sharp strike, almost no high sound */
   function bar(f, t, v) { [[1, 1, 2.6], [2, .16, 1.4], [3, .04, .8]].forEach(function (p) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .04); g.gain.setTargetAtTime(0, t + .04, p[2] / 5); o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + .3); late.push(o); }); }
-  /* rest: two notes going down, once. focus: three going up, twice, then once more 20 s later for who left the desk. done: four */
-  var TUNE = { rest: [[523, 392], [0]], focus: [[392, 523, 659], [0, 3.2, 20]], done: [[392, 523, 659, 523], [0]] };
-  function bell(k, test) {
-    var u = TUNE[k]; if (!u) return; sound(); if (!ac) return; hush(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(vb / 100, 1.6) * .55, ac.currentTime);
-    u[1].forEach(function (s) { if (!test || s < 9) u[0].forEach(function (f, i) { bar(f, ac.currentTime + .08 + s + i * .42, .5); }); });
-    if (navigator.vibrate) try { navigator.vibrate(k === "focus" ? [200, 200, 200] : 200); } catch (e) {}
+  /* the alarm: a phrase that comes back every 3.2 s until "Snooze". It starts soft and is at full volume on the 4th */
+  var TUNE = { rest: [784, 659, 523], focus: [523, 659, 784], done: [523, 659, 784, 1047] }, SAY = { rest: "Time to rest", focus: "Back to work", done: "Done. Well worked" }, box = q(".alarm"), rings = null;
+  function phrase(k, t, v) { TUNE[k].forEach(function (f, i) { bar(f, t + i * .36, v); }); }
+  function loud() { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(Math.pow(vb / 100, 1.6), ac.currentTime); }
+  function bell(k) {
+    sound(); hush(); rings = { k: k, n: 0, at: 0 }; q(".alarm-say").textContent = SAY[k]; if (!box.open) box.showModal(); q(".snooze").focus(); doc.title = SAY[k] + " \u00b7 Timer"; loop();
   }
-  function hush() { late.forEach(function (o) { try { o.stop(); } catch (e) {} }); late = []; }
-  addEventListener("pointerdown", function (e) { if (S) sound(); if (!e.target.closest(".ring, .vb")) hush(); if (S && kind() === "focus" && song.paused && blocked) play(true); }, true);
-  q(".vb").value = vb; q(".vb").addEventListener("input", function () { vb = +this.value; put("bell", vb); }); q(".vb").addEventListener("change", function () { bell("rest"); }); q(".ring").addEventListener("click", function () { bell("focus", true); });
+  function loop() {
+    if (!rings || !ac) return; if (ac.state !== "running") ac.resume(); if (ac.currentTime < rings.at - .9) return;
+    if (!rings.n) loud(); var t = Math.max(rings.at, ac.currentTime + .08); phrase(rings.k, t, Math.min(.6, .24 + rings.n++ * .12)); rings.at = t + 3.2; late = late.slice(-36);
+    if (navigator.vibrate) try { navigator.vibrate([200, 200, 200]); } catch (e) {}
+  }
+  function hush() { rings = null; late.forEach(function (o) { try { o.stop(); } catch (e) {} }); late = []; if (box.open) box.close(); }
+  /* one tap, or Space, Enter, Escape: silence, and the music comes in if it is time to work */
+  function snooze() { if (!rings) return; hush(); paint(); if (S) play(kind() === "focus"); }
+  q(".snooze").addEventListener("click", snooze); box.addEventListener("cancel", function (e) { e.preventDefault(); snooze(); });
+  addEventListener("pointerdown", function () { if (S || rings) sound(); if (S && !rings && kind() === "focus" && song.paused && blocked) play(true); }, true);
+  q(".vb").value = vb; q(".vb").addEventListener("input", function () { vb = +this.value; put("bell", vb); }); q(".vb").addEventListener("change", function () { sound(); if (ac && !rings) { loud(); phrase("focus", ac.currentTime + .08, .6); } }); q(".ring").addEventListener("click", function () { bell(S ? kind() : "focus"); });
 
   /* ---- the music: files kept in this browser ---- */
   var song = q("audio"), tracks = [], cur = get("track", 0), vm = get("vol", 50), url = "", loaded = 0, blocked = false, fade = 0, db = null, wish = false;
@@ -119,12 +127,12 @@
         var t = { id: Date.now() + n, name: f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s+/g, " ").trim(), file: f, gain: g }; tracks.push(t); if (!cur || tracks.length === 1) { cur = t.id; put("track", cur); } list();
         return store("readwrite", function (s) { return s.put(t); }).catch(function () { note("Not enough room to keep " + t.name + ": it plays until you close the page"); });
       });
-    }, Promise.resolve()).then(function () { box.value = ""; if (first && S && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); });
+    }, Promise.resolve()).then(function () { box.value = ""; if (first && S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); });
   });
   q(".vm").value = vm; q(".vm").addEventListener("input", function () { vm = +this.value; put("vol", vm); clearInterval(fade); song.volume = level(); });
   q(".menu").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", o); q(".music").hidden = !o; });
   list(); setInterval(keep, 1e4); addEventListener("pagehide", keep);
-  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {});
+  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {});
 
   /* ---- keep time ---- */
   /* the screen stays on during a session */
