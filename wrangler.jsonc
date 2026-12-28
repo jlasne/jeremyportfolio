@@ -17,6 +17,7 @@
   },
   // The private songs of /timer. The code that opens them is the secret MUSIC_CODE, set in the dashboard.
   "r2_buckets": [{ "binding": "MUSIC", "bucket_name": "timer-music" }],
+  "ratelimits": [{ "name": "TRIES", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "www.jeremylasne.com/*", "zone_name": "jeremylasne.com" }],

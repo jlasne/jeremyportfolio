@@ -145,9 +145,13 @@
     ask("DELETE", "open").catch(function () {}); mineOn = false; put("mine", false); tracks.forEach(function (t) { delete t.far; }); if (!tracks.some(function (t) { return t.file && t.id === loaded; })) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (t) { return t.file; }); if (!tracks.some(function (t) { return t.id === cur; })) cur = tracks[0] ? tracks[0].id : 0; door(); list();
   });
   q(".code").addEventListener("submit", function (e) {
-    e.preventDefault(); var i = this.querySelector("input"); tell("Opening");
-    ask("POST", "open", { code: i.value }).then(function () { i.value = ""; mineOn = true; put("mine", true); door(); tell(""); return far(); }, function (s) { tell(s === 403 ? "Wrong code" : "The storage is closed for now"); });
+    e.preventDefault(); unlock(this.querySelector("input").value);
   });
+  function unlock(code) {
+    tell("Opening"); return ask("POST", "open", { code: code }).then(function () { q(".code input").value = ""; mineOn = true; put("mine", true); door(); tell(""); return far(); }, function (s) { tell(s === 403 ? "Wrong code" : s === 429 ? "Wait a minute, then try again" : "The storage is closed for now"); });
+  }
+  /* the personal link, /timer/#music=code: it opens the storage, then the code leaves the address bar */
+  var key = /^#music=(.+)$/.exec(location.hash); if (key) history.replaceState(null, "", location.pathname);
   /* the list of the storage joins the one of this browser: a song in both shows once, and plays from here */
   function far() {
     return ask("GET", "").then(function (a) {
@@ -166,7 +170,7 @@
   }
   function again(f, n) { return f().catch(function (e) { if (n < 2) throw e; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return again(f, n - 1); }); }); }
   door(); list(); setInterval(keep, 1e4); addEventListener("pagehide", keep);
-  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {}).then(function () { if (mineOn) far(); });
+  if (window.indexedDB) open().then(function (d) { db = d; return store("readonly", function (s) { return s.getAll(); }); }).then(function (a) { tracks = a.concat(tracks); load(); list(); if (S && !rings && kind() === "focus") play(true); body.setAttribute("data-tracks", tracks.length); }).catch(function () {}).then(function () { if (key) unlock(decodeURIComponent(key[1])); else if (mineOn) far(); });
 
   /* ---- keep time ---- */
   /* the screen stays on during a session */

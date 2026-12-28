@@ -1,5 +1,6 @@
 // The private songs of /timer, kept in an R2 bucket (binding MUSIC). Nothing here is public:
-// every answer needs the cookie that the code (secret MUSIC_CODE, 16 characters at least) gives.
+// every answer needs the cookie that the code (secret MUSIC_CODE, 8 characters at least) gives.
+// The code is short, so each address gets 5 tries a minute (binding TRIES).
 //   POST   /timer/music/open        { code }: sets the cookie for a year. DELETE takes it back
 //   GET    /timer/music/            the list
 //   GET    /timer/music/<id>        a song, with byte ranges (iPhones ask for them)
@@ -10,14 +11,16 @@ const BASE = "/timer/music/", YEAR = 31536000, MOST = 50;
 export const isMusic = path => path.startsWith(BASE);
 
 export async function music(request, env) {
-  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 16) return say(503, { error: "closed" });
+  if (!env.MUSIC || !env.MUSIC_CODE || env.MUSIC_CODE.length < 8 || !env.TRIES) return say(503, { error: "closed" });
   const url = new URL(request.url), what = url.pathname.slice(BASE.length), method = request.method, pass = await hash(env.MUSIC_CODE);
 
   if (what === "open") {
     if (method === "DELETE") return say(200, {}, { "set-cookie": cookie("", 0) });
     if (method !== "POST") return say(405, {});
+    const { success } = await env.TRIES.limit({ key: request.headers.get("cf-connecting-ip") || "none" });
+    if (!success) return say(429, { error: "wait" });
     const body = await request.json().catch(() => ({}));
-    if ((await hash(String(body.code || "").trim())) !== pass) return say(403, { error: "code" });
+    if ((await hash(String(body.code || "").trim().toLowerCase())) !== pass) return say(403, { error: "code" });
     return say(200, {}, { "set-cookie": cookie(pass, YEAR) });
   }
   const got = /(?:^|;\s*)music=([0-9a-f]{64})(?:;|$)/.exec(request.headers.get("cookie") || "");
