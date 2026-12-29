@@ -43,8 +43,6 @@ footer { padding: 40px 0 24px; font-size: 13px; letter-spacing: 0; color: var(--
 /* the hero: one word, and what it says today in brush */
 .name { position: relative; display: flow-root; width: fit-content; margin-left: -.0125em; font-size: var(--f); }
 h1 { position: relative; margin: -.077em 0 0; font-size: 1em; line-height: .92; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
-/* the two o's are the plates of a barbell */
-.plates { position: absolute; left: 0; top: 0; width: 3.82em; height: .9em; overflow: visible; }
 .say { padding-top: 14px; font: 400 27px/1.12 var(--brush); letter-spacing: 0; }
 .say p + p { margin-top: .25em; color: var(--muted); }
 
