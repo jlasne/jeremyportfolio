@@ -24,17 +24,15 @@ with the theme switch. `site.css` holds the rules for every page.
 - **`/personal` · Personal.** Wellness (`/wellness`), Workout (`/workout`),
   Knowledge (`/knowledge`) and Claude Portfolio (claudeportfolio.com, "World-Investment
   Management Intelligence."), four cells in two rows
-- **`/workout` · Workout.** My strength program: 3 sessions a week (push,
-  pull, legs), 11 weeks of 1, 3, 5, 7, 9 reps, a light week, then 9 down to 1,
-  to max the pull-up, dip, squat, deadlift, bench and hip thrust. It reads the Gym sessions
-  of the wellness log by calendar week (Monday to Sunday from 19 Oct 2026), plus
-  the top sets I gave by hand in `workout/record.js`; together they give each max. The goal is the total of the
-  6 estimated maxes (Epley, as maximehouel.com/myprogress: weight x (1 + reps / 30),
-  pull-up and dips with my 85 kg body in the load, shown as the weight added).
-  One chart per lift: the theory line for 1 to 10 reps, the actual best at each
-  rep count, and the goals of this week and the next. A goal is the exact theory weight
-  for that week's reps from my max today (to 0.05 kg). The page is read only: I give each week's top sets in a
-  Claude Code chat and they go into `workout/record.js`
+- **`/workout` · Workout.** My 12-week strength program, in the look of the home
+  page: the total and the 3 sessions (pull, push, legs) as 4 colour tiles, the 5 maxes,
+  then 3 lines that unfold (the 12 weeks, mobility and core, stretching). The top sets
+  I give in a Claude Code chat go into `workout/record.js`; each max is the best Epley
+  estimate, weight x (1 + reps / 30), with my 85 kg body in the load of pull-ups and dips
+- **`/workout/v2` · the app after the 12 weeks.** The day first: one line per exercise,
+  its target, easy, right or hard. The road plan, the maxes and the runs unfold. It saves
+  on the phone; `workout/v2/plan.js` holds the lines given in chat. Both pages share
+  `workout/program.js` (lifts, sessions, maths), `scenes.js` (the characters) and `workout.css`
 - `/creators` redirects (308) to creatormatch.app
 
 ### The newsletter
