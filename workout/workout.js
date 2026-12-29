@@ -8,6 +8,7 @@
 
 import { load, today, allSessions, esc, short } from '/wellness/data.js';
 import { exercises, daysBetween, shift } from '/wellness/spec.js';
+import { SCENE } from '/workout/scenes.js';
 import { RECORD, FINAL, WEEK } from '/workout/record.js';
 import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid } from '/workout/program.js';
 
@@ -17,8 +18,6 @@ const WEEKS = [1, 3, 5, 7, 9, 0, 9, 7, 5, 3, 0, 1]; /* 0: a light week (6) or th
 const DELOAD = 11;
 
 const $ = id => document.getElementById(id);
-
-
 
 /* ── the program, read off the log ──────────────────────────────────── */
 
@@ -70,14 +69,14 @@ function goalFor(l, reps) {
 let ctx = { rows: [], week: 1, maxes: {}, theory: [] };
 
 function drawWave() {
-  const top = Math.max(...WEEKS), cur = ctx.week;
+  const top = Math.max(...WEEKS), cur = ctx.week, r0 = WEEKS[cur - 1], left = WEEKS.length - cur;
+  $('sayWeek').textContent = `Week ${cur}: ${left === 0 ? 'the test' : r0 ? `sets of ${r0}` : cur === DELOAD ? 'deload' : 'light'}`;
+  $('sayTest').textContent = left ? `Max test in ${left} week${left > 1 ? 's' : ''}` : 'Max test this week';
+  $('foldWeek').textContent = `Week ${cur}`;
   $('waveChart').innerHTML = WEEKS.map((r, i) => {
-    const w = i + 1, cls = w < cur ? 'past' : w === cur ? 'cur' : '';
-    const h = r === 0 ? 34 : Math.round(r / top * 100);
-    return `<li class="${cls}${r === 0 ? ' light' : ''}" data-tip="Week ${w}: ${r ? repsText(r) + ' per set' : w === DELOAD ? 'deload week: easier, about 60 % of my max' : 'light week'}">
-      <span class="bar-v">${r || (w === DELOAD ? 'D' : 'L')}</span>
-      <span class="bar" style="--h:${h}%"></span>
-      <span class="bar-w">W${w}</span></li>`;
+    const w = i + 1, h = r === 0 ? 22 : Math.round(22 + r / top * 78);
+    return `<li class="${w < cur ? 'past' : w === cur ? 'cur' : ''}" data-tip="Week ${w}: ${r ? repsText(r) + ' per set' : w === DELOAD ? 'deload week: easier, about 60 % of my max' : 'light week'}">
+      <span class="bar" style="--h:${h}%">${r || (w === DELOAD ? 'D' : 'L')}</span>${w}</li>`;
   }).join('');
 }
 
@@ -85,37 +84,41 @@ function drawWave() {
    week before, n and n reps (n: this week's reps) */
 function setsText() {
   const n = WEEKS[ctx.week - 1];
-  if (!n) return ctx.week === DELOAD ? 'Deload week: easier, about 60 % of my max' : 'Light week: about 60 % of my max';
+  if (!n) return 'About 60 % of my max';
   let before = n;
   for (let w = ctx.week - 1; w >= 1; w--) if (WEEKS[w - 1]) { before = WEEKS[w - 1]; break; }
   return `Light load, then ${n}, ${before}, ${n}, ${n} reps`;
 }
+/* the three tiles; a tap opens one session under them */
+let openDay = null;
 function drawDays() {
+  for (const el of document.querySelectorAll('.ses')) {
+    const d = DAY.get(el.dataset.day);
+    if (!el.firstChild) el.innerHTML = `<b>${d.name}</b><small>${d.lifts.map(id => LIFT.get(id).name).join(', ')}</small>${SCENE[d.id]}`;
+    el.setAttribute('aria-expanded', d.id === openDay);
+  }
+  const box = $('session'), d = DAY.get(openDay), n = WEEKS[ctx.week - 1];
+  box.hidden = !d;
+  if (!d) return;
   const sets = setsText();
-  $('dayGrid').innerHTML = DAYS.map(d => `<li><div class="day">
-    <span class="day-h"><b>${d.name}</b></span>
-    <ol class="ex">${d.list.map(([n, k, note]) => `<li class="${k === M ? 'ex-max' : k === C ? 'ex-c' : ''}"><span class="ex-n">${esc(n)}${k === M ? '<span class="tag tag-max">Max</span>' : ''}</span>${k === M || note ? `<ul class="ex-sets"><li>${k === M ? sets : esc(note)}</li></ul>` : ''}</li>`).join('')}</ol>
-  </div></li>`).join('');
-  const card = d => `<li><div class="day">
-    <span class="day-h"><b>${d.name}</b><span class="day-t">${d.time}</span></span>
-    <ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}</span><span class="ex-meta">${kind === STR ? '' : `<span class="tag">${kind}</span>`}<span class="note">${esc(note)}</span>${vid(n)}</span></li>`).join('')}</ol>
-  </div></li>`;
-  $('extraGrid').innerHTML = EXTRA.map(card).join('');
-  $('dailyGrid').innerHTML = DAILY.map(card).join('');
+  box.className = `panel ${document.querySelector(`.ses[data-day="${d.id}"]`).className.match(/t-\w+/)[0]}`;
+  box.innerHTML = `<ol class="ex">${d.list.map(([name, k, note]) => {
+    const l = k === M && liftOf(name), g = l && n && goalFor(l, n);
+    if (l) return `<li class="ex-max"><span>${esc(name)}<small>${sets}</small></span>${g ? `<span class="ex-r">${kgText(l, g)} &times; ${n}</span>` : ''}</li>`;
+    const [a, b] = note ? [name, note] : name.split(/, (?=\d)/);
+    return `<li><span>${esc(a)}</span>${b ? `<small class="ex-r">${esc(b)}</small>` : ''}</li>`;
+  }).join('')}</ol>`;
+}
+function drawExtras() {
+  const col = d => `<section><h3>${d.name}</h3><ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}<small>${kind === STR ? '' : `${kind}, `}${esc(note)}</small></span><span class="vids">${vid(n)}</span></li>`).join('')}</ol></section>`;
+  $('extraGrid').innerHTML = EXTRA.map(col).join('');
+  $('dailyGrid').innerHTML = DAILY.map(col).join('');
 }
 
-/* the total: the five estimated maxes added up (pull-up and dips count the
-   weight added), and the total of the heaviest single reps */
+/* the total: the five estimated maxes added up (pull-up and dips count the weight added) */
 function drawTotal() {
   const got = LIFTS.filter(l => ctx.maxes[l.id]);
-  const total = half(got.reduce((s, l) => s + ctx.maxes[l.id].est, 0));
-  const singles = LIFTS.map(l => {
-    let kg; for (const r of ctx.rows) for (const t of r.sets[l.id] || []) if (t.reps === 1 && !(kg >= t.kg)) kg = t.kg;
-    return kg;
-  });
-  const tested = singles.reduce((s, kg) => s + (kg || 0), 0);
-  $('totalV').textContent = got.length ? `${total} kg` : '–';
-  $('totalTested').textContent = tested ? `${tested} kg` : '–';
+  $('totalV').textContent = got.length ? `${half(got.reduce((s, l) => s + ctx.maxes[l.id].est, 0))} kg` : '–';
   drawTotalChart();
 }
 
@@ -140,49 +143,35 @@ function drawTotalChart() {
     if (Object.keys(ac).length) actual.push({ w, kg: sum(ac), n: Object.keys(ac).length });
   }
   if (!theory.length) { box.innerHTML = '<p class="chart-empty">No set yet</p>'; return; }
-  const W = Math.max(300, Math.round(box.clientWidth) || 720), H = W < 520 ? 230 : 280, L = 48, Rt = 14, T = 30, B = 40;
+  const W = Math.max(260, Math.round(box.clientWidth) || 480), H = W < 420 ? 168 : 200, L = 8, Rt = 14, T = 20, B = 26;
   /* the goal of the test day: the five final goals added up */
-  const final = { w: WEEKS.length, kg: Object.values(FINAL).reduce((s, v) => s + v, 0) };
-  const ys = [...theory, ...actual, final].map(p => p.kg), step = 10;
-  const lo = Math.floor(Math.min(...ys) / step) * step - step, hi = Math.ceil(Math.max(...ys) / step) * step + step;
+  const final = Object.values(FINAL).reduce((s, v) => s + v, 0);
+  const ys = [...theory, ...actual].map(p => p.kg).concat(final), lo = Math.min(...ys) - 14, hi = Math.max(...ys) + 4;
   const x = w => L + (w - 1) / (WEEKS.length - 1) * (W - L - Rt);
   const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const gap = (hi - lo) / step > 5 ? step * 2 : step;
-  const ticks = []; for (let v = Math.ceil(lo / gap) * gap; v <= hi + 1e-9; v += gap) ticks.push(v);
   const line = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.w).toFixed(1)},${y(p.kg).toFixed(1)}`).join('');
-  const tipOf = (p, what) => `Week ${p.w}, ${what}: ${half(p.kg)} kg` + (p.up?.length ? ' · tap for what raised it' : '');
   ctx.theory = theory;
-  const lastT = theory[theory.length - 1], lastA = actual[actual.length - 1];
-  const tx = W - Rt;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1-rep max total week by week: theory against actual max">
-    ${ticks.map(v => `<line class="grid-l" x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}"></line><text class="ax" x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
-    ${WEEKS.map((_, i) => `<text class="ax${i + 1 === ctx.week ? ' ax-cur' : ''}" x="${x(i + 1)}" y="${H - B + 22}" text-anchor="middle">${W < 520 ? i + 1 : 'W' + (i + 1)}</text>`).join('')}
-    <line class="test-l" x1="${tx}" x2="${tx}" y1="${T}" y2="${H - B}"></line>
-    <text class="ax ax-t" x="${tx - 6}" y="${T + 4}" text-anchor="end">Test day</text>
-    <text class="ax ax-t" x="${L - 10}" y="${T - 14}" text-anchor="end">kg</text>
-    <path class="tg" d="${line([theory[theory.length - 1], final])}"></path>
-    ${theory.length > 1 ? `<path class="th" d="${line(theory)}"></path>` : ''}
-    ${actual.length > 1 ? `<path class="ac" d="${line(actual)}"></path>` : ''}
-    <circle class="tg-d" cx="${x(final.w)}" cy="${y(final.kg)}" r="7" data-tip="Week 11 goal: ${final.kg} kg, ${LIFTS.filter(l => FINAL[l.id]).map(l => `${l.name} ${kgText(l, FINAL[l.id])}`).join(', ')}"></circle>
-    <text class="gl-t" x="${x(final.w) - 12}" y="${y(final.kg) + 4}" text-anchor="end">Goal: ${final.kg} kg</text>
-    ${theory.map(p => `<circle class="th-d${p.up.length ? ' th-up' : ''}${p.w === upWeek ? ' is-on' : ''}" cx="${x(p.w)}" cy="${y(p.kg)}" r="${p.up.length ? 6 : 4}" data-w="${p.w}" data-tip="${tipOf(p, 'theory')}"></circle>`).join('')}
-    ${actual.map(p => `<circle class="ac-d" cx="${x(p.w)}" cy="${y(p.kg)}" r="5" data-tip="${tipOf(p, 'actual max')}"></circle>`).join('')}
-    <text class="gl-t" x="${x(lastT.w) + 10}" y="${y(lastT.kg) + 4}">${half(lastT.kg)} kg</text>
-    ${lastA ? `<text class="gl-t" x="${x(lastA.w) + 10}" y="${y(lastA.kg) + 4}">${half(lastA.kg)} kg</text>` : ''}
+  const lastA = actual[actual.length - 1], n = WEEKS.length, cur = ctx.week;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Estimated total week by week, against the total lifted for 1 rep and the goal of ${final} kg">
+    <line class="aim" x1="${L}" x2="${W - Rt}" y1="${y(final)}" y2="${y(final)}"></line>
+    <text class="gl-t" x="${L}" y="${y(final) - 9}">Goal ${final} kg</text>
+    ${lastA ? `<path class="lifted" fill="none" d="${line(actual)}"></path><text class="gl-t" x="${x(lastA.w)}" y="${y(lastA.kg) + 18}" text-anchor="end">Lifted ${half(lastA.kg)} kg</text>` : ''}
+    ${theory.length > 1 ? `<path class="ac" d="${line(theory)}"></path>` : ''}
+    ${theory.map(p => `<circle class="ac-d${p.w === upWeek ? ' is-on' : ''}" cx="${x(p.w)}" cy="${y(p.kg)}" r="${p.up.length || p.w === upWeek ? 6 : 3.5}"></circle><circle class="hit" data-w="${p.w}" data-tip="Week ${p.w}: ${half(p.kg)} kg" cx="${x(p.w)}" cy="${y(p.kg)}" r="15"></circle>`).join('')}
+    ${[[1, 'Week 1', 'start'], [cur, `${cur}`, 'middle'], [n, 'Test', 'end']].filter(([w], i) => i !== 1 || (w > 3 && w < n - 1)).map(([w, t, a]) => `<text class="${w === cur ? 'gl-t' : ''}" x="${w === n ? W - 2 : x(w)}" y="${H - 6}" text-anchor="${a}">${t}</text>`).join('')}
   </svg>`;
 }
 
 let pick = null;
 function drawMaxes() {
   const { rows, week } = ctx, reps = WEEKS[week - 1];
-  $('maxCount').textContent = `${Object.keys(ctx.maxes).length} of ${LIFTS.length} lifts`;
   $('liftCards').innerHTML = LIFTS.map(l => {
     const b = ctx.maxes[l.id];
     return `<li><button type="button" class="lift${l.id === pick ? ' is-on' : ''}" data-id="${l.id}" aria-pressed="${l.id === pick}">
       <span class="lift-n">${l.name}</span>
       ${b ? `<b class="lift-v">${kgText(l, half(b.est))}</b>
-      ${reps ? `<span class="lift-g">W${week} goal: ${kgText(l, goalFor(l, reps))} &times; ${reps}</span>` : ''}`
-      : `<b class="lift-v lift-none">&ndash;</b>${reps ? `<span class="lift-g">W${week} goal: test ${reps} reps</span>` : ''}`}
+      ${reps ? `<span class="lift-g">This week ${kgText(l, goalFor(l, reps))} &times; ${reps}</span>` : ''}`
+      : `<b class="lift-v lift-none">&ndash;</b>${reps ? `<span class="lift-g">This week: test ${reps} reps</span>` : ''}`}
     </button></li>`;
   }).join('');
   drawChart();
@@ -213,8 +202,9 @@ function drawMaxes() {
    set says I can lift for 1 to 10 reps; the actual line, the most I lifted
    at each rep count; the rings, the goals of this week and the next. */
 function drawChart() {
+  $('one').hidden = !pick;
+  if (!pick) return;
   const l = LIFT.get(pick), m = ctx.maxes[pick], box = $('chart');
-  $('chartT').textContent = l.name;
   if (!m) { box.innerHTML = `<p class="chart-empty">No set yet</p>`; return; }
   const R = 10, W = Math.max(300, Math.round(box.clientWidth) || 720), H = W < 520 ? 250 : 300, L = 48, Rt = 14, T = 26, B = 40;
   const theory = Array.from({ length: R }, (_, i) => ({ r: i + 1, kg: repMax(l, m.est, i + 1) }));
@@ -222,12 +212,12 @@ function drawChart() {
   for (const row of ctx.rows) for (const t of row.sets[pick] || []) if (t.reps <= R && !(byRep.get(t.reps)?.kg >= t.kg)) byRep.set(t.reps, { ...t, day: row.day, week: row.week, rec: row.rec });
   const actual = [...byRep.values()].sort((a, b) => a.reps - b.reps);
   const goals = [ctx.week, ctx.week + 1].filter(w => w < WEEKS.length && WEEKS[w - 1]).map(w => ({ w, r: WEEKS[w - 1], kg: goalFor(l, WEEKS[w - 1]) }));
-  /* the final goal as a 1-rep max, and the weight it means for 1 to 10 reps */
-  const fin = FINAL[pick], aim = fin ? Array.from({ length: R }, (_, i) => ({ r: i + 1, kg: repMax(l, fin, i + 1) })) : [];
+  const fin = FINAL[pick], aim = fin ? [{ r: 1, kg: fin }] : [];
   const ys = [...theory.map(p => p.kg), ...actual.map(p => p.kg), ...goals.map(g => g.kg), ...aim.map(p => p.kg)];
   const step = 10;
   let lo = Math.floor(Math.min(...ys) / step) * step, hi = Math.ceil(Math.max(...ys) / step) * step;
   if (hi - lo < 20) hi = lo + 20;
+  if (hi - Math.max(...ys) < (hi - lo) / 8) hi += step;
   const x = r => L + (r - 1) / (R - 1) * (W - L - Rt);
   const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const ticks = []; const gap = (hi - lo) / step > 6 ? step * 2 : step;
@@ -238,38 +228,36 @@ function drawChart() {
     ${ticks.map(v => `<line class="grid-l" x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}"></line><text class="ax" x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${l.body && v > 0 ? '+' : ''}${v}</text>`).join('')}
     ${Array.from({ length: R }, (_, i) => `<text class="ax" x="${x(i + 1)}" y="${H - B + 22}" text-anchor="middle">${i + 1}</text>`).join('')}
     <text class="ax ax-t" x="${W - Rt}" y="${H - 4}" text-anchor="end">reps</text>
-    <text class="ax ax-t" x="${L - 10}" y="${T - 12}" text-anchor="end">${unit}</text>
-    ${aim.length ? `<path class="tg" d="${line(aim)}"></path>
-      ${aim.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="10" data-tip="Final goal, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}
-      <circle class="tg-d" cx="${x(1)}" cy="${y(fin)}" r="7" data-tip="Week 11 goal: ${kgText(l, fin)} &times; 1"></circle>
-      <text class="gl-t" x="${x(1) + 14}" y="${y(fin) + 4}">W${WEEKS.length} goal: ${kgText(l, fin)}</text>` : ''}
+    <text class="ax ax-t" x="0" y="${T - 12}">${unit}</text>
+    ${fin ? `<circle class="gl" cx="${x(1)}" cy="${y(fin)}" r="8" data-tip="Goal of the test, week ${WEEKS.length}: ${kgText(l, fin)}"></circle>
+      <text class="gl-t" x="${x(1) - 8}" y="${y(Math.max(fin, m.est)) - 14}">Test: ${kgText(l, fin)}</text>` : ''}
     <path class="th" d="${line(theory)}"></path>
     ${theory.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="12" data-tip="Theory, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}
     ${actual.length > 1 ? `<path class="ac" d="${line(actual)}"></path>` : ''}
     ${goals.map((g, i) => `<circle class="gl${i ? ' gl-next' : ''}" cx="${x(g.r)}" cy="${y(g.kg)}" r="7" data-tip="Week ${g.w} goal: ${kgText(l, g.kg)} &times; ${g.r}"></circle>
-      <text class="gl-t" x="${x(g.r)}" y="${y(g.kg) + (i ? 24 : -14)}" text-anchor="middle">W${g.w}: ${kgText(l, g.kg)}</text>`).join('')}
+      <text class="gl-t" x="${x(g.r) - (g.r <= 3 ? 6 : 0)}" y="${y(g.kg) + (i ? 24 : -16)}" text-anchor="${g.r <= 3 ? 'start' : 'middle'}">Week ${g.w}: ${kgText(l, g.kg)}</text>`).join('')}
     ${actual.map(p => `<circle class="ac-d" cx="${x(p.reps)}" cy="${y(p.kg)}" r="5" data-tip="Actual, ${repsText(p.reps)}: ${kgText(l, p.kg)}, ${when(p)}"></circle>`).join('')}
   </svg>`;
 }
 let rs = 0, lastW = 0;
-addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { const w = $('chart').clientWidth; if (w !== lastW) { lastW = w; drawChart(); drawTotalChart(); } }); });
-/* a tap on a point of the theory: what raised it that week, in a panel */
+addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { const w = innerWidth; if (w !== lastW) { lastW = w; drawChart(); drawTotalChart(); } }); });
+/* a tap on a point of the total: what raised it that week, in one line */
 function drawUp() {
   const box = $('totalInfo'), p = ctx.theory.find(t => t.w === upWeek), i = ctx.theory.indexOf(p);
-  if (!p) { box.hidden = true; return; }
+  box.hidden = !p;
+  if (!p) return;
   const by = i > 0 ? p.kg - ctx.theory[i - 1].kg : 0;
-  box.hidden = false;
-  box.innerHTML = `<div class="up-h"><b>Week ${p.w}</b><span>${half(p.kg)} kg${by > .25 ? ` · +${half(by)} kg` : ''}</span><button type="button" class="up-x" aria-label="Close">&times;</button></div>`
-    + (p.up.length ? `<ul class="up-l">${p.up.map(u => `<li><span>${u.l.name}</span><b>+${half(u.by)} kg</b><small>${kgText(u.l, u.b.kg)} &times; ${u.b.reps}</small></li>`).join('')}</ul>`
-      : '<p class="up-none">No lift beat its max this week</p>');
+  box.innerHTML = `<b>Week ${p.w}: ${by > .25 ? `+${half(by)} kg` : `${half(p.kg)} kg`}</b> ${p.up.map(u => `<span>${u.l.name} +${half(u.by)}</span>`).join(' &middot; ')}`;
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('.up-x')) { upWeek = null; drawTotalChart(); drawUp(); return; }
-  const d = e.target.closest('#totalChart .th-d[data-w]');
+  const d = e.target.closest('#totalChart [data-w]');
   if (d) { upWeek = +d.dataset.w === upWeek ? null : +d.dataset.w; tip.hidden = true; drawTotalChart(); drawUp(); return; }
+  const s = e.target.closest('.ses');
+  if (s) { openDay = s.dataset.day === openDay ? null : s.dataset.day; drawDays(); if (openDay) $('session').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
   const b = e.target.closest('.lift[data-id]');
   if (!b) return;
-  pick = b.dataset.id; drawMaxes();
+  pick = b.dataset.id === pick ? null : b.dataset.id; drawMaxes();
+  if (pick) $('one').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 /* ── the tooltip: hover or tap on a bar or a dot ────────────────────── */
@@ -289,9 +277,9 @@ function drawAll() {
   ctx.rows = program();
   ctx.maxes = Object.fromEntries(LIFTS.map(l => [l.id, best(ctx.rows, l.id)]).filter(([, b]) => b));
   ctx.week = Math.max(1, Math.min(WEEKS.length, WEEK));
-  if (!pick) pick = LIFTS.find(l => ctx.maxes[l.id])?.id || LIFTS[0].id;
   drawWave();
   drawDays();
+  drawExtras();
   drawTotal();
   drawMaxes();
 }
