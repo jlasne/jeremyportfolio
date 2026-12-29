@@ -2,7 +2,7 @@
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, root = document.documentElement, q = function (s) { return document.querySelector(s); };
-  var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], I = "#131312", A = "#e98f58", G = "#f3cd8c", P = "#f3f2ee";
+  var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee";
   var TITLE = { sudoku: "Sudoku", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Easy: 30, Medium: 40, Hard: 50 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, sure = 0, drag = null;
@@ -13,10 +13,9 @@
   function save() { try { localStorage.setItem("games", JSON.stringify(mem)); } catch (e) {} }
   function wins() { return mem.wins[id] || (mem.wins[id] = [0, 0]); }
 
-  /* ---- the two players. Orange has bare eyes, Green wears the glasses ---- */
+  /* ---- the two players, both in glasses. The frame of Orange is navy, so it shows on an orange body ---- */
   function eyes(p, mood) {
-    var x = p ? 40.5 : 25, r = p ? 8.1 : 8.5, s = "";
-    if (p) s = '<path d="M-66.5-11L-75.5-14M66.5-11L75.5-14M-14.5-8Q0-14 14.5-8" fill="none" stroke="' + A + '" stroke-width="6.75" stroke-linecap="round"/><g fill="' + G + '" stroke="' + A + '" stroke-width="5.4"><circle cx="-40.5" r="27"/><circle cx="40.5" r="27"/></g>';
+    var x = 40.5, r = 8.1, s = '<path d="M-66.5-11L-75.5-14M66.5-11L75.5-14M-14.5-8Q0-14 14.5-8" fill="none" stroke="' + RIM[p] + '" stroke-width="6.75" stroke-linecap="round"/><g fill="' + G + '" stroke="' + RIM[p] + '" stroke-width="5.4"><circle cx="-40.5" r="27"/><circle cx="40.5" r="27"/></g>';
     if (mood === "won") return s + '<path d="M' + (-x - 11) + ' 4q11-15 22 0M' + (x - 11) + ' 4q11-15 22 0" fill="none" stroke="' + I + '" stroke-width="7" stroke-linecap="round"/>';
     if (mood === "lost") return s + '<path d="M' + (-x - 10) + ' 1h20M' + (x - 10) + ' 1h20" fill="none" stroke="' + I + '" stroke-width="7" stroke-linecap="round"/>';
     return s + '<g class="eye" fill="' + I + '"><circle cx="' + -x + '" r="' + r + '"/><circle cx="' + x + '" r="' + r + '"/></g>';
@@ -97,24 +96,24 @@
   };
   function pips(s, p) { var down = R.sunk(s, p); return s.ships[p].map(function (o) { return '<u class="' + (down.indexOf(o) >= 0 ? "down" : "") + '" style="--n:' + o.n + ";--c:" + COL[p] + '"></u>'; }).join(""); }
   function spot(o) { return "--x:" + o.x + ";--y:" + o.y + ";--w:" + (o.v ? 1 : o.n) + ";--h:" + (o.v ? o.n : 1); }
-  /* a ship is one of them, stretched: two eyes at the bow, portholes behind */
+  /* a ship is one of them, stretched: glasses at the bow, portholes behind */
   function hull(o, p, down) {
     var w = o.n * 100, s = '<svg viewBox="0 0 ' + (o.v ? "100 " + w : w + " 100") + '" aria-hidden="true"><g' + (o.v ? ' transform="rotate(90) translate(0 -100)"' : "") + '><rect x="9" y="9" width="' + (w - 18) + '" height="82" rx="36" fill="' + COL[p] + '"/>';
     for (var i = 1; i < o.n; i++) s += '<circle cx="' + (i * 100 - 50) + '" cy="50" r="12" fill="' + I + '" opacity=".22"/>';
-    s += '<g transform="translate(' + (w - 50) + ' 50)">' + (down ? '<path d="M-8-26v18M-8 8v18" stroke="' + I + '" stroke-width="8" stroke-linecap="round"/>' : '<circle cy="-17" r="9" fill="' + I + '"/><circle cy="17" r="9" fill="' + I + '"/>') + "</g>";
+    s += '<g transform="translate(' + (w - 52) + ' 50)"><path d="M0-4V4" stroke="' + RIM[p] + '" stroke-width="6"/><g fill="' + G + '" stroke="' + RIM[p] + '" stroke-width="6"><circle cy="-20" r="16"/><circle cy="20" r="16"/></g>' + (down ? '<path d="M0-27v14M0 13v14" stroke="' + I + '" stroke-width="6" stroke-linecap="round"/>' : '<circle cx="2" cy="-20" r="6.5" fill="' + I + '"/><circle cx="2" cy="20" r="6.5" fill="' + I + '"/>') + "</g>";
     return s + "</g></svg>";
   }
   /* the sea of p. edit: its owner moves the ships. Else only what the shots have found, and the whole fleet once it is over */
   function sea(s, p, mode) {
-    var h = '<div class="sea ' + mode + '">', down = R.sunk(s, p), i, hits = {};
+    var h = '<div class="sea ' + mode + '">', down = R.sunk(s, p), i, hits = {}, bow = {};
     s.ships[p].forEach(function (o, n) {
       if (mode === "edit") h += '<button type="button" class="ship" data-k="s' + n + '" style="' + spot(o) + '" aria-label="Ship of ' + o.n + ", row " + (o.y + 1) + ", column " + (o.x + 1) + (o.v ? ", upright" : ", flat") + '. Arrows move it, Enter turns it">' + hull(o, p) + "</button>";
       else if (down.indexOf(o) >= 0 || s.over) h += '<div class="ship' + (down.indexOf(o) >= 0 ? " down" : "") + '" style="' + spot(o) + '">' + hull(o, p, down.indexOf(o) >= 0) + "</div>";
-      R.cells(o).forEach(function (c) { hits[c] = 1; });
+      R.cells(o).forEach(function (c, n) { hits[c] = 1; if (n === o.n - 1 && down.indexOf(o) >= 0) bow[c] = 1; });
     });
     if (mode !== "edit") {
       var l = s.last, now = l && 1 - l.who === p ? l.c : -1;
-      s.shots[p].forEach(function (c) { h += '<i class="' + (hits[c] ? "hit" : "miss") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '"></i>'; });
+      s.shots[p].forEach(function (c) { h += '<i class="' + (hits[c] ? "hit" : "miss") + (bow[c] ? " bow" : "") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '"></i>'; });
     }
     if (mode === "fire") for (i = 0; i < 100; i++) h += '<button type="button" class="aim" data-k="f' + i + '"' + (s.shots[p].indexOf(i) >= 0 ? " disabled" : "") + ' aria-label="Row ' + (Math.floor(i / 10) + 1) + ", column " + (i % 10 + 1) + '"></button>';
     return h + "</div>";

@@ -76,10 +76,12 @@ svg { display: block; }
 /* naval battle */
 .sea { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); background: linear-gradient(#33436a 1px, transparent 1px) 0 -1px / 100% 10%, linear-gradient(90deg, #33436a 1px, transparent 1px) -1px 0 / 10% 100%, var(--navy); }
 .ship, .sea > i { position: absolute; left: calc(var(--x) * 10%); top: calc(var(--y) * 10%); width: calc(var(--w, 1) * 10%); height: calc(var(--h, 1) * 10%); pointer-events: none; }
-.ship svg { width: 100%; height: 100%; } .ship.down { opacity: .6; }
+.ship svg { width: 100%; height: 100%; } .ship.down { opacity: .8; }
 .edit .ship { pointer-events: auto; touch-action: none; cursor: grab; } .edit .ship.bad { opacity: .4; } .edit .ship:active { cursor: grabbing; z-index: 1; } .ship:focus-visible { outline-color: var(--gold); outline-offset: -2px; border-radius: 14px; }
 .sea > i::before { content: ""; position: absolute; border-radius: 50%; inset: 36%; background: #8794b5; }
 .sea > .hit::before { inset: 14%; background: radial-gradient(circle closest-side, var(--ink) 36%, var(--gold) 40%); }
+/* a sunk ship keeps its glasses: no mark on its bow */
+.sea > .bow::before { display: none; }
 .sea > .last::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; box-shadow: 0 0 0 2px var(--paper); }
 .aim { min-width: 0; min-height: 0; } .aim:disabled { pointer-events: none; } .aim:focus-visible { outline-color: var(--gold); outline-offset: -3px; }
 @media (hover: hover) { .aim:not(:disabled):hover { background: radial-gradient(circle closest-side, transparent 52%, var(--gold) 56% 74%, transparent 78%); } }
