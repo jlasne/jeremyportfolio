@@ -75,6 +75,8 @@ export class Town {
     else { x.fillStyle = "#f3f2ee"; x.textAlign = "center"; x.textBaseline = "middle"; let f = 130; do x.font = `${f -= 4}px 'Caveat Brush', sans-serif`; while (x.measureText(b.name).width > 370 && f > 24); x.fillText(b.name, 210, 156); }
     this.flags.push({ m, s, at: Math.random() * 9 }); return s;
   }
+  /* a place that the cloth of a flag hides from the camera */
+  behind(x, z) { const s = Math.sin(this.yaw || 0), c = Math.cos(this.yaw || 0), k = Math.max(1, Math.min(1.5, 15 * (this.far || .06))); return this.homes.some(h => { const dx = x - h.at[0], dz = z - h.at[2], u = dx * c - dz * s, up = .75 - (dx * s + dz * c) * .68; return u > -1.2 && u < 4.3 * k + 1.2 && up > 4.1 * k * .73 - 1.2 && up < 7.1 * k * .73 + 1.2; }); }
   /* somebody opens an island: there is always work to see there, and a talk */
   visit(h) {
     const on = this.people.filter(p => p.spot && p.spot.home === h), here = on.filter(p => !p.path), far = p => Math.hypot(p.g.position.x - h.x, p.g.position.z - h.z), free = this.people.filter(p => !p.mate && !p.path && p.may(h)).sort((a, b) => far(a) - far(b)); if (on.some(p => p.mate) || this.time - (h.met ?? -99) < 9) return;
