@@ -2,6 +2,7 @@
 <!-- Built by scripts/sitemap.mjs on every deploy: do not edit by hand. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.jeremylasne.com/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://www.jeremylasne.com/games/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://www.jeremylasne.com/knowledge/</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://www.jeremylasne.com/knowledge/about</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://www.jeremylasne.com/timer/</loc><lastmod>2026-12-28</lastmod></url>
