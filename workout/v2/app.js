@@ -262,7 +262,7 @@ function drawTrip() {
     const s = { ...stateBefore(START)[l.id] };
     for (let i = 0; i < b + 6; i++) {
       const t = targetFrom(l, s), e = ls[i];
-      if (e) { if (i >= b) out.push(`<td class="done">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`); apply(l, s, e.kg, e.reps || 1, e.feel); }
+      if (e) { if (i >= b) out.push(`<td class="done f-${e.feel || ''}">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`); apply(l, s, e.kg, e.reps || 1, e.feel); }
       else { if (i >= b) out.push(`<td>${t.sets} &times; ${t.reps} <small>at ${kgText(l, t.kg)}</small></td>`); apply(l, s, t.kg, t.reps, 'right'); }
     }
     return out;

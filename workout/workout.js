@@ -162,7 +162,7 @@ function drawTotalChart() {
   </svg>`;
 }
 
-let pick = null;
+let pick = LIFTS[0].id;   /* one lift's curves always show */
 function drawMaxes() {
   const { rows, week } = ctx, reps = WEEKS[week - 1];
   $('liftCards').innerHTML = LIFTS.map(l => {
@@ -212,7 +212,7 @@ function drawChart() {
   for (const row of ctx.rows) for (const t of row.sets[pick] || []) if (t.reps <= R && !(byRep.get(t.reps)?.kg >= t.kg)) byRep.set(t.reps, { ...t, day: row.day, week: row.week, rec: row.rec });
   const actual = [...byRep.values()].sort((a, b) => a.reps - b.reps);
   const goals = [ctx.week, ctx.week + 1].filter(w => w < WEEKS.length && WEEKS[w - 1]).map(w => ({ w, r: WEEKS[w - 1], kg: goalFor(l, WEEKS[w - 1]) }));
-  const fin = FINAL[pick], aim = fin ? [{ r: 1, kg: fin }] : [];
+  const fin = FINAL[pick], aim = fin ? Array.from({ length: R }, (_, i) => ({ r: i + 1, kg: repMax(l, fin, i + 1) })) : [];   /* the goal of the test, and the weight it means for 1 to 10 reps */
   const ys = [...theory.map(p => p.kg), ...actual.map(p => p.kg), ...goals.map(g => g.kg), ...aim.map(p => p.kg)];
   const step = 10;
   let lo = Math.floor(Math.min(...ys) / step) * step, hi = Math.ceil(Math.max(...ys) / step) * step;
@@ -229,7 +229,7 @@ function drawChart() {
     ${Array.from({ length: R }, (_, i) => `<text class="ax" x="${x(i + 1)}" y="${H - B + 22}" text-anchor="middle">${i + 1}</text>`).join('')}
     <text class="ax ax-t" x="${W - Rt}" y="${H - 4}" text-anchor="end">reps</text>
     <text class="ax ax-t" x="0" y="${T - 12}">${unit}</text>
-    ${fin ? `<circle class="gl" cx="${x(1)}" cy="${y(fin)}" r="8" data-tip="Goal of the test, week ${WEEKS.length}: ${kgText(l, fin)}"></circle>
+    ${fin ? `<path class="tg" d="${line(aim)}"></path>${aim.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="10" data-tip="Test goal, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}<circle class="gl" cx="${x(1)}" cy="${y(fin)}" r="8" data-tip="Goal of the test, week ${WEEKS.length}: ${kgText(l, fin)}"></circle>
       <text class="gl-t" x="${x(1) - 8}" y="${y(Math.max(fin, m.est)) - 14}">Test: ${kgText(l, fin)}</text>` : ''}
     <path class="th" d="${line(theory)}"></path>
     ${theory.map(p => `<circle class="hit" cx="${x(p.r)}" cy="${y(p.kg)}" r="12" data-tip="Theory, ${repsText(p.r)}: ${kgText(l, exact(p.kg))}"></circle>`).join('')}
@@ -256,8 +256,8 @@ document.addEventListener('click', e => {
   if (s) { openDay = s.dataset.day === openDay ? null : s.dataset.day; drawDays(); if (openDay) $('session').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
   const b = e.target.closest('.lift[data-id]');
   if (!b) return;
-  pick = b.dataset.id === pick ? null : b.dataset.id; drawMaxes();
-  if (pick) $('one').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  pick = b.dataset.id; drawMaxes();
+  $('one').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 /* ── the tooltip: hover or tap on a bar or a dot ────────────────────── */
