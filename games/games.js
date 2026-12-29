@@ -2,7 +2,7 @@
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
-  var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee";
+  var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", N = "#1f2c4a";
   var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null;
@@ -123,7 +123,7 @@
       /* after a miss, the sea stays a moment before the turn passes */
       var l = s.last, who = busy ? l.who : s.turn, target = s.over ? 1 - s.turn : 1 - who;
       players(s, who, function (p) { return '<i class="fleet" role="img" aria-label="' + (5 - R.sunk(s, p).length) + ' ships left">' + pips(s, p) + "</i>" + count(wins()[p], "win"); });
-      var news = l ? (l.sunk ? "sank a ship of " + l.sunk : l.hit ? "hit a ship" : "hit the water") : "";
+      var news = l ? (l.sunk ? "sank the " + KIND[which(s, 1 - l.who, l.c)] : l.hit ? "hit a ship" : "hit the water") : "";
       if (s.over) verdict(s, "5 ships sunk in " + s.shots[target].length + " shots");
       else if (busy) say("Splash!", NAMES[l.who] + " " + news);
       else if (l && l.who === who) say(l.sunk ? "Sunk! Fire again" : "Hit! Fire again", NAMES[who] + " " + news);
@@ -134,24 +134,62 @@
   };
   function pips(s, p) { var down = R.sunk(s, p); return s.ships[p].map(function (o) { return '<u class="' + (down.indexOf(o) >= 0 ? "down" : "") + '" style="--n:' + o.n + ";--c:" + COL[p] + '"></u>'; }).join(""); }
   function spot(o) { return "--x:" + o.x + ";--y:" + o.y + ";--w:" + (o.v ? 1 : o.n) + ";--h:" + (o.v ? o.n : 1); }
-  /* a ship is one of them, stretched: glasses at the bow, portholes behind */
-  function hull(o, p, down) {
-    var w = o.n * 100, s = '<svg viewBox="0 0 ' + (o.v ? "100 " + w : w + " 100") + '" aria-hidden="true"><g' + (o.v ? ' transform="rotate(90) translate(0 -100)"' : "") + '><rect x="9" y="9" width="' + (w - 18) + '" height="82" rx="36" fill="' + COL[p] + '"/><rect x="24" y="24" width="' + (w - 48) + '" height="52" rx="24" fill="#fff" opacity=".2"/>';
-    for (var i = 1; i < o.n; i++) s += '<circle cx="' + (i * 100 - 50) + '" cy="50" r="12" fill="' + G + '" stroke="' + RIM[p] + '" stroke-width="6"/>';
-    s += '<g transform="translate(' + (w - 52) + ' 50)"><path d="M0-4V4" stroke="' + RIM[p] + '" stroke-width="6"/><g fill="' + G + '" stroke="' + RIM[p] + '" stroke-width="6"><circle cy="-20" r="16"/><circle cy="20" r="16"/></g>' + (down ? '<path d="M0-27v14M0 13v14" stroke="' + I + '" stroke-width="6" stroke-linecap="round"/>' : '<circle cx="2" cy="-20" r="6.5" fill="' + I + '"/><circle cx="2" cy="20" r="6.5" fill="' + I + '"/>') + "</g>";
-    return s + "</g></svg>";
+  /* the five ships, seen from above, bow to the right, 100 for each square. Each has its own hull and deck; all wear the glasses of their player */
+  var KIND = ["carrier", "battleship", "cargo ship", "submarine", "speedboat"], DARK = ["#b95f2c", "#6f9480"];
+  function shape(d, f, more) { return '<path d="' + d + '" fill="' + f + '"' + (more || "") + "/>"; }
+  function dot(x, y, r, f, more) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (more || "") + "/>"; }
+  function slab(x, y, w, h, r, f, more) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"' + (more || "") + "/>"; }
+  function lines(d, c, w, more) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (more || "") + "/>"; }
+  var SHIP = [
+    /* carrier: a wide slanted deck, a runway, two planes and a tower */
+    function (c, d) {
+      function plane(x, y) { return '<g transform="translate(' + x + " " + y + ')">' + lines("M-17 0H15", P, 8) + lines("M2 0L-8-17M2 0L-8 17", P, 7) + lines("M-16 0L-20-7M-16 0L-20 7", P, 5) + dot(8, 0, 3, N) + "</g>"; }
+      return shape("M20 16H300L330 6H440Q492 10 492 50Q492 90 440 92H60L36 84H20Q8 84 8 72V28Q8 16 20 16Z", c, ' stroke="' + d + '" stroke-width="5" stroke-linejoin="round"') + shape("M24 27H304L334 17H424V83H62L40 73H24Z", N, ' opacity=".88"') +
+        lines("M40 62H402", G, 5, ' stroke-dasharray="20 17"') + lines("M40 36V46M52 36V46M64 36V46", P, 5) + plane(128, 40) + plane(206, 40) + slab(290, 26, 62, 24, 8, c) + slab(302, 31, 26, 14, 5, G) + dot(341, 38, 5, P);
+    },
+    /* battleship: a long sharp hull, three turrets with two guns, a bridge */
+    function (c, d) {
+      function gun(x, k) { return lines("M" + x + " 43h" + 34 * k + "M" + x + " 57h" + 34 * k, N, 7) + dot(x, 50, 19, d) + dot(x, 50, 12, G); }
+      return shape("M36 12H268Q344 14 393 50Q344 86 268 88H36Q8 86 8 50Q8 14 36 12Z", c, ' stroke="' + d + '" stroke-width="5"') + shape("M40 24H262Q318 26 354 50Q318 74 262 76H40Q22 74 22 50Q22 26 40 24Z", "#fff", ' opacity=".24"') +
+        gun(62, -1) + slab(100, 28, 70, 44, 12, P) + slab(112, 37, 30, 26, 8, d) + dot(156, 50, 8, N) + gun(202, 1);
+    },
+    /* cargo ship: square and full, with boxes of four colours and the cabin at the back */
+    function (c, d) {
+      var s = shape("M22 10H226Q274 12 292 50Q274 88 226 90H22Q8 90 8 76V24Q8 10 22 10Z", c, ' stroke="' + d + '" stroke-width="5"') + slab(18, 22, 38, 56, 9, P) + slab(26, 30, 12, 40, 5, N) + dot(47, 50, 5, A);
+      [[N, G, P], [G, P, N], [P, N, G]].forEach(function (row, y) { row.forEach(function (f, x) { s += slab(66 + x * 42, 19 + y * 21, 38, 18, 4, f) + lines("M" + (76 + x * 42) + " " + (24 + y * 21) + "v8M" + (85 + x * 42) + " " + (24 + y * 21) + "v8M" + (94 + x * 42) + " " + (24 + y * 21) + "v8", I, 2.5, ' opacity=".25"'); }); });
+      return s;
+    },
+    /* submarine: a smooth body with fins, a propeller, a round hatch and a periscope */
+    function (c, d) {
+      return lines("M18 28V72", G, 9) + shape("M42 50L30 14H62L84 50L62 86H30Z", d) + shape("M196 50L176 8H200L226 50L200 92H176Z", d) + shape("M92 20H220Q292 22 292 50Q292 78 220 80H92Q50 78 18 50Q50 22 92 20Z", c, ' stroke="' + d + '" stroke-width="5"') +
+        lines("M88 31H204", "#fff", 7, ' opacity=".35"') + slab(98, 34, 76, 32, 16, d) + dot(118, 50, 10, G) + dot(118, 50, 5, N) + lines("M146 50h18", P, 7) + dot(66, 50, 5, N, ' opacity=".5"') + dot(196, 50, 5, N, ' opacity=".5"');
+    },
+    /* speedboat: a dart with two motors, stripes, a seat and a windscreen */
+    function (c, d) {
+      return slab(4, 26, 22, 17, 5, G) + slab(4, 57, 22, 17, 5, G) + shape("M30 14H96Q160 18 194 50Q160 82 96 86H30Q18 86 18 74V26Q18 14 30 14Z", c, ' stroke="' + d + '" stroke-width="5"') + lines("M34 24H98M34 76H98", P, 6) +
+        slab(32, 34, 58, 32, 10, N) + slab(40, 39, 14, 22, 5, G) + lines("M88 31Q104 50 88 69", P, 7);
+    }
+  ];
+  /* where the glasses sit on each, and how large */
+  var FACE = [[455, 1.12], [292, 1.04], [226, 1.12], [240, .9], [132, 1]];
+  function hull(o, p, down, i) {
+    var w = o.n * 100, f = FACE[i], c = RIM[p];
+    return '<svg viewBox="0 0 ' + (o.v ? "100 " + w : w + " 100") + '" aria-hidden="true"><g' + (o.v ? ' transform="rotate(90) translate(0 -100)"' : "") + ">" + SHIP[i](COL[p], DARK[p]) +
+      '<g transform="translate(' + f[0] + " 50) scale(" + f[1] + ')"><path d="M0-5V5" stroke="' + c + '" stroke-width="6"/><g fill="' + G + '" stroke="' + c + '" stroke-width="6"><circle cy="-19" r="15"/><circle cy="19" r="15"/></g>' +
+      (down ? '<path d="M0-26v14M0 12v14" stroke="' + I + '" stroke-width="6" stroke-linecap="round"/>' : dot(3, -19, 6.5, I) + dot(3, 19, 6.5, I)) + "</g></g></svg>";
   }
+  function which(s, p, c) { return s.ships[p].findIndex(function (o) { return R.cells(o).indexOf(c) >= 0; }); }
   /* the sea of p. edit: its owner moves the ships. Else only what the shots have found, and the whole fleet once it is over */
   function sea(s, p, mode) {
-    var h = '<div data-i="sea' + p + '" class="sea ' + mode + '"><b class="swell"></b>', down = R.sunk(s, p), i, hits = {}, bow = {};
+    var h = '<div data-i="sea' + p + '" class="sea ' + mode + '"><b class="swell"></b>', down = R.sunk(s, p), i, hits = {}, sank = {};
     s.ships[p].forEach(function (o, n) {
-      if (mode === "edit") h += '<button type="button" class="ship" data-k="s' + n + '" style="' + spot(o) + '" aria-label="Ship of ' + o.n + ", row " + (o.y + 1) + ", column " + (o.x + 1) + (o.v ? ", upright" : ", flat") + '. Arrows move it, Enter turns it">' + hull(o, p) + "</button>";
-      else if (down.indexOf(o) >= 0 || s.over) h += '<div data-i="s' + n + '" class="ship' + (down.indexOf(o) >= 0 ? " down" : "") + '" style="' + spot(o) + '">' + hull(o, p, down.indexOf(o) >= 0) + "</div>";
-      R.cells(o).forEach(function (c, n) { hits[c] = 1; if (n === o.n - 1 && down.indexOf(o) >= 0) bow[c] = 1; });
+      if (mode === "edit") h += '<button type="button" class="ship" data-k="s' + n + '" style="' + spot(o) + '" aria-label="' + KIND[n] + ", " + o.n + " squares, row " + (o.y + 1) + ", column " + (o.x + 1) + (o.v ? ", upright" : ", flat") + '. Arrows move it, Enter turns it">' + hull(o, p, false, n) + "</button>";
+      else if (down.indexOf(o) >= 0 || s.over) h += '<div data-i="s' + n + '" class="ship' + (down.indexOf(o) >= 0 ? " down" : "") + '" style="' + spot(o) + '">' + hull(o, p, down.indexOf(o) >= 0, n) + "</div>";
+      R.cells(o).forEach(function (c, n) { hits[c] = 1; if (down.indexOf(o) >= 0) sank[c] = n === o.n - 1 ? " sank bow" : " sank"; });
     });
     if (mode !== "edit") {
       var l = s.last, now = l && 1 - l.who === p ? l.c : -1;
-      s.shots[p].forEach(function (c) { h += '<i data-i="m' + c + '" class="' + (hits[c] ? "hit" : "miss") + (bow[c] ? " bow" : "") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '"></i>'; });
+      s.shots[p].forEach(function (c) { h += '<i data-i="m' + c + '" class="' + (hits[c] ? "hit" : "miss") + (sank[c] || "") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '"></i>'; });
     }
     if (mode.indexOf("fire") === 0) for (i = 0; i < 100; i++) h += '<button type="button" class="aim" data-k="f' + i + '"' + (s.shots[p].indexOf(i) >= 0 ? ' aria-disabled="true"' : "") + ' aria-label="Row ' + (Math.floor(i / 10) + 1) + ", column " + (i % 10 + 1) + '"></button>';
     return h + "</div>";
