@@ -14,13 +14,13 @@
   function wins() { return mem.wins[id] || (mem.wins[id] = [0, 0]); }
 
   /* ---- the two players, both in glasses. The frame of Orange is navy, so it shows on an orange body ---- */
-  function eyes(p, mood) {
+  function eyes(p, mood, crown) {
     var x = 40.5, r = 8.1, s = '<path d="M-66.5-11L-75.5-14M66.5-11L75.5-14M-14.5-8Q0-14 14.5-8" fill="none" stroke="' + RIM[p] + '" stroke-width="6.75" stroke-linecap="round"/><g fill="' + G + '" stroke="' + RIM[p] + '" stroke-width="5.4"><circle cx="-40.5" r="27"/><circle cx="40.5" r="27"/></g>';
-    if (mood === "won") return s + '<path d="M' + (-x - 11) + ' 4q11-15 22 0M' + (x - 11) + ' 4q11-15 22 0" fill="none" stroke="' + I + '" stroke-width="7" stroke-linecap="round"/>';
+    if (mood === "won") return s + (crown ? '<path class="crown" d="M-38-62L-46-102L-20-84L0-112L20-84L46-102L38-62Q0-54-38-62Z" fill="' + G + '" stroke="#e2a94e" stroke-width="5" stroke-linejoin="round"/>' : "") + '<path d="M' + (-x - 11) + ' 4q11-15 22 0M' + (x - 11) + ' 4q11-15 22 0" fill="none" stroke="' + I + '" stroke-width="7" stroke-linecap="round"/>';
     if (mood === "lost") return s + '<path d="M' + (-x - 10) + ' 1h20M' + (x - 10) + ' 1h20" fill="none" stroke="' + I + '" stroke-width="7" stroke-linecap="round"/>';
     return s + '<g class="eye" fill="' + I + '"><circle cx="' + -x + '" r="' + r + '"/><circle cx="' + x + '" r="' + r + '"/></g>';
   }
-  function guy(p, mood) { return '<svg class="guy ' + (mood || "") + '" viewBox="-82 -76 164 182" aria-hidden="true"><path d="M-34 55V92M34 55V92" stroke="' + COL[p] + '" stroke-width="22" stroke-linecap="round"/><rect x="-68" y="-68" width="136" height="136" rx="38" fill="' + COL[p] + '"/><g transform="translate(0 -8)">' + eyes(p, mood) + "</g></svg>"; }
+  function guy(p, mood) { return '<svg class="guy ' + (mood || "") + '" viewBox="-82 -76 164 182" aria-hidden="true"><path d="M-34 55V92M34 55V92" stroke="' + COL[p] + '" stroke-width="22" stroke-linecap="round"/><rect x="-68" y="-68" width="136" height="136" rx="38" fill="' + COL[p] + '"/><g transform="translate(0 -8)">' + eyes(p, mood, true) + "</g></svg>"; }
   function disc(p, cls, style, i) { return '<svg data-i="' + i + '" class="disc ' + cls + '" style="' + style + '" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="86" fill="' + COL[p] + '"/><circle r="75" fill="none" stroke="' + I + '" stroke-opacity=".13" stroke-width="6"/><g transform="translate(0 -6)">' + eyes(p, cls.indexOf("line") >= 0 ? "won" : "") + "</g></svg>"; }
 
   /* ---- drawing: each part is written whole, then only what differs is changed on the page.
@@ -36,7 +36,7 @@
       if (!m || m.nodeName !== n.nodeName) { a.insertBefore(n, cur); return; }
       if (m === cur) cur = cur.nextSibling; else a.insertBefore(m, cur);
       if (n.nodeType !== 1) { if (m.nodeValue !== n.nodeValue) m.nodeValue = n.nodeValue; return; }
-      [].slice.call(m.attributes).forEach(function (t) { if (!n.hasAttribute(t.name)) m.removeAttribute(t.name); });
+      [].slice.call(m.attributes).forEach(function (t) { if (!n.hasAttribute(t.name) && !m.classList.contains("eye")) m.removeAttribute(t.name); });
       [].slice.call(n.attributes).forEach(function (t) { if (m.getAttribute(t.name) !== t.value) m.setAttribute(t.name, t.value); });
       morph(m, n);
     });
@@ -51,6 +51,7 @@
   var FLAG = '<svg class="flag" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 88V16" stroke="#f3f2ee" stroke-width="10" stroke-linecap="round"/><path d="M39 16L84 35L39 54Z" fill="#f3cd8c" stroke="#f3cd8c" stroke-width="6" stroke-linejoin="round"/></svg>';
   function count(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function say(big, small) { put("say", '<p data-i="' + big + '">' + big + "</p><p>" + (small || "&nbsp;") + "</p>"); }
+  function bar(v) { return '<em class="bar"><i style="--v:' + v.toFixed(3) + '"></i></em>'; }
   function winner(s) {
     if (!s.over) return -1;
     return id === "power-of-4" && !s.line ? -1 : s.turn;
@@ -70,7 +71,7 @@
       var l = s.last, left = s.grid.filter(function (v) { return !v; }).length, v = sel >= 0 ? s.grid[sel] : 0, near = {}, solved = mem.solved || 0;
       if (sel >= 0) R.OF[sel].forEach(function (u) { u.forEach(function (c) { near[c] = 1; }); });
       el.players.setAttribute("data-now", s.over ? "" : "solo");
-      put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.over ? "won" : "") + "<div><b>" + count(left, "empty square") + "</b><span>" + count(s.miss, "mistake") + ", " + count(solved, "grid") + " solved</span></div></div>");
+      put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.over ? "won" : "") + "<div><b>" + count(left, "empty square") + "</b><span>" + count(s.miss, "mistake") + ", " + count(solved, "grid") + " solved</span>" + bar(1 - left / (BLANKS[s.level] || 50)) + "</div></div>");
       if (s.over) say("Solved!", count(s.miss, "mistake")); else say(!l ? "Fill the grid" : l.ok ? l.v + " is right" : l.v + " is wrong here", s.level + ". Each row, column and block holds 1 to 9.");
       put("board", '<div class="sudoku" role="group" aria-label="Sudoku grid">' + s.grid.map(function (d, c) {
         var cls = ["c"]; if (s.mine[c]) cls.push("p0"); if (c === sel) cls.push("sel"); else if (near[c]) cls.push("near"); if (v && d === v) cls.push("same");
@@ -85,7 +86,7 @@
     minesweeper: function (s) {
       var l = s.last, marked = s.flag.filter(Boolean).length, lost = s.over && !s.won;
       el.players.setAttribute("data-now", s.over ? "" : "solo");
-      put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.won ? "won" : lost ? "lost" : "") + "<div><b>" + count(s.n, "sleeper") + ", " + count(marked, "flag") + "</b><span>" + count(mem.nights || 0, "grid") + " cleared</span></div></div>");
+      put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.won ? "won" : lost ? "lost" : "") + "<div><b>" + count(s.n, "sleeper") + ", " + count(marked, "flag") + "</b><span>" + count(mem.nights || 0, "grid") + " cleared</span>" + bar(s.open.filter(Boolean).length / (100 - s.n)) + "</div></div>");
       if (s.over) say(s.won ? "All still asleep!" : "You woke one up!", s.won ? "You found all " + s.n + " sleepers." : s.level + ". " + s.n + " sleepers were hidden here.");
       else say("Let them sleep", s.level + ". A number counts the sleepers around it.");
       put("board", '<div class="mines' + (s.over ? " over" : "") + '" role="group" aria-label="Minesweeper grid">' + s.open.map(function (o, c) {
@@ -103,9 +104,9 @@
       if (s.over) verdict(s, s.line ? "4 in a row" : "The board is full"); else say(NAMES[s.turn] + ", your turn", s.last < 0 ? "Line up 4: across, down or diagonal." : NAMES[1 - s.turn] + " played column " + (s.last % 7 + 1));
       var h = '<div class="four' + (s.line ? " done" : "") + '">' + (s.over ? "" : disc(s.turn, "next", "", "n" + s.turn)) + '<div class="well">';
       s.cells.forEach(function (p, c) { if (p >= 0) h += disc(p, (c === s.last ? "fall " : "") + (s.line && s.line.indexOf(c) >= 0 ? "line" : ""), "--x:" + c % 7 + ";--y:" + Math.floor(c / 7), "c" + c); });
-      h += '<div class="front"></div></div><div class="cols">';
+      h += '<i class="land"></i><div class="front"></div>' + (s.line || []).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort(function (a, b) { return a - b; }).map(function (c, i) { return '<i class="halo" style="--x:' + c % 7 + ";--y:" + Math.floor(c / 7) + ";--k:" + i + '"></i>'; }).join("") + '</div><div class="cols">';
       for (var i = 0; i < 7; i++) h += '<button type="button" data-k="d' + i + '" aria-label="Column ' + (i + 1) + '"' + (s.over || s.cells[i] >= 0 ? " disabled" : "") + "></button>";
-      put("board", h + "</div></div>"); el.board.firstChild.style.setProperty("--col", col); again(s, s.last >= 0);
+      put("board", h + "</div></div>"); land(s); again(s, s.last >= 0);
     },
 
     "naval-battle": function (s) {
@@ -181,7 +182,7 @@
   function which(s, p, c) { return s.ships[p].findIndex(function (o) { return R.cells(o).indexOf(c) >= 0; }); }
   /* the sea of p. edit: its owner moves the ships. Else only what the shots have found, and the whole fleet once it is over */
   function sea(s, p, mode) {
-    var h = '<div data-i="sea' + p + '" class="sea ' + mode + '"><b class="swell"></b>', down = R.sunk(s, p), i, hits = {}, sank = {};
+    var h = '<div data-i="sea' + p + '" class="sea ' + mode + '"><b class="swell"></b>' + (mode.indexOf("fire") === 0 ? '<b class="radar"></b><b class="cross"></b>' : ""), down = R.sunk(s, p), i, hits = {}, sank = {};
     s.ships[p].forEach(function (o, n) {
       if (mode === "edit") h += '<button type="button" class="ship" data-k="s' + n + '" style="' + spot(o) + '" aria-label="' + KIND[n] + ", " + o.n + " squares, row " + (o.y + 1) + ", column " + (o.x + 1) + (o.v ? ", upright" : ", flat") + '. Arrows move it, Enter turns it">' + hull(o, p, false, n) + "</button>";
       else if (down.indexOf(o) >= 0 || s.over) h += '<div data-i="s' + n + '" class="ship' + (down.indexOf(o) >= 0 ? " down" : "") + '" style="' + spot(o) + '">' + hull(o, p, down.indexOf(o) >= 0, n) + "</div>";
@@ -189,7 +190,7 @@
     });
     if (mode !== "edit") {
       var l = s.last, now = l && 1 - l.who === p ? l.c : -1;
-      s.shots[p].forEach(function (c) { h += '<i data-i="m' + c + '" class="' + (hits[c] ? "hit" : "miss") + (sank[c] || "") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '"></i>'; });
+      s.shots[p].forEach(function (c) { h += '<i data-i="m' + c + '" class="' + (hits[c] ? "hit" : "miss") + (sank[c] || "") + (c === now ? " last" : "") + '" style="--x:' + c % 10 + ";--y:" + Math.floor(c / 10) + '">' + (hits[c] && !sank[c] ? "<b></b><b></b>" : "") + "</i>"; });
     }
     if (mode.indexOf("fire") === 0) for (i = 0; i < 100; i++) h += '<button type="button" class="aim" data-k="f' + i + '"' + (s.shots[p].indexOf(i) >= 0 ? ' aria-disabled="true"' : "") + ' aria-label="Row ' + (Math.floor(i / 10) + 1) + ", column " + (i % 10 + 1) + '"></button>';
     return h + "</div>";
@@ -228,6 +229,13 @@
       wave(kin.filter(function (d) { return d !== s.last; }), s.last, [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1 }, { transform: "none" }]);
     }
   }
+  /* a digit flies from its key to the square. A wrong one bounces off and falls */
+  function fly(n, a, b, ok) {
+    if (FX.still) return; var d = document.createElement("div"), x = b[0] - a[0], y = b[1] - a[1], k = b[2] / 46; d.className = "fly"; d.textContent = n; d.style.left = a[0] + "px"; d.style.top = a[1] + "px"; document.body.appendChild(d);
+    var at = function (X, Y, s, o, r) { return { transform: "translate(-50%, -50%) translate(" + X + "px, " + Y + "px) scale(" + s + ") rotate(" + (r || 0) + "deg)", opacity: o }; };
+    var go = [Object.assign(at(0, 0, .8, 1), { offset: 0 }), Object.assign(at(x * .5, y * .5 - 34, 1.35, 1), { offset: ok ? .5 : .16 }), Object.assign(at(x, y, k, 1), { offset: ok ? 1 : .34 })]; if (!ok) go.push(at(x + 26, y - 30, k, 1, 40), at(x + 60, y + 170, k * .8, 0, 160));
+    var m = d.animate(go, { duration: ok ? 220 : 640, easing: "ease-out" }), end = function () { d.remove(); }; m.onfinish = end; m.oncancel = end;
+  }
   /* change moves the ships: each one glides, or turns, from where it was seen to its new place */
   function glide(change) {
     var was = {}; el.board.querySelectorAll(".ship").forEach(function (n) { was[n.getAttribute("data-k")] = [mid(n), n.offsetHeight > n.offsetWidth]; });
@@ -264,9 +272,11 @@
       if (k[0] === "l") { mem.level = k.slice(1); if (!s.over) fresh(); save(); render(); if (!s.over) deal(); return; }
       if (k[0] === "c") { sel = n; return render(); }
       if (k[0] === "n" && sel >= 0) {
-        var c = sel; if (!R.digit(s, c, n)) return; if (s.over) sel = -1; moved(); var b = box("c" + c), p = mid(b);
-        if (!s.last.ok) { FX.move(b, [0, -1, 1, -.7, .5, 0].map(function (v) { return { transform: "translateX(" + v * 7 + "px)", background: "#e2864f" }; }), 420, { easing: "ease-out" }); return; }
-        FX.move(b, [{ transform: "scale(.4)" }, { transform: "scale(1.22)", offset: .55 }, { transform: "none" }], 380); FX.burst(p[0], p[1], { n: 9, v: 190, c: ["#e98f58", "#f3cd8c"], s: p[2] * .1 });
+        var c = sel, key = q('[data-k="n' + n + '"]'), from = key && mid(key); if (!R.digit(s, c, n)) return; if (s.over) sel = -1; moved(); var b = box("c" + c), p = mid(b), T = FX.still ? 0 : 210;
+        if (from) fly(n, from, p, s.last.ok);
+        if (!s.last.ok) { FX.move(b, [0, -1, 1, -.7, .5, 0].map(function (v) { return { transform: "translateX(" + v * 7 + "px)", background: "#e2864f" }; }), 420, { easing: "ease-out", delay: T }); return; }
+        FX.move(b, [{ color: "transparent", background: "#f3cd8c" }, { color: "transparent", background: "#f3cd8c" }], T);
+        FX.move(b, [{ transform: "scale(.8)" }, { transform: "scale(1.22)", offset: .5 }, { transform: "none" }], 340, { delay: T }); FX.burst(p[0], p[1], { n: 9, v: 190, c: ["#e98f58", "#f3cd8c"], s: p[2] * .1, wait: T / 1000 });
         if (s.over) { wave(s.grid.map(function (d, i) { return i; }), c); FX.confetti(); }
         else R.OF[c].forEach(function (u) { if (u.every(function (d) { return s.grid[d]; })) wave(u, c); });
       }
@@ -276,7 +286,8 @@
       if (k[0] === "c") { sel = n; if (flags && !s.open[n]) mark(s, n); else dig(s, n); }
     } else if (id === "power-of-4") {
       if (k[0] !== "d" || air) return; col = n; if (!R.drop(s, n)) return; moved();
-      if (s.over) { var y = Math.floor(s.last / 7); setTimeout(function () { if (!s.line || id !== "power-of-4") return; FX.confetti([COL[s.turn], "#f3cd8c", "#f3f2ee"]); el.board.querySelectorAll(".line").forEach(function (d) { var m = mid(d); FX.ring(m[0], m[1], m[2] * .9, "#f3cd8c"); }); }, 280 + y * 60); }
+      var y = Math.floor(s.last / 7); FX.move(el.board.firstChild, [{ transform: "none" }, { transform: "translateY(5px)" }, { transform: "translateY(-1px)" }, { transform: "none" }], 260, { delay: (420 + y * 60) * .56, easing: "ease-out" });
+      if (s.over) { setTimeout(function () { if (!s.line || id !== "power-of-4") return; FX.confetti([COL[s.turn], "#f3cd8c", "#f3f2ee"]); el.board.querySelectorAll(".line").forEach(function (d) { var m = mid(d); FX.ring(m[0], m[1], m[2] * .9, "#f3cd8c"); }); }, 280 + y * 60); }
     }
     else if (k === "open") { s.cover = false; save(); render(); var f = el.board.querySelector(".ship"); if (f) f.focus({ preventScroll: true }); }
     else if (k === "mix") glide(function () { s.ships[s.placing] = R.fleet(); });
@@ -288,7 +299,7 @@
       glide(function () { s.ships[s.placing][n] = t; });
     } else if (k[0] === "f" && !busy && !air && !s.over && s.shots[1 - s.turn].indexOf(n) < 0) {
       if (FX.still) return impact(s, n);
-      var g = q(".player.now .guy"), from = mid(g), at = mid(box(k)); FX.shell(from[0], from[1], at[0], at[1], "#f3cd8c"); FX.move(g, [{ transform: "none" }, { transform: "scale(1.15, .8)" }, { transform: "none" }], 260);
+      var g = q(".player.now .guy"), from = mid(g), at = mid(box(k)); FX.shell(from[0], from[1], at[0], at[1], "#f3cd8c"); FX.burst(from[0], from[1] - from[2] * .4, { n: 9, v: 130, up: true, g: -40, c: ["#f3f2ee", "#c9c6bb"], s: 6 }); FX.move(g, [{ transform: "none" }, { transform: "scale(1.15, .8)" }, { transform: "none" }], 260);
       FX.move(box(k), [{ boxShadow: "inset 0 0 0 3px #f3cd8c", borderRadius: "50%" }, { boxShadow: "inset 0 0 0 3px #f3cd8c", borderRadius: "50%", transform: "scale(.7)" }], 380);
       air = setTimeout(function () { air = 0; impact(s, n); }, 370);
     }
@@ -315,8 +326,12 @@
   });
 
   /* ---- power of 4: the next disc follows the pointer ---- */
-  function over(e) { var b = e.target.closest && e.target.closest(".cols button"); if (b) { col = +b.getAttribute("data-k").slice(1); el.board.firstChild.style.setProperty("--col", col); } }
-  el.board.addEventListener("pointerover", over); el.board.addEventListener("focusin", over);
+  function land(s) { var y = 5; while (y >= 0 && s.cells[y * 7 + col] >= 0) y--; el.board.style.setProperty("--col", col); el.board.style.setProperty("--who", COL[s.turn]); el.board.style.setProperty("--row", s.over ? -2 : y); }
+  function over(e) { var b = e.target.closest && e.target.closest(".cols button"); if (b) { col = +b.getAttribute("data-k").slice(1); land(mem.on[id]); } }
+  el.board.addEventListener("pointerover", over);
+  /* naval battle: the row and the column of the square under the pointer light up */
+  el.board.addEventListener("pointerover", function (e) { var b = e.target.closest(".aim"); if (!b) return; var c = +b.getAttribute("data-k").slice(1); el.board.style.setProperty("--ax", c % 10); el.board.style.setProperty("--ay", Math.floor(c / 10)); });
+  el.board.addEventListener("focusin", over);
 
   /* ---- naval battle: a ship follows the finger, and an outline shows the squares it will take ---- */
   el.board.addEventListener("pointerdown", function (e) {
@@ -376,6 +391,13 @@
     render();
   }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
+  /* the eyes follow the pointer, or the last tap */
+  var look = null, watch = 0;
+  function gaze() {
+    watch = 0; if (!look) return;
+    document.querySelectorAll(id ? ".player .eye, .cover .eye" : ".pair .eye, .tile .eye").forEach(function (n) { var b = n.getBoundingClientRect(); if (!b.width) return; var x = look[0] - b.left - b.width / 2, y = look[1] - b.top - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 90) * 11 / d; n.style.translate = (x * k).toFixed(1) + "px " + (y * k).toFixed(1) + "px"; });
+  }
+  if (!FX.still) ["pointermove", "pointerdown"].forEach(function (t) { addEventListener(t, function (e) { look = [e.clientX, e.clientY]; if (!watch) watch = requestAnimationFrame(gaze); }, { passive: true }); });
   q(".pair").innerHTML = guy(0) + guy(1);
   addEventListener("hashchange", route); route();
 })();
