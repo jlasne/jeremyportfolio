@@ -1,9 +1,9 @@
-/* /games: the rules of the three games, without a pixel. games.js draws them. Players are 0 and 1 */
+/* /games: the rules of the three games, without a pixel. games.js draws them. In the games for two, players are 0 and 1 */
 (function (out) {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
-  /* ---- sudoku: one grid for two. A right digit gives 1 point, plus 3 for each row, column or box it closes. Right or wrong, the turn passes ---- */
+  /* ---- sudoku: for one player. A right digit stays, a wrong one counts as a mistake ---- */
   var UNITS = [], OF = range(81).map(function () { return []; });
   range(9).forEach(function (n) {
     UNITS.push(range(9).map(function (i) { return n * 9 + i; }), range(9).map(function (i) { return i * 9 + n; }),
@@ -20,22 +20,20 @@
     for (i = 0; i < best.length; i++) { g[at] = best[i]; n += solve(g, max - n); if (n >= max) return n; }
     g[at] = 0; return n;
   }
-  function sudoku(blanks, first) {
+  function sudoku(blanks) {
     for (;;) {
       var full = range(81).map(function () { return 0; }), g, left = blanks; solve(full, 1); g = full.slice();
       shuffle(range(81)).forEach(function (c) { if (!left) return; var v = g[c]; g[c] = 0; if (solve(g.slice(), 2) === 1) left--; else g[c] = v; });
-      if (!left) return { grid: g, full: full, own: range(81).map(function () { return -1; }), pts: [0, 0], turn: first, last: null, over: false };
+      if (!left) return { grid: g, full: full, mine: {}, tried: {}, miss: 0, last: null, over: false };
     }
   }
+  /* the digits that can still go in an empty square: not in its row, column or block, and not tried there before */
+  function can(s, c) { return s.grid[c] ? [] : free(s.grid, c).filter(function (v) { return (s.tried[c] || []).indexOf(v) < 0; }); }
   function digit(s, c, v) {
-    if (s.over || s.grid[c]) return false;
-    var who = s.turn, ok = s.full[c] === v, won = 0;
-    if (ok) {
-      s.grid[c] = v; s.own[c] = who;
-      won = 1 + 3 * OF[c].filter(function (u) { return u.every(function (d) { return s.grid[d]; }); }).length;
-      s.pts[who] += won; s.over = s.grid.every(Boolean);
-    }
-    s.last = { who: who, c: c, v: v, ok: ok, won: won }; s.turn = 1 - who; return true;
+    if (s.over || can(s, c).indexOf(v) < 0) return false;
+    var ok = s.full[c] === v;
+    if (ok) { s.grid[c] = v; s.mine[c] = 1; s.over = s.grid.every(Boolean); } else { s.miss++; (s.tried[c] = s.tried[c] || []).push(v); }
+    s.last = { c: c, v: v, ok: ok }; return true;
   }
 
   /* ---- power of 4: 7 columns of 6, cell = row * 7 + column, row 0 on top ---- */
@@ -82,9 +80,10 @@
     s.shots[sea].push(c);
     var ship = s.ships[sea].filter(function (o) { return cells(o).indexOf(c) >= 0; })[0], down = sunk(s, sea);
     s.last = { who: who, c: c, hit: !!ship, sunk: ship && down.indexOf(ship) >= 0 ? ship.n : 0 };
-    if (down.length === FLEET.length) s.over = true; else s.turn = sea;
+    /* a hit gives another shot, water passes the turn */
+    if (down.length === FLEET.length) s.over = true; else if (!ship) s.turn = sea;
     return true;
   }
 
-  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, digit: digit, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, can: can, digit: digit, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);
