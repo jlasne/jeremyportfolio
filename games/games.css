@@ -65,8 +65,8 @@ svg { display: block; }
 .c { transition: background-color .18s, box-shadow .18s; }
 .near { background: #e3e0d6; } .p0 { background: var(--orange); } .sel { background: var(--gold); } .same { box-shadow: inset 0 0 0 3px var(--ink); }
 .c:focus-visible { outline-offset: -3px; outline-color: var(--ink); }
-.pad { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 52px; color: var(--muted); }
-.pad button { flex: 0 1 60px; min-width: 0; min-height: 52px; border-radius: 14px; background: var(--card); color: var(--fg); font-size: 24px; font-weight: 700; } @media (hover: hover) { .pad button:hover { background: var(--gold); color: var(--ink); } }
+.pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.pad button { min-width: 0; min-height: 52px; border-radius: 14px; background: var(--card); font-size: 23px; font-weight: 700; } .pad button:disabled { opacity: .4; } @media (hover: hover) { .pad button:not(:disabled):hover { background: var(--gold); color: var(--ink); } }
 
 /* power of 4. The discs fall behind the board, seen through its holes */
 .four { position: relative; padding-top: calc(100% / 7); }
@@ -119,7 +119,7 @@ svg { display: block; }
   .say p:first-child { font-size: clamp(40px, 4.6vw, 72px); line-height: 1; } .say p + p { font-size: 17px; margin-top: 10px; min-height: 2.6em; }
   .player { padding: 14px 16px; font-size: 15px; } .player b { font-size: 18px; } .player .guy { width: 58px; }
   .keys, .levels, .mine { justify-content: flex-start; } .mine .sea { width: 190px; } .mine { flex-direction: row-reverse; justify-content: flex-end; } .mine p { text-align: left; }
-  .pad { justify-content: flex-start; gap: 8px; }
+  .pad { grid-template-columns: repeat(5, 1fr); gap: 8px; }
   /* the disc waits above the board, so the board gives it one row */
   [data-g="power-of-4"] { --b: min(calc(100svh - var(--bar) - var(--m)), 52vw); }
 }
@@ -131,9 +131,9 @@ svg { display: block; }
   .pair svg { transform-origin: 50% 100%; animation: hop 3.2s infinite both; } .pair svg + svg { animation-delay: 1.6s; }
   .eye { animation: blink 3.6s infinite both; }
   .fall { animation: fall calc(.42s + var(--y) * .06s) both; } .line { animation: nod .7s .6s infinite; } .next { animation: pop .35s var(--out); }
-  button { transition: transform .18s var(--out), background-color .2s; } .keys button:active, .levels button:active, .pad button:active, .theme:active, .cover .go:active { transform: scale(.92); } .tile:active svg { transform: scale(.97); }
+  button { transition: transform .18s var(--out), background-color .2s, opacity .2s; } .keys button:active, .levels button:active, .pad button:not(:disabled):active, .theme:active, .cover .go:active { transform: scale(.92); } .tile:active svg { transform: scale(.97); }
   .tile svg { transition: transform .3s var(--out); }
-  .say p:first-child { animation: rise .4s var(--out); } .pad button { animation: pop .3s var(--out) both; } .pad button:nth-child(2) { animation-delay: .03s; } .pad button:nth-child(3) { animation-delay: .06s; } .pad button:nth-child(n + 4) { animation-delay: .09s; }
+  .say p:first-child { animation: rise .4s var(--out); }
   .sea { animation: arrive .5s var(--out); } .sea[data-i="sea1"] { --from: 40px; } .swell { animation: swell 9s linear infinite; }
   .hit::before { animation: pop .4s var(--out); } .miss::before { animation: pop .5s var(--out); } .last::after { animation: aim 1.6s ease-in-out infinite; }
   .fire .ship.down { animation: sink .7s var(--out); }

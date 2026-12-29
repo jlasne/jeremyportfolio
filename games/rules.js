@@ -20,19 +20,29 @@
     for (i = 0; i < best.length; i++) { g[at] = best[i]; n += solve(g, max - n); if (n >= max) return n; }
     g[at] = 0; return n;
   }
-  function sudoku(blanks) {
+  /* true when the simple way is enough: a square with one digit left, or a digit with one square left in a row, column or block */
+  function simple(g) {
+    for (var go = true; go;) {
+      go = false; var f = g.map(function (v, c) { return v ? [] : free(g, c); });
+      f.forEach(function (d, c) {
+        if (g[c]) return; var v = d.length === 1 ? d[0] : d.filter(function (v) { return OF[c].some(function (u) { return u.every(function (e) { return e === c || f[e].indexOf(v) < 0; }); }); })[0];
+        if (v && free(g, c).indexOf(v) >= 0) { g[c] = v; go = true; }
+      });
+    }
+    return g.every(Boolean);
+  }
+  /* tricky: the simple way must not be enough */
+  function sudoku(blanks, tricky) {
     for (;;) {
       var full = range(81).map(function () { return 0; }), g, left = blanks; solve(full, 1); g = full.slice();
       shuffle(range(81)).forEach(function (c) { if (!left) return; var v = g[c]; g[c] = 0; if (solve(g.slice(), 2) === 1) left--; else g[c] = v; });
-      if (!left) return { grid: g, full: full, mine: {}, tried: {}, miss: 0, last: null, over: false };
+      if (!left && !(tricky && simple(g.slice()))) return { grid: g, full: full, mine: {}, miss: 0, last: null, over: false };
     }
   }
-  /* the digits that can still go in an empty square: not in its row, column or block, and not tried there before */
-  function can(s, c) { return s.grid[c] ? [] : free(s.grid, c).filter(function (v) { return (s.tried[c] || []).indexOf(v) < 0; }); }
   function digit(s, c, v) {
-    if (s.over || can(s, c).indexOf(v) < 0) return false;
+    if (s.over || s.grid[c]) return false;
     var ok = s.full[c] === v;
-    if (ok) { s.grid[c] = v; s.mine[c] = 1; s.over = s.grid.every(Boolean); } else { s.miss++; (s.tried[c] = s.tried[c] || []).push(v); }
+    if (ok) { s.grid[c] = v; s.mine[c] = 1; s.over = s.grid.every(Boolean); } else s.miss++;
     s.last = { c: c, v: v, ok: ok }; return true;
   }
 
@@ -85,5 +95,5 @@
     return true;
   }
 
-  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, can: can, digit: digit, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);

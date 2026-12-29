@@ -3,13 +3,13 @@
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee";
-  var TITLE = { sudoku: "Sudoku", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Easy: 30, Medium: 40, Hard: 50 };
+  var TITLE = { sudoku: "Sudoku", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null;
 
   /* ---- what is kept ---- */
   var mem = {}; try { mem = JSON.parse(localStorage.getItem("games")) || {}; } catch (e) {}
-  mem.on = mem.on || {}; mem.wins = mem.wins || {}; mem.first = mem.first || {}; if (!BLANKS[mem.level]) mem.level = "Easy";
+  mem.on = mem.on || {}; mem.wins = mem.wins || {}; mem.first = mem.first || {}; if (!BLANKS[mem.level]) mem.level = "Hard";
   function save() { try { localStorage.setItem("games", JSON.stringify(mem)); } catch (e) {} }
   function wins() { return mem.wins[id] || (mem.wins[id] = [0, 0]); }
 
@@ -68,13 +68,13 @@
       if (sel >= 0) R.OF[sel].forEach(function (u) { u.forEach(function (c) { near[c] = 1; }); });
       el.players.setAttribute("data-now", s.over ? "" : "solo");
       put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.over ? "won" : "") + "<div><b>" + count(left, "empty square") + "</b><span>" + count(s.miss, "mistake") + ", " + count(solved, "grid") + " solved</span></div></div>");
-      if (s.over) say("Solved!", count(s.miss, "mistake")); else say(!l ? "Fill the grid" : l.ok ? l.v + " is right" : l.v + " is wrong here", "Each row, column and block holds 1 to 9.");
+      if (s.over) say("Solved!", count(s.miss, "mistake")); else say(!l ? "Fill the grid" : l.ok ? l.v + " is right" : l.v + " is wrong here", s.level + ". Each row, column and block holds 1 to 9.");
       put("board", '<div class="sudoku" role="group" aria-label="Sudoku grid">' + s.grid.map(function (d, c) {
         var cls = ["c"]; if (s.mine[c]) cls.push("p0"); if (c === sel) cls.push("sel"); else if (near[c]) cls.push("near"); if (v && d === v) cls.push("same");
         return '<button type="button" tabindex="' + (c === (sel < 0 ? 0 : sel) ? 0 : -1) + '" class="' + cls.join(" ") + '" data-k="c' + c + '" aria-label="Row ' + (Math.floor(c / 9) + 1) + ", column " + (c % 9 + 1) + ", " + (d || "empty") + '">' + (d || "") + "</button>";
       }).join("") + "</div>");
-      /* only the digits that can go in the square picked */
-      var fit = sel < 0 ? [] : R.can(s, sel), pad = '<div class="pad" role="group" aria-label="Digits that can go here">' + (fit.length ? fit.map(function (n) { return button("n" + n, n); }).join("") : "<p>Tap an empty square</p>") + "</div>";
+      /* the 9 digits, always: which one fits is for the player to find */
+      var pad = '<div class="pad" role="group" aria-label="Digits">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-k="n' + n + '"' + (sel < 0 || s.grid[sel] ? " disabled" : "") + ">" + n + "</button>"; }).join("") + "</div>";
       var levels = '<div class="levels" role="group" aria-label="Level">' + Object.keys(BLANKS).map(function (n) { return '<button type="button" data-k="l' + n + '" aria-pressed="' + (n === mem.level) + '">' + n + "</button>"; }).join("") + "</div>";
       again(s, !!l, (s.over ? "" : pad) + (!l || s.over ? levels : ""));
     },
@@ -141,7 +141,7 @@
   /* ---- a game starts, goes on, ends ---- */
   function fresh() {
     var f = mem.first[id] || 0; sel = -1; col = 3; clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0;
-    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level]) : id === "power-of-4" ? R.four(f) : R.naval(f); save();
+    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "power-of-4" ? R.four(f) : R.naval(f); if (id === "sudoku") mem.on[id].level = mem.level; save();
   }
   function render() { if (id) draw[id](mem.on[id]); }
   /* after each move. In a game for two, the other player opens the next one */
@@ -275,7 +275,7 @@
     id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = !id; el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
-    var s = mem.on[id]; if (!s || (id === "sudoku" && !s.tried)) fresh(); /* no tried: a grid of the first version, for two */ else if (id === "naval-battle" && s.phase === "place") s.cover = true; /* a reload never shows the ships */
+    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (id === "naval-battle" && s.phase === "place") s.cover = true; /* a reload never shows the ships */
     render();
   }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
