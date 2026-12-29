@@ -1,11 +1,11 @@
-/* /games: the list, sudoku and minesweeper for one, and two games for two players who share one screen. The rules are in rules.js.
+/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", N = "#1f2c4a";
-  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
+  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
-  var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null;
+  var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null, ghosts = [], swipe = null;
 
   /* ---- what is kept ---- */
   var mem = {}; try { mem = JSON.parse(localStorage.getItem("games")) || {}; } catch (e) {}
@@ -64,6 +64,38 @@
   function again(s, started, more) { put("tools", (more || "") + '<div class="keys">' + (s.over ? button("new", "Play again", "go") : started ? button("new", sure ? "Tap again to restart" : "New game") : "") + "</div>"); }
   function verdict(s, small) { var w = winner(s); say(w < 0 ? "A draw" : NAMES[w] + " wins!", small); }
 
+  /* ---- 2048: twelve characters, each with a colour and glasses of its own. Body, its shade, number, frame, lens, name of the glasses ---- */
+  var LOOK = [
+    ["#f3f2ee", "#c9c6bb", I, A, G, "Round glasses"], ["#f3cd8c", "#d3a85c", I, N, P, "Square glasses"], ["#a9c4b1", "#7fa08a", I, "#c04a1c", P, "Cat eyes"], ["#e98f58", "#b95f2c", I, N, "#a9c4b1", "Aviators"],
+    ["#5d7f6b", "#41604e", P, G, P, "Browlines"], ["#c9562a", "#93391a", P, P, G, "Hexagons"], ["#f2b8a2", "#cf8b72", I, "#c04a1c", P, "Heart glasses"], ["#8fa3d1", "#6379ad", I, P, P, "3D glasses"],
+    ["#5a70ad", "#3d5088", P, A, G, "Ski goggles"], [I, "#000", G, G, G, "Pixel shades"], ["#f6b73c", "#c4861a", I, "#c04a1c", P, "Star glasses"], ["#f3f2ee", "#e98f58", I, I, G, "Star glasses in black"]
+  ];
+  function rank(v) { return Math.min(LOOK.length, Math.round(Math.log(v) / Math.LN2)) - 1; }
+  /* the right lens is the left one in a mirror */
+  function lens(d, f, c, w) { var o = '<path d="' + d + '" fill="' + f + '" stroke="' + c + '" stroke-width="' + (w || 3.4) + '" stroke-linejoin="round"/>'; return o + '<g transform="scale(-1 1)">' + o + "</g>"; }
+  var RING = "M-30 0A13 13 0 1 0 -4 0A13 13 0 1 0 -30 0Z", STAR = "M-17-17L-12-6.5L-1-5.5L-9.5 2L-7 13.5L-17 7.5L-27 13.5L-24.5 2L-33-5.5L-22-6.5Z";
+  var GLASS = [
+    function (c, l) { return lens(RING, l, c); },
+    function (c, l) { return lens("M-26-11H-8Q-4-11-4-7V7Q-4 11-8 11H-26Q-30 11-30 7V-7Q-30-11-26-11Z", l, c, 4); },
+    function (c, l) { return lens("M-4-7Q-18-10-37-18Q-35 11-18 12Q-5 11-4-7Z", l, c, 4); },
+    function (c, l) { return lens("M-5-11H-27Q-34-10-32 0Q-28 14-17 14Q-6 12-5-11Z", l, c, 3) + lines("M-6-12H6", c, 3); },
+    function (c, l) { return lens(RING, l, c, 2.4) + lines("M-31-5Q-30-13-17-13T-4-6M31-5Q30-13 17-13T4-6", c, 6.5); },
+    function (c, l) { return lens("M-31 0L-24-12.5H-10L-3 0L-10 12.5H-24Z", l, c, 3.8); },
+    function (c, l) { return lens("M-17 14C-36 2-34-14-24-14C-19-14-17-10-17-8C-17-10-15-14-10-14C0-14 2 2-17 14Z", l, c, 3.6); },
+    function () { return slab(-37, -14, 74, 28, 4, P) + slab(-32, -9, 27, 18, 3, A) + slab(5, -9, 27, 18, 3, "#7ea6e0"); },
+    function (c, l) { return lines("M-42 0H42", c, 9) + '<rect x="-36" y="-15" width="72" height="30" rx="15" fill="' + l + '" stroke="' + c + '" stroke-width="5"/>' + lines("M-24-7H-12", P, 4); },
+    function (c) { return shape("M-38-10H38V-3H33V3H28V9H9V3H5V-3H-5V3H-9V9H-28V3H-33V-3H-38Z", c) + shape("M-28-5h5v5h5v5h-5v-5h-5ZM10-5h5v5h5v5h-5v-5h-5Z", I); },
+    function (c, l) { return lens(STAR, l, c, 3.6); }, function (c, l) { return lens(STAR, l, c, 3.6); }
+  ];
+  function bud(v, bare) {
+    var i = rank(v), L = LOOK[i], king = i > 9, y = king ? 18 : 5, t = "" + v;
+    return '<svg class="bud" viewBox="0 0 100 100" aria-hidden="true">' + lines("M33 82V93M67 82V93", L[1], 12) + slab(7, y + 5, 86, 83 - y, 23, L[1]) + slab(7, y, 86, 82 - y, 23, L[0]) + (i === 9 ? '<rect x="9" y="7" width="82" height="73" rx="21" fill="none" stroke="' + G + '" stroke-width="2.5"/>' : "") +
+      (king ? '<path d="M33 20L28 3L41 10L50-2L59 10L72 3L67 20Z" fill="' + G + '" stroke="#c4861a" stroke-width="2.5" stroke-linejoin="round"/>' : "") +
+      '<g transform="translate(50 ' + (bare ? king ? 50 : 42 : king ? 40 : 30) + ")" + (bare ? " scale(1.12)" : "") + '">' + (i === 7 || i === 8 || i === 9 ? "" : lines("M-31-4L-42-7M31-4L42-7M-5-3Q0-6 5-3", L[3], 3.2)) + GLASS[i](L[3], L[4]) + (i === 9 ? "" : '<g class="eye e2" fill="' + I + '"><circle cx="-17" r="4.2"/><circle cx="17" r="4.2"/></g>') + "</g>" +
+      (bare ? "" : '<text x="50" y="74" text-anchor="middle" font-weight="800" font-size="' + [0, 29, 28, 26, 23, 20][Math.min(5, t.length)] + '" fill="' + L[2] + '">' + t + "</text>") + "</svg>";
+  }
+  function points(n) { return n.toLocaleString("en-US"); }
+
   function choose(all, on) { return '<div class="levels" role="group" aria-label="Level">' + Object.keys(all).map(function (n) { return '<button type="button" data-k="l' + n + '" aria-pressed="' + (n === on) + '">' + n + "</button>"; }).join("") + "</div>"; }
 
   var draw = {
@@ -97,6 +129,24 @@
       }).join("") + "</div>");
       var mode = '<div class="pad mode" role="group" aria-label="A tap will">' + [["o", "Open"], ["p", FLAG + "Flag"]].map(function (m) { return '<button type="button" data-k="' + m[0] + '" aria-pressed="' + (flags === (m[0] === "p")) + '">' + m[1] + "</button>"; }).join("") + "</div>";
       again(s, l !== null, (s.over ? "" : mode) + (l === null || s.over ? choose(SLEEPERS, mem.depth) : ""));
+    },
+
+    "2048": function (s) {
+      var i = rank(s.top), found = rank(mem.peak || 2), next = LOOK[i + 1], all = [];
+      el.players.setAttribute("data-now", s.over ? "" : "solo");
+      put("players", '<div class="player solo' + (s.over ? "" : " now") + '"><div class="guy' + (s.hold ? " won" : "") + '" data-i="top' + i + '">' + bud(s.top, true) + '</div><div><b class="score">' + points(s.score) + "</b><span>Best " + points(mem.best || 0) + (mem.made ? ", 2048 reached " + count(mem.made, "time") : "") + "</span>" + bar(Math.min(1, (i + 1) / 11)) + "</div></div>");
+      if (s.hold) say("2048! You did it", "Star glasses and a crown, with " + points(s.score) + " points.");
+      else if (s.over) say(s.record ? "New best score!" : "No move left", "You got to " + s.top + " with " + points(s.score) + " points.");
+      else if (s.top < 8) say("Join the twins", "Swipe or use the arrows. Two alike become one.");
+      else say(LOOK[i][5] + "!", "You reached " + s.top + "." + (next ? " At " + s.top * 2 + ": " + next[5].toLowerCase() + "." : ""));
+      /* the tiles stay in the order of their names, so the page never moves one of them and every slide glides */
+      s.cells.forEach(function (t, c) { if (t) all.push({ i: t.i, v: t.v, c: c, k: t.m ? "made" : "born" }); }); ghosts.forEach(function (g) { all.push({ i: g.i, v: g.v, c: g.c, k: "gone" }); });
+      all.sort(function (a, b) { return a.i - b.i; });
+      put("board", '<div class="twos' + (s.over ? " over" : "") + '" role="img" aria-label="' + [0, 1, 2, 3].map(function (y) { return "Row " + (y + 1) + ": " + s.cells.slice(y * 4, y * 4 + 4).map(function (t) { return t ? t.v : "empty"; }).join(", "); }).join(". ") + '"><div class="holes">' + new Array(17).join("<i></i>") + '</div><div class="den">' + all.map(function (t) {
+        return '<div class="two ' + t.k + (t.v >= 1024 ? " star" : "") + '" data-i="t' + t.i + '" style="--x:' + t.c % 4 + ";--y:" + Math.floor(t.c / 4) + ";--d:" + -(t.i * .83 % 3.6).toFixed(2) + 's">' + bud(t.v) + "</div>";
+      }).join("") + "</div></div>");
+      var shelf = '<div class="shelf" role="img" aria-label="' + Math.min(11, found + 1) + ' of 11 glasses found">' + LOOK.slice(0, 11).map(function (l, n) { return n <= found ? '<span class="' + (n === Math.min(i, 10) ? "here" : "") + '" data-i="g' + n + '" title="' + Math.pow(2, n + 1) + ": " + l[5] + '">' + bud(Math.pow(2, n + 1), true) + "</span>" : '<i data-i="q' + n + '">?</i>'; }).join("") + "</div>";
+      if (s.hold) put("tools", shelf + '<div class="keys">' + button("more", "Keep going", "go") + button("new", sure ? "Tap again to restart" : "New game") + "</div>"); else again(s, s.last !== null, shelf);
     },
 
     "power-of-4": function (s) {
@@ -198,14 +248,14 @@
 
   /* ---- a game starts, goes on, ends ---- */
   function fresh() {
-    var f = mem.first[id] || 0; sel = -1; col = 3; clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0;
-    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "minesweeper" ? R.mines(SLEEPERS[mem.depth]) : id === "power-of-4" ? R.four(f) : R.naval(f);
+    var f = mem.first[id] || 0; sel = -1; col = 3; ghosts = []; clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0;
+    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "minesweeper" ? R.mines(SLEEPERS[mem.depth]) : id === "2048" ? R.twos(mem.on[id] && mem.on[id].n) : id === "power-of-4" ? R.four(f) : R.naval(f);
     if (id === "sudoku") mem.on[id].level = mem.level; if (id === "minesweeper") { mem.on[id].level = mem.depth; flags = false; } save();
   }
   function render() { if (id) draw[id](mem.on[id]); }
   /* after each move. In a game for two, the other player opens the next one */
-  function moved() { var s = mem.on[id], solo = id === "sudoku" || id === "minesweeper", w = solo ? -1 : winner(s);
-    if (s.over && solo) { if (id === "sudoku") mem.solved = (mem.solved || 0) + 1; else if (s.won) mem.nights = (mem.nights || 0) + 1; } else if (s.over) { if (w >= 0) wins()[w]++; mem.first[id] = 1 - (mem.first[id] || 0); } save(); render(); }
+  function moved() { var s = mem.on[id], solo = id === "sudoku" || id === "minesweeper" || id === "2048", w = solo ? -1 : winner(s);
+    if (s.over && solo) { if (id === "sudoku") mem.solved = (mem.solved || 0) + 1; else if (id === "minesweeper" && s.won) mem.nights = (mem.nights || 0) + 1; } else if (s.over) { if (w >= 0) wins()[w]++; mem.first[id] = 1 - (mem.first[id] || 0); } save(); render(); }
 
   /* ---- the effects of a move ---- */
   function mid(n) { var r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
@@ -257,6 +307,47 @@
     if (s.over) FX.confetti();
   }
 
+  /* ---- 2048: one slide. The tiles glide in the style sheet; here come the sparks, the points and the nudge of the board ---- */
+  var WAY = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+  function push(d) {
+    var s = mem.on[id], w = WAY[d], was = s.top, first = !(mem.best > 0) || s.record, o; if (air || s.over || s.hold) return;
+    var b = el.board.firstChild; b.style.setProperty("--lx", w[0]); b.style.setProperty("--ly", w[1]);
+    if (!(o = R.slide(s, d))) { FX.move(b, [{ transform: "none" }, { transform: "translate(" + w[0] * 5 + "px, " + w[1] * 5 + "px)" }, { transform: "translate(" + w[0] * -2 + "px, " + w[1] * -2 + "px)" }, { transform: "none" }], 240); return; }
+    clearTimeout(busy); busy = 0; ghosts = FX.still ? [] : o.gone;
+    if (s.score > (mem.best || 0)) { if (!first) s.record = true; mem.best = s.score; }
+    mem.peak = Math.max(mem.peak || 2, s.top); if (s.hold) mem.made = (mem.made || 0) + 1;
+    moved();
+    if (ghosts.length) busy = setTimeout(function () { busy = 0; ghosts = []; if (id === "2048") render(); }, 150);
+    if (FX.still) return;
+    var u = mid(el.board)[2] / 4, r = b.getBoundingClientRect(), at = function (c) { return [r.left + (c % 4 + .5) * r.width / 4, r.top + (Math.floor(c / 4) + .5) * r.height / 4]; };
+    o.went.forEach(function (i) { FX.move(q('[data-i="t' + i + '"] .bud'), [{ transform: "none" }, { transform: w[0] ? "scale(1.1, .92)" : "scale(.92, 1.1)", offset: .45 }, { transform: w[0] ? "scale(.95, 1.04)" : "scale(1.04, .95)", offset: .8 }, { transform: "none" }], 230, { easing: "ease-out" }); });
+    o.made.forEach(function (c) {
+      var v = s.cells[c].v, n = rank(v), p = at(c); FX.burst(p[0], p[1], { n: 6 + n * 2, v: 130 + n * 26, c: [LOOK[n][0], LOOK[n][3], "#f3cd8c"], s: u * .055, wait: .1 });
+      if (v >= 64) FX.ring(p[0], p[1], u * (.6 + n * .05), LOOK[n][0], .1);
+    });
+    var big = o.made.reduce(function (m, c) { return Math.max(m, s.cells[c].v); }, 0);
+    if (big >= 32) FX.move(b, [{ transform: "none" }, { transform: "translate(" + w[0] * 6 + "px, " + w[1] * 6 + "px)" }, { transform: "none" }], 260, { delay: 90, easing: "ease-out" });
+    if (big >= 128 && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    if (o.gain) plus(o.gain);
+    /* someone new: all the others jump, one ring after the other */
+    if (s.top > was && s.top >= 8) { var c = o.made.filter(function (c) { return s.cells[c].v === s.top; })[0]; cheer(c, 120); if (s.top >= 128 && !s.hold) FX.burst(at(c)[0], at(c)[1], { n: 26, v: 420, c: FX.MIX, s: u * .07, wait: .12 }); }
+    if (s.hold) { FX.confetti(["#f3cd8c", "#e98f58", "#f3f2ee"]); el.board.querySelectorAll(".star").forEach(function (n) { var m = mid(n); FX.ring(m[0], m[1], m[2] * .95, "#f3cd8c", .15); FX.ring(m[0], m[1], m[2] * 1.35, "#e98f58", .3); }); }
+    else if (s.over) { FX.shake(b, 7); if (s.record) FX.confetti(); }
+  }
+  function cheer(c, wait) {
+    mem.on[id].cells.forEach(function (t, d) { if (!t || d === c) return; FX.move(q('[data-i="t' + t.i + '"] .bud'), [{ transform: "none" }, { transform: "scale(1.08, .88)", offset: .2 }, { transform: "translateY(-13%) rotate(" + (d % 2 ? 5 : -5) + "deg)", offset: .5 }, { transform: "scale(1.05, .93)", offset: .8 }, { transform: "none" }], 420, { easing: "ease-out", delay: wait + 60 * Math.hypot(d % 4 - c % 4, Math.floor(d / 4) - Math.floor(c / 4)) }); });
+  }
+  /* the points rise from the score */
+  function plus(n) {
+    var p = q(".score"), a = p.getBoundingClientRect(), d = q(".plus"); if (d) d.remove(); d = document.createElement("div"); d.className = "plus"; d.textContent = "+" + points(n); d.style.left = a.left + 8 + p.textContent.length * 10 + "px"; d.style.top = a.top + "px"; document.body.appendChild(d);
+    var m = d.animate([{ transform: "translateY(6px) scale(.7)", opacity: 0 }, { transform: "translateY(-4px) scale(1.1)", opacity: 1, offset: .25 }, { transform: "translateY(-26px)", opacity: 0 }], { duration: 760, easing: "ease-out" }), end = function () { d.remove(); }; m.onfinish = end; m.oncancel = end;
+    FX.move(p, [{ transform: "none" }, { transform: "scale(1.14)" }, { transform: "none" }], 260);
+  }
+  el.board.addEventListener("pointerdown", function (e) { swipe = id === "2048" && !e.button && e.isPrimary ? { x: e.clientX, y: e.clientY, p: e.pointerId } : null; if (swipe) try { el.board.setPointerCapture(e.pointerId); } catch (x) {} });
+  /* the slide starts under the finger, before it lifts. One swipe, one slide */
+  el.board.addEventListener("pointermove", function (e) { if (!swipe || e.pointerId !== swipe.p) return; var x = e.clientX - swipe.x, y = e.clientY - swipe.y; if (Math.max(Math.abs(x), Math.abs(y)) < 22) return; swipe = null; push(Math.abs(x) > Math.abs(y) ? x < 0 ? 0 : 2 : y < 0 ? 1 : 3); });
+  ["pointerup", "pointercancel"].forEach(function (n) { el.board.addEventListener(n, function () { swipe = null; }); });
+
   function press(k) {
     var s = mem.on[id], n = +k.slice(1);
     if (k === "new") {
@@ -266,9 +357,12 @@
       var go = function () { fresh(); render(); if (id === "sudoku" || id === "minesweeper") deal(); if (scrollY) scrollTo({ top: 0, behavior: "smooth" }); };
       /* power of 4: the floor opens, and the discs fall out */
       if (id === "power-of-4" && s.last >= 0 && !FX.still) { clearTimeout(sure); el.board.querySelectorAll(".well .disc").forEach(function (d) { FX.move(d, [{ transform: "none" }, { transform: "translateY(650%)" }], 460, { easing: "cubic-bezier(.5, 0, .9, .5)", delay: Math.random() * 90, fill: "forwards" }); }); air = setTimeout(go, 520); return; }
+      if (id === "2048" && s.last !== null && !FX.still) { clearTimeout(sure); el.board.querySelectorAll(".bud").forEach(function (d) { FX.move(d, [{ transform: "none" }, { transform: "translateY(-12%) rotate(" + (Math.random() * 16 - 8) + "deg)", offset: .25 }, { transform: "translateY(460%) rotate(" + (Math.random() * 120 - 60) + "deg)" }], 520, { easing: "cubic-bezier(.5, 0, .9, .6)", delay: Math.random() * 110, fill: "forwards" }); }); air = setTimeout(go, 600); return; }
       return go();
     }
-    if (id === "sudoku") {
+    if (id === "2048") {
+      if (k === "more" && R.more(s)) { if (s.over) moved(); else { save(); render(); } }
+    } else if (id === "sudoku") {
       if (k[0] === "l") { mem.level = k.slice(1); if (!s.over) fresh(); save(); render(); if (!s.over) deal(); return; }
       if (k[0] === "c") { sel = n; return render(); }
       if (k[0] === "n" && sel >= 0) {
@@ -360,7 +454,9 @@
   addEventListener("keydown", function (e) {
     if (!id || e.metaKey || e.ctrlKey || e.altKey) return;
     var go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = mem.on[id], f = document.activeElement, k = (f && f.getAttribute("data-k")) || "", n = +k.slice(1);
-    if (id === "sudoku" && !s.over) {
+    if (id === "2048") {
+      var way = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3 }[e.key]; if (way === undefined) return; e.preventDefault(); push(way);
+    } else if (id === "sudoku" && !s.over) {
       if (/^[1-9]$/.test(e.key)) return press("n" + e.key);
       if (go && (sel >= 0 || k[0] === "c")) { var c = sel < 0 ? 0 : sel; sel = (c % 9 + go[0] + 9) % 9 + 9 * ((Math.floor(c / 9) + go[1] + 9) % 9); e.preventDefault(); render(); f = q('[data-k="c' + sel + '"]'); f.focus({ preventScroll: true }); }
     } else if (id === "minesweeper" && k[0] === "c") {
@@ -383,7 +479,7 @@
     up = true;
   }
   function show(next) {
-    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null; lift(); press1 = null; flags = false;
+    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null; lift(); press1 = null; flags = false; ghosts = []; swipe = null;
     id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = !id; el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
@@ -395,7 +491,7 @@
   var look = null, watch = 0;
   function gaze() {
     watch = 0; if (!look) return;
-    document.querySelectorAll(id ? ".player .eye, .cover .eye" : ".pair .eye, .tile .eye").forEach(function (n) { var b = n.getBoundingClientRect(); if (!b.width) return; var x = look[0] - b.left - b.width / 2, y = look[1] - b.top - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 90) * 11 / d; n.style.translate = (x * k).toFixed(1) + "px " + (y * k).toFixed(1) + "px"; });
+    document.querySelectorAll(id ? ".player .eye, .cover .eye" : ".pair .eye, .tile .eye").forEach(function (n) { var b = n.getBoundingClientRect(); if (!b.width) return; var x = look[0] - b.left - b.width / 2, y = look[1] - b.top - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 90) * (n.classList.contains("e2") ? 4 : 11) / d; n.style.translate = (x * k).toFixed(1) + "px " + (y * k).toFixed(1) + "px"; });
   }
   if (!FX.still) ["pointermove", "pointerdown"].forEach(function (t) { addEventListener(t, function (e) { look = [e.clientX, e.clientY]; if (!watch) watch = requestAnimationFrame(gaze); }, { passive: true }); });
   q(".pair").innerHTML = guy(0) + guy(1);

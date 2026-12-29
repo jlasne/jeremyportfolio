@@ -1,4 +1,4 @@
-/* /games: the rules of the three games, without a pixel. games.js draws them. In the games for two, players are 0 and 1 */
+/* /games: the rules of the games, without a pixel. games.js draws them. In the games for two, players are 0 and 1 */
 (function (out) {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
@@ -143,5 +143,33 @@
   }
   function mark(s, c) { if (s.over || s.open[c]) return false; s.flag[c] = s.flag[c] ? 0 : 1; if (s.last === null) s.last = c; return true; }
 
-  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  /* ---- 2048: 4 by 4. A tile is { i: its name, v: its value }. A slide sends all of them to one side: 0 left, 1 up, 2 right, 3 down.
+     Two alike that meet become one, once in a slide ---- */
+  function sow(s) { var f = range(16).filter(function (c) { return !s.cells[c]; }), c = f[Math.floor(Math.random() * f.length)]; s.cells[c] = { i: s.n++, v: Math.random() < .9 ? 2 : 4 }; return c; }
+  /* n: the first free name, so a tile never takes the name of one from the game before */
+  function twos(n) { var s = { cells: range(16).map(function () { return null; }), n: n || 1, score: 0, top: 2, last: null, over: false, won: false, hold: false }; sow(s); sow(s); s.top = Math.max.apply(0, s.cells.map(function (t) { return t ? t.v : 0; })); return s; }
+  function stuck(s) { return s.cells.every(function (t, c) { return t && !(c % 4 < 3 && s.cells[c + 1] && s.cells[c + 1].v === t.v) && !(c < 12 && s.cells[c + 4] && s.cells[c + 4].v === t.v); }); }
+  /* returns null when nothing can go that way, or what happened: the tiles that went, the pairs that joined, the new tile */
+  function slide(s, d) {
+    if (s.over || s.hold) return null;
+    var to = range(16).map(function () { return null; }), went = [], gone = [], made = [], gain = 0;
+    range(4).forEach(function (l) {
+      var line = range(4).map(function (i) { var k = d > 1 ? 3 - i : i; return d % 2 ? k * 4 + l : l * 4 + k; }), w = 0, open = false;
+      line.forEach(function (c) {
+        var t = s.cells[c], p; if (!t) return;
+        if (open && (p = to[line[w - 1]]).v === t.v) {
+          var at = line[w - 1], n = { i: s.n++, v: t.v * 2, m: 1 }; gone.push({ i: p.i, v: p.v, c: at }, { i: t.i, v: t.v, c: at }); to[at] = n; made.push(at); gain += n.v; open = false;
+        } else { to[line[w]] = t; if (line[w] !== c) went.push(t.i); w++; open = true; }
+      });
+    });
+    if (!went.length && !made.length) return null;
+    s.cells = to; s.score += gain; s.last = d; made.forEach(function (c) { s.top = Math.max(s.top, to[c].v); });
+    var out = { went: went, gone: gone, made: made, gain: gain, born: sow(s) };
+    if (s.top >= 2048 && !s.won) s.won = s.hold = true; else s.over = stuck(s);
+    return out;
+  }
+  /* after 2048 the game can go on */
+  function more(s) { if (!s.hold) return false; s.hold = false; s.over = stuck(s); return true; }
+
+  out.Rules = { twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);
