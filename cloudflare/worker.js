@@ -6,7 +6,7 @@
 // 3. The private songs of /timer (music.js), and the private content of /projects (projects.js).
 import routes from "./routes.gen.json";
 import { isMusic, music } from "./music.js";
-import { projects } from "./projects.js";
+import { isPrivate, projects } from "./projects.js";
 
 const PROXIES = routes.proxies.map(p => ({ re: new RegExp(p.src), dest: p.dest }));
 const REDIRECTS = routes.redirects.map(r => ({ re: new RegExp(r.src), location: r.location, status: r.status }));
@@ -28,7 +28,7 @@ export default {
       if (m) return proxy(request, url, rule, m);
     }
     if (isMusic(path)) return music(request, env);
-    if (path === "/projects/tree") return projects(request, env);
+    if (isPrivate(path)) return projects(request, env);
     if (path.endsWith(".mp4")) return video(request, env);
     return env.ASSETS.fetch(request);
   },

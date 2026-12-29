@@ -6,8 +6,8 @@
 <title>Workout v2 | Jeremy Lasne</title>
 <meta name="description" content="My training app after the 12 weeks: a calendar that plans pull, push, legs, mobility, core and daily stretching, with weights set by how each lift felt.">
 <link rel="canonical" href="https://www.jeremylasne.com/workout/v2/">
-<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -32,7 +32,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Caveat+Brush&display=swap">
 <link rel="stylesheet" href="/workout/workout.css">
 <link rel="stylesheet" href="/workout/v2/v2.css">
 </head>
@@ -42,70 +42,57 @@
     <a class="me" href="/">Jeremy Lasne</a>
     <nav aria-label="Main">
       <a href="/workout/">12 weeks</a>
-      <a href="/workout/v2/" aria-current="page">v2</a>
       <button class="theme" type="button" aria-label="Switch theme">
-        <svg class="sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"/></svg>
-        <svg class="moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"/></svg>
+        <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
+        <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
       </button>
     </nav>
   </div>
 
   <main>
-    <header class="head">
-      <h1 class="rise">Workout v2</h1>
-      <p class="updated rise" style="--d:60" id="status">&nbsp;</p>
-    </header>
+    <div class="hero">
+      <div class="name"><h1 id="dayT">Workout v2</h1></div>
+      <div class="say"><p id="dayWhat">&nbsp;</p><p id="dayDate">&nbsp;</p></div>
+    </div>
 
-    <section class="blk rise" style="--d:100" aria-labelledby="wk-h">
-      <h2 class="sr-only" id="wk-h">The week</h2>
-      <div class="card week">
-        <div class="wk-h"><b id="wkT">&nbsp;</b></div>
-        <div class="wk-d" id="wkDays"></div>
-      </div>
+    <section aria-labelledby="wkT">
+      <div class="wk-h"><h2 class="quiet" id="wkT">&nbsp;</h2><button type="button" class="link" id="toToday" hidden>Back to today</button></div>
+      <div class="wk-d" id="wkDays"></div>
     </section>
 
-    <section class="blk rise" style="--d:140" aria-labelledby="dayT">
-      <div class="blk-h"><h2 id="dayT">&nbsp;</h2><button type="button" class="link" id="toToday">Today</button></div>
-      <div class="day-body" id="dayBody"></div>
-    </section>
+    <div class="day-body" id="dayBody"></div>
 
-    <section class="blk rise" style="--d:180" aria-labelledby="trip-t">
-      <div class="blk-h"><h2 id="trip-t">Road plan</h2><span>as planned: every answer right</span></div>
-      <div class="card">
-        <ol class="trip" id="trip"></ol>
-        <div class="table-wrap road-w"><table class="maxtab road" id="road"></table></div>
-      </div>
-    </section>
-
-    <section class="blk rise" style="--d:200" aria-labelledby="run-t">
-      <div class="blk-h"><h2 id="run-t">Runs</h2><span id="runSum">&nbsp;</span></div>
-      <div class="card sess">
-        <div class="mv-in run-in">
-          <label class="mini"><input type="date" id="runDay" aria-label="Day"></label>
-          <label class="mini"><input type="number" inputmode="decimal" step="0.01" min="0" id="runKm" placeholder="0" aria-label="Distance"><span>km</span></label>
-          <label class="mini"><input type="text" inputmode="decimal" id="runPace" placeholder="5:30" aria-label="Pace"><span>/km</span></label>
-          <label class="mini"><input type="number" inputmode="numeric" step="1" min="0" id="runD" placeholder="0" aria-label="Elevation gain"><span>m D+</span></label>
-          <button type="button" class="btn" id="runSave">Save</button><span class="msg" id="runMsg"></span>
+    <div class="folds">
+      <details class="fold">
+        <summary><h2>Road plan</h2><span id="roadSum">&nbsp;</span></summary>
+        <div class="fold-b">
+          <ol class="trip" id="trip"></ol>
+          <div class="table-wrap"><table class="maxtab road" id="road"></table></div>
         </div>
-        <div class="table-wrap"><table class="maxtab"><thead><tr><th scope="col">Day</th><th scope="col">Distance</th><th scope="col">Pace</th><th scope="col">D+</th><th scope="col">Time</th></tr></thead><tbody id="runList"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="blk rise" style="--d:220" aria-labelledby="max-t">
-      <div class="blk-h"><h2 id="max-t">Maxes</h2><span id="totalV">&nbsp;</span></div>
-      <ul class="card mx" id="maxes"></ul>
-    </section>
-
-    <section class="blk rise" style="--d:240" aria-labelledby="prog-t">
-      <div class="blk-h"><h2 id="prog-t">Estimated max, week by week</h2></div>
-      <div class="card progc">
-        <div class="chips" id="progChips"></div>
-        <ul class="legend v2-leg" aria-label="Legend"><li><i class="lg-ac"></i>Estimated max</li><li><i class="lg-real"></i>Lifted for 1 rep</li></ul>
-        <div class="chart" id="prog"></div>
-      </div>
-    </section>
-
-    <p class="sync"><button type="button" class="link" id="copy">Copy for Claude</button><span class="msg" id="syncMsg"></span></p>
+      </details>
+      <details class="fold" id="maxFold">
+        <summary><h2>Maxes</h2><span id="totalV">&nbsp;</span></summary>
+        <div class="fold-b">
+          <div class="lifts" id="progChips"></div>
+          <ul class="legend one" aria-label="Legend"><li><i class="lg-ac"></i>Estimated max</li><li><i class="lg-real"></i>Lifted for 1 rep</li></ul>
+          <div class="chart" id="prog"></div>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><h2>Runs</h2><span id="runSum">&nbsp;</span></summary>
+        <div class="fold-b">
+          <div class="run-in">
+            <label class="mini wide"><input type="date" id="runDay" aria-label="Day"></label>
+            <label class="mini"><input type="number" inputmode="decimal" step="0.01" min="0" id="runKm" placeholder="0" aria-label="Distance"><span>km</span></label>
+            <label class="mini"><input type="text" inputmode="decimal" id="runPace" placeholder="5:30" aria-label="Pace"><span>/km</span></label>
+            <label class="mini"><input type="number" inputmode="numeric" step="1" min="0" id="runD" placeholder="0" aria-label="Elevation gain"><span>m D+</span></label>
+            <button type="button" class="btn" id="runSave">Save</button><span class="msg" id="runMsg" role="status"></span>
+          </div>
+          <ul class="runs" id="runList"></ul>
+        </div>
+      </details>
+    </div>
+    <p class="last"><button type="button" class="ln" id="copy">Copy for Claude</button><span class="msg" id="syncMsg" role="status"></span></p>
   </main>
 
   <footer>&copy; 2026 Jeremy Lasne</footer>

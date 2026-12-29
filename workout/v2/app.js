@@ -30,6 +30,7 @@
    the same, hard down. */
 
 import { LIFTS, LIFT, EXTRA, DAILY, M, WRIST, CORE, BW, est, repMax, kgText, repsText, vid, esc } from '/workout/program.js';
+import { SCENE } from '/workout/scenes.js';
 import { RECORD, WEEK } from '/workout/record.js';
 import { START, LOG } from '/workout/v2/plan.js';
 
@@ -217,7 +218,7 @@ function impactOf(k) {
     } else if (TRACK_ID[e.lift]) {
       const n = nextOf(e.session, k), tr = TRACK_ID[e.lift], t = cTarget(tr, n), u = tr.unit === 's' ? 's' : 'reps';
       const dk = t.kg - e.kg, dn = t.n - e.reps;
-      out.push(`<li><b>${esc(NAME[e.lift])}</b> ${fl} → next: ${t.n}${u === 's' ? ' s' : ' reps'} at ${ckg(tr, t.kg)} <small>(${dk ? sign(dk, 'kg') : dn ? sign(dn, u === 's' ? 's' : dn === 1 || dn === -1 ? 'rep' : 'reps') : 'the same'})</small></li>`);
+      out.push(`<li><b>${esc(NAME[e.lift])}</b> ${fl} → next: ${t.n}${u === 's' ? ' s' : ' reps'}${t.kg > 0 ? ` at ${ckg(tr, t.kg)}` : ''} <small>(${dk ? sign(dk, 'kg') : dn ? sign(dn, u === 's' ? 's' : dn === 1 || dn === -1 ? 'rep' : 'reps') : 'the same'})</small></li>`);
     }
   }
   return out.length ? `<div class="impact"><b>What your answers changed</b><ul>${out.join('')}</ul></div>` : '';
@@ -225,11 +226,13 @@ function impactOf(k) {
 
 const feelBtns = (f, label) => `<div class="feel" role="radiogroup" aria-label="How did ${esc(label)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div>`;
 
+/* the hero: the day picked, and what it holds */
+const FULL = { fb1: 'Full body 1', fb2: 'Full body 2', legs: 'Legs', 'mob-a': 'Mobility, core', 'mob-b': 'Mobility, core', run: 'Run' };
 function drawHead() {
-  const w = where(add(TODAY, 1));
-  $('status').textContent = started(TODAY)
-    ? `Block ${w.block}, week ${w.week} of 6`
-    : `Starts ${short(START)}, after the max test of week 12`;
+  const p = planOf(sel).filter(x => x !== 'stretch');
+  $('dayT').textContent = sel === TODAY ? 'Today' : DOW[dow(sel)];
+  $('dayWhat').textContent = p.length ? p.map(x => FULL[x]).join(' + ') : sel < START ? 'Before v2' : 'Rest';
+  $('dayDate').textContent = `${dateOf(sel).getDate()} ${MONTH[dateOf(sel).getMonth()]}`;
 }
 
 /* the road plan: when the taper and the test should come with the plan as
@@ -250,6 +253,7 @@ function drawTrip() {
   if (TODAY < START) rows.push([test11, 'Max test of the 12 weeks (week 12)'], [START, 'v2 starts']);
   if (taper) rows.push([taper, 'Taper starts: 2 × 2 at 80 %']);
   if (test) rows.push([test, 'Max test done for the 5 lifts (about)']);
+  $('roadSum').textContent = test ? `Test ${short(test)}` : '';
   $('trip').innerHTML = rows.map(([k, t]) => `<li class="${k === TODAY ? 'now' : ''}"><time datetime="${k}">${short(k)}</time><span>${t}</span></li>`).join('');
 
   const order = ['pull-up', 'dip', 'bench', 'deadlift', 'squat'].map(id => LIFT.get(id)), all = entries();
@@ -258,7 +262,7 @@ function drawTrip() {
     const s = { ...stateBefore(START)[l.id] };
     for (let i = 0; i < b + 6; i++) {
       const t = targetFrom(l, s), e = ls[i];
-      if (e) { if (i >= b) out.push(`<td class="done f-${e.feel || ''}">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`); apply(l, s, e.kg, e.reps || 1, e.feel); }
+      if (e) { if (i >= b) out.push(`<td class="done">${kgText(l, e.kg)} <small>&times; ${e.reps}</small></td>`); apply(l, s, e.kg, e.reps || 1, e.feel); }
       else { if (i >= b) out.push(`<td>${t.sets} &times; ${t.reps} <small>at ${kgText(l, t.kg)}</small></td>`); apply(l, s, t.kg, t.reps, 'right'); }
     }
     return out;
@@ -301,7 +305,7 @@ function drawProg() {
   const realTip = p => l ? `${p.w}: lifted ${kgText(l, p.fresh[l.id].kg)} × ${p.fresh[l.id].reps}` : `${p.w}: lifted ${LIFTS.map(x => `${x.name} ${kgText(x, p.r[x.id].kg)} × ${p.r[x.id].reps}${p.fresh[x.id] ? '' : ' (same)'}`).join(', ')}`;
   const rp = pts.filter(p => real(p) != null);
   const T1 = Math.max(V1W + 11, V1W + now + 3), box = $('prog');
-  const Wd = Math.max(300, Math.round(box.clientWidth) || 700), H = Wd < 520 ? 200 : 240, L = 44, R = 12, Tp = 22, B = 30;
+  const Wd = Math.max(300, Math.round(box.clientWidth) || 700), H = Wd < 520 ? 210 : 280, L = 44, R = 12, Tp = 22, B = 30;
   const ys = [...pts.map(val), ...rp.map(real)], step = prog === 'total' ? 20 : 5;
   const lo = Math.floor(Math.min(...ys) / step) * step - step, hi = Math.ceil(Math.max(...ys) / step) * step + step;
   const x = t => L + t / T1 * (Wd - L - R), y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
@@ -321,91 +325,89 @@ function drawProg() {
     ${rp.length ? `<text class="gl-t" x="${x(rp[rp.length - 1].t) + 10}" y="${y(real(rp[rp.length - 1])) + 4}">${fmt(real(rp[rp.length - 1]))}</text>` : ''}
     <text class="gl-t" x="${x(last.t) + 8}" y="${y(val(last)) - 8}">${fmt(val(last))}</text>
   </svg>`;
-  $('progChips').innerHTML = [['total', 'Total'], ...LIFTS.map(x => [x.id, x.name])].map(([id, n]) => `<button type="button" class="chip" data-prog="${id}" aria-pressed="${prog === id}">${n}</button>`).join('');
 }
 
+/* the five maxes; a tap draws the chart of one, a second tap goes back to the total */
 function drawMaxes() {
-  const st = stateBefore(add(TODAY, 1));
-  let total = 0;
-  $('maxes').innerHTML = LIFTS.map(l => { const b = st[l.id].best; total += b; return `<li><span>${l.name}</span><b>${kgText(l, Math.round(b * 2) / 2)}</b></li>`; }).join('');
-  $('totalV').textContent = `${Math.round(total * 2) / 2} kg`;
+  const st = stateBefore(add(TODAY, 1)), r = v => Math.round(v * 2) / 2;
+  $('progChips').innerHTML = LIFTS.map(l => `<button type="button" class="lift${prog === l.id ? ' is-on' : ''}" data-prog="${l.id}" aria-pressed="${prog === l.id}"><span class="lift-n">${l.name}</span><b class="lift-v">${kgText(l, r(st[l.id].best))}</b></button>`).join('');
+  $('totalV').textContent = `${r(LIFTS.reduce((s, l) => s + st[l.id].best, 0))} kg`;
 }
 
 /* the strip: the last 3 days, today and the next 6; done days solid, the
    days to come as suggestions */
+const COLOR = { fb1: 'apricot', fb2: 'sage', legs: 'sand', 'mob-a': 'navy', 'mob-b': 'navy' };
 function drawWeek() {
-  $('wkT').textContent = TODAY < START ? `v2 starts ${short(START)}` : 'Last 3 days, the next 6';
-  $('wkDays').innerHTML = Array.from({ length: 10 }, (_, i) => {
-    const k = add(ANCHOR, i - 3), p = planOf(k).filter(x => x !== 'stretch'), done = SCHED[k]?.done || (doneOn(k, 'stretch') && k < START);
-    return `<button type="button" class="wd${k === sel ? ' sel' : ''}${k === TODAY ? ' today' : ''}${k > TODAY || (k === TODAY && !done) ? ' sug' : ''}" data-k="${k}">
-      <span class="wd-d">${DOW[dow(k)].slice(0, 1)}</span><b>${dateOf(k).getDate()}</b><span class="wd-s">${p.length ? p.map(x => LABEL[x]).join(' + ') : k < TODAY || k < START ? '·' : 'Rest'}</span>${SCHED[k]?.done ? '<i class="cal-ok"></i>' : ''}</button>`;
+  const w = where(add(TODAY, 1)), box = $('wkDays');
+  $('wkT').textContent = TODAY < START ? `v2 starts ${short(START)}` : `Block ${w.block}, week ${w.week} of 6`;
+  $('toToday').hidden = sel === ANCHOR;
+  box.innerHTML = Array.from({ length: 10 }, (_, i) => {
+    const k = add(ANCHOR, i - 3), p = planOf(k).filter(x => x !== 'stretch'), done = SCHED[k]?.done, c = COLOR[p.find(x => COLOR[x])];
+    return `<button type="button" class="wd${c ? ` t-${c}` : ''}${k > TODAY || (k === TODAY && !done) ? ' sug' : ''}" data-k="${k}" aria-pressed="${k === sel}">
+      <span>${DOW[dow(k)].slice(0, 3)}</span><b>${dateOf(k).getDate()}</b><small>${done ? '<i class="ok">Done</i>' : p.length ? p.map(x => LABEL[x]).join(' + ') : k < TODAY || k < START ? '&nbsp;' : 'Rest'}</small></button>`;
   }).join('');
-  const on = document.querySelector('.wd.sel'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const on = box.querySelector('[aria-pressed="true"]');   /* scrolls the strip alone, never the page */
+  if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
 }
+
+/* one line per exercise: its name, its target, how it felt. A tap on the
+   target opens the weight and the reps, for the day they were different. */
+const goalBtn = txt => `<button type="button" class="goal" data-edit aria-expanded="false">${txt}</button>`;
+const tileOf = (s, name, sub) => `<div class="tile t-${COLOR[s]}" role="img" aria-label="${name}, ${sub}"><b>${sub}</b>${SCENE[{ fb1: 'pull', fb2: 'push', legs: 'leg' }[s] || 'core']}</div>`;
+const input = (name, v, unit, label, attrs) => `<label class="mini"><input type="number" name="${name}" value="${v}" aria-label="${esc(label)} ${unit}" ${attrs}><span>${unit}</span></label>`;
 
 function liftCard(k, s) {
   const d = SESSION[s], logged = of(k, s);
-  const rows = d.list.filter(([, kind]) => kind !== W), rest = d.list.filter(([, kind]) => kind === W);
-  return `<div class="card sess" data-s="${s}">
-    <div class="sess-h"><b>${d.name}</b><span>${logged.length ? 'Saved' : 'about 45 min'}</span></div>
-    ${rows.map(([n, kind]) => {
-      if (kind === M) {
-        const l = LIFTS.find(x => x.name === n), t = targetOf(l, k), e = logged.find(x => x.lift === l.id);
-        const f = form[`${k}|${l.id}`] ||= { kg: e?.kg ?? t.kg, reps: e?.reps ?? t.reps, feel: e?.feel || '' };
-        return `<div class="mv log-row" data-l="${l.id}">
-          <div class="mv-h"><b>${esc(n)}</b><span class="goal">${t.sets} &times; ${t.reps} at ${kgText(l, t.kg)}</span>${t.test ? '<span class="tag">Test</span>' : t.taper ? '<span class="tag">Taper</span>' : ''}</div>
-          <div class="mv-in">
-            <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" aria-label="${esc(n)} kg"><span>kg</span></label>
-            <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="30" name="reps" value="${f.reps}" placeholder="${t.reps}" aria-label="${esc(n)} reps"><span>reps</span></label>
-            ${feelBtns(f, n)}
-          </div></div>`;
-      }
-      const tr = TRACK[n], e = logged.find(x => x.lift === tr.id), t = cTarget(tr, k), u = tr.unit === 's' ? 's' : 'reps';
-      const f = form[`${k}|${tr.id}`] ||= { kg: e?.kg ?? t.kg ?? '', reps: e?.reps ?? t.n, feel: e?.feel || '' };
-      return `<div class="mv log-row log-c" data-c="${tr.id}">
-        <div class="mv-h"><b>${esc(tr.label || n)}</b><span class="goal">${tr.sets || 3} &times; ${t.n}${u === 's' ? ' s' : ''}${t.kg != null ? ` at ${ckg(tr, t.kg)}` : ''}</span></div>${tr.how ? `<p class="sets">${esc(tr.how)}</p>` : ''}
-        <div class="mv-in">
-          <label class="mini"><input type="number" inputmode="decimal" step="0.25" min="0" max="500" name="kg" value="${f.kg}" placeholder="kg" aria-label="${esc(n)} kg"><span>kg</span></label>
-          <label class="mini"><input type="number" inputmode="numeric" step="1" min="1" max="300" name="reps" value="${f.reps}" placeholder="${t.n}" aria-label="${esc(n)} ${u === 's' ? 'seconds' : 'reps'}"><span>${u}</span></label>
-          ${feelBtns(f, n)}
-        </div></div>`;
-    }).join('')}
-    ${rest.length ? `<p class="also">Also: ${rest.map(([n]) => esc(n.charAt(0).toLowerCase() + n.slice(1))).join(', ')}</p>` : ''}
-    ${logged.length ? impactOf(k) : ''}
-    <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
-  </div>`;
+  const row = (n, kind) => {
+    const main = kind === M, l = main && LIFTS.find(x => x.name === n), tr = !main && TRACK[n], id = main ? l.id : tr.id;
+    const e = logged.find(x => x.lift === id), t = main ? targetOf(l, k) : cTarget(tr, k), sec = !main && tr.unit === 's', u = sec ? 's' : 'reps';
+    const reps = main ? t.reps : t.n, kg = v => main ? kgText(l, v) : ckg(tr, v), at = v => v > 0 ? ` at ${kg(v)}` : '';
+    const f = form[`${k}|${id}`] ||= { kg: e?.kg ?? t.kg ?? '', reps: e?.reps ?? reps, feel: e?.feel || '' };
+    const txt = e && main ? `${kg(e.kg)} &times; ${e.reps}` : e ? `${e.reps}${sec ? ' s' : ' reps'}${at(e.kg)}` : `${main ? t.sets : tr.sets || 3} &times; ${reps}${sec ? ' s' : ''}${at(t.kg)}`;
+    return `<li class="mv log-row ${main ? 'log-l' : 'log-c'}" data-${main ? 'l' : 'c'}="${id}">
+      <div class="mv-h"><b>${esc(main ? n : tr.label || n)}</b>${goalBtn(txt)}${t.test ? '<small>Test</small>' : t.taper ? '<small>Taper</small>' : ''}</div>
+      ${feelBtns(f, main ? n : tr.label || n)}
+      <div class="mv-in" hidden>${input('kg', f.kg, 'kg', n, 'inputmode="decimal" step="0.25" min="0" max="500"')}${input('reps', f.reps, u, n, `inputmode="numeric" step="1" min="1" max="${main ? 60 : 300}"`)}${!main && tr.how ? `<p>${esc(tr.how)}</p>` : ''}</div></li>`;
+  };
+  return `<section class="sess" data-s="${s}">
+    ${tileOf(s, d.name, logged.length ? 'Saved' : '45 min')}
+    <div class="sess-b"><ul>${d.list.map(([n, kind]) => row(n, kind)).join('')}</ul>
+      <div class="sess-f"><button type="button" class="btn" data-save="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}" role="status"></span></div>
+      ${logged.length ? impactOf(k) : ''}</div>
+  </section>`;
 }
 
 function listCard(k, s) {
   const d = s === 'stretch' ? stretchOf(k) : MOB[s], done = doneOn(k, s), logged = of(k, s);
-  if (s === 'stretch') return `<div class="card sess" data-s="${s}">
-    <details class="more"><summary><b>Stretching</b> · ${esc(d.name.replace(/^Day \d: /, ''))}, ${d.time}</summary>
-      ${d.list.map(([n, , note]) => `<div class="mv"><div class="mv-h"><span>${esc(n)}</span><span class="note">${esc(note)}</span>${vid(n)}</div></div>`).join('')}
+  if (s === 'stretch') return `<section class="stretch">
+    <details class="more"><summary><b>Stretching</b> <span>${esc(d.name.replace(/^Day \d: /, ''))}, ${d.time}</span></summary>
+      <ol class="ex">${d.list.map(([n, , note]) => `<li><span class="ex-n">${esc(n)}<small>${esc(note)}</small></span><span class="vids">${vid(n)}</span></li>`).join('')}</ol>
     </details>
-    <div class="sess-f"><button type="button" class="btn${done ? ' is-done' : ''}" data-done="${s}" aria-pressed="${done}">${done ? 'Done' : 'Mark done'}</button></div>
-  </div>`;
-  return `<div class="card sess" data-s="${s}">
-    <div class="sess-h"><b>Mobility and core ${esc(d.name.replace(/^[AB], /, ''))}</b><span>${logged.length ? 'Saved' : d.time}</span></div>
-    ${d.list.map(([n]) => {
+    <button type="button" class="btn${done ? '' : ' btn-2'}" data-done="${s}" aria-pressed="${done}">${done ? 'Done' : 'Mark done'}</button>
+  </section>`;
+  return `<section class="sess" data-s="${s}">
+    ${tileOf(s, 'Mobility and core', `${logged.length ? 'Saved' : d.time}, ${esc(d.name.replace(/^[AB], /, ''))}`)}
+    <div class="sess-b"><ul>${d.list.map(([n]) => {
       const m = MOVES[n], e = logged.find(x => x.move === m.id), v = e?.v ?? levelOf(m, k);
       const f = form[`${k}|${m.id}`] ||= { feel: e?.feel || '' };
-      return `<div class="mv log-row log-m" data-m="${m.id}" data-v="${v}">
-        <div class="mv-h"><b>${esc(m.label)}</b><span class="goal">${esc(m.txt(v))}</span>${vid(n)}</div>
-        <div class="mv-in">${feelBtns(f, m.label)}</div></div>`;
-    }).join('')}
-    ${logged.length ? impactOf(k) : ''}
-    <div class="sess-f"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}"></span></div>
-  </div>`;
+      return `<li class="mv log-row log-m" data-m="${m.id}" data-v="${v}">
+        <div class="mv-h"><b>${esc(m.label)}</b><span class="goal">${esc(m.txt(v))}</span><span class="vids">${vid(n)}</span></div>
+        ${feelBtns(f, m.label)}</li>`;
+    }).join('')}</ul>
+      <div class="sess-f"><button type="button" class="btn" data-savem="${s}">${logged.length ? 'Update' : 'Save'}</button><span class="msg" data-msg="${s}" role="status"></span></div>
+      ${logged.length ? impactOf(k) : ''}</div>
+  </section>`;
 }
 
 function drawDay() {
   const k = sel;
-  $('dayT').textContent = `${DOW[dow(k)]} ${dateOf(k).getDate()} ${MONTH[dateOf(k).getMonth()]}${k === TODAY ? ', today' : ''}`;
+  drawHead();
   const open = started(k) && k >= TODAY && !SCHED[k]?.done;
   const now = planOf(k).filter(x => x !== 'stretch' && x !== 'run');
-  const chooser = open ? `<div class="chips pick" aria-label="Do another session">${[...ROT, ...MOBS, 'rest'].map(x => `<button type="button" class="chip" data-pick="${x}" aria-pressed="${x === 'rest' ? !now.length : now.includes(x)}">${x === 'rest' ? 'Rest' : LABEL[x]}</button>`).join('')}</div>` : '';
-  const runs = of(k, 'run').map(r => `<div class="card sess"><div class="sess-h"><b>Run</b><span>${r.km} km · ${mmss(r.pace)} /km · ${r.dplus || 0} m D+</span></div></div>`).join('');
-  $('dayBody').innerHTML = chooser + runs + planOf(k).filter(s => s !== 'run').map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('');
+  const chooser = open ? `<details class="swap"><summary class="ln">Change the session</summary><div class="chips">${[...ROT, ...MOBS, 'rest'].map(x => `<button type="button" class="chip" data-pick="${x}" aria-pressed="${x === 'rest' ? !now.length : now.includes(x)}">${x === 'rest' ? 'Rest' : LABEL[x]}</button>`).join('')}</div></details>` : '';
+  const runs = of(k, 'run').map(r => `<p class="ran"><b>Run</b> ${r.km} km, ${mmss(r.pace)} /km, ${r.dplus || 0} m D+</p>`).join('');
+  const plan = planOf(k).filter(s => s !== 'run' && s !== 'stretch');
+  $('dayBody').innerHTML = plan.map(s => SESSION[s] ? liftCard(k, s) : listCard(k, s)).join('') + runs + listCard(k, 'stretch') + chooser;
 }
 
 function drawSync() {
@@ -421,12 +423,14 @@ function drawRuns() {
   const runs = entries().filter(e => e.session === 'run').reverse();
   const month = TODAY.slice(0, 7), km = runs.filter(r => r.day.startsWith(month)).reduce((a, r) => a + r.km, 0);
   const best = runs.filter(r => r.km >= 5).sort((a, b) => a.pace - b.pace)[0];
-  $('runSum').textContent = `${Math.round(km * 10) / 10} km this month${best ? ` · best pace on 5 km or more: ${mmss(best.pace)} /km` : ''}`;
-  $('runList').innerHTML = runs.length ? runs.slice(0, 12).map(r => `<tr><th scope="row">${short(r.day)}</th><td>${r.km} km</td><td>${mmss(r.pace)} /km</td><td>${r.dplus || 0} m</td><td>${Math.floor(r.km * r.pace / 3600) ? Math.floor(r.km * r.pace / 3600) + 'h' : ''}${mmss(r.km * r.pace % 3600)}</td></tr>`).join('') : '<tr><td colspan="5" class="dim">No run yet</td></tr>';
+  $('runSum').textContent = `${Math.round(km * 10) / 10} km this month`;
+  const long = s => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + 'h' : ''}${mmss(s % 3600)}`;
+  $('runList').innerHTML = (best ? `<li><b>Best pace, 5 km or more</b><span>${mmss(best.pace)} /km</span></li>` : '')
+    + (runs.slice(0, 12).map(r => `<li><b>${short(r.day)}: ${r.km} km</b><span>${mmss(r.pace)} /km, ${r.dplus || 0} m D+, ${long(r.km * r.pace)}</span></li>`).join('') || '<li class="dim">No run yet</li>');
   if (!$('runDay').value) $('runDay').value = TODAY;
 }
 
-function drawAll() { SCHED = schedule(add(ANCHOR, 120)); drawRuns(); drawHead(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
+function drawAll() { SCHED = schedule(add(ANCHOR, 120)); drawRuns(); drawTrip(); drawWeek(); drawDay(); drawMaxes(); drawProg(); drawSync(); }
 
 /* ── actions ────────────────────────────────────────────────────────── */
 function save(k, s, items) {
@@ -440,7 +444,7 @@ function save(k, s, items) {
 document.addEventListener('click', e => {
   const t = e.target;
   const pc = t.closest('[data-prog]');
-  if (pc) { prog = pc.dataset.prog; drawProg(); return; }
+  if (pc) { prog = pc.dataset.prog === prog ? 'total' : pc.dataset.prog; drawMaxes(); drawProg(); return; }
   const d = t.closest('.wd');
   if (d) { sel = d.dataset.k; drawWeek(); drawDay(); return; }
   if (t.closest('#runSave')) {
@@ -451,6 +455,11 @@ document.addEventListener('click', e => {
   }
   const pk = t.closest('[data-pick]');
   if (pk) { pick[sel] = pk.dataset.pick; drawAll(); return; }
+  const ed = t.closest('[data-edit]');
+  if (ed) {
+    const box = ed.closest('.log-row').querySelector('.mv-in'); box.hidden = !box.hidden;
+    ed.setAttribute('aria-expanded', !box.hidden); if (!box.hidden) box.querySelector('input').select(); return;
+  }
   if (t.closest('#toToday')) { sel = ANCHOR; drawWeek(); drawDay(); return; }
   const f = t.closest('[data-feel]');
   if (f) {
@@ -518,4 +527,5 @@ document.addEventListener('pointerover', e => {
   tip.style.left = `${Math.min(innerWidth - w.width - 8, Math.max(8, r.left + r.width / 2 - w.width / 2))}px`; tip.style.top = `${Math.max(8, r.top - w.height - 8)}px`;
 });
 document.addEventListener('pointerout', e => { if (e.target.closest('[data-tip]')) tip.hidden = true; });
+$('maxFold').addEventListener('toggle', drawProg);   /* folded, the chart has no width */
 let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(drawProg); });
