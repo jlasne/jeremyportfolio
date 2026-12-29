@@ -95,5 +95,53 @@
     return true;
   }
 
-  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  /* ---- minesweeper: 10 by 10, the mines are sleepers. The first square is always free with all its neighbours, and
+     the grid can be cleared by logic alone, without a guess ---- */
+  var AROUND = range(100).map(function (c) { return range(100).filter(function (d) { return d !== c && Math.abs(d % 10 - c % 10) < 2 && Math.abs(Math.floor(d / 10) - Math.floor(c / 10)) < 2; }); });
+  function mines(n) { return { n: n, mine: null, open: range(100).map(function () { return 0; }), flag: range(100).map(function () { return 0; }), last: null, over: false, won: false }; }
+  function near(mine, c) { return AROUND[c].filter(function (d) { return mine[d]; }).length; }
+  /* opens c, and spreads from every square with no sleeper around. Returns the squares that opened */
+  function spread(mine, open, flag, c) {
+    var todo = [c], out = [];
+    while (todo.length) { var d = todo.pop(); if (open[d] || flag[d]) continue; open[d] = 1; out.push(d); if (!mine[d] && !near(mine, d)) todo = todo.concat(AROUND[d]); }
+    return out;
+  }
+  /* plays the grid with logic only: true when it gets to the end */
+  function logic(mine, n, c) {
+    var open = range(100).map(function () { return 0; }), known = open.slice(), none = open.slice(); spread(mine, open, none, c);
+    for (;;) {
+      var facts = [], seen = {}, safe = {}, bad = {}, found = known.filter(Boolean).length, shut = range(100).filter(function (d) { return !open[d] && !known[d]; });
+      if (shut.length + found === n) return true;
+      var fact = function (at, k) { var id = at.join(); if (at.length && !seen[id]) { seen[id] = 1; facts.push({ at: at, k: k }); } };
+      range(100).forEach(function (d) { if (open[d]) fact(AROUND[d].filter(function (e) { return !open[e] && !known[e]; }), near(mine, d) - AROUND[d].filter(function (e) { return known[e]; }).length); });
+      if (shut.length < 16) fact(shut, n - found);
+      /* a group inside another tells what the rest of the larger one holds */
+      for (var i = 0; i < facts.length && facts.length < 400; i++) for (var j = 0; j < facts.length; j++) {
+        var a = facts[i], b = facts[j]; if (a.at.length < b.at.length && a.at.every(function (e) { return b.at.indexOf(e) >= 0; })) fact(b.at.filter(function (e) { return a.at.indexOf(e) < 0; }), b.k - a.k);
+      }
+      facts.forEach(function (f) { if (!f.k) f.at.forEach(function (e) { safe[e] = 1; }); else if (f.k === f.at.length) f.at.forEach(function (e) { bad[e] = 1; }); });
+      safe = Object.keys(safe); bad = Object.keys(bad); if (!safe.length && !bad.length) return false;
+      bad.forEach(function (e) { known[e] = 1; }); safe.forEach(function (e) { spread(mine, open, none, +e); });
+    }
+  }
+  function lay(n, c) {
+    var spots = range(100).filter(function (d) { return d !== c && AROUND[c].indexOf(d) < 0; }), mine;
+    do { mine = range(100).map(function () { return 0; }); shuffle(spots).slice(0, n).forEach(function (d) { mine[d] = 1; }); } while (!logic(mine, n, c));
+    return mine;
+  }
+  /* a tap on a closed square opens it. On a number with all its flags set, it opens the other squares around */
+  function dig(s, c) {
+    if (s.over || s.flag[c]) return [];
+    if (!s.mine) s.mine = lay(s.n, c);
+    var go = [c], out = [];
+    if (s.open[c]) { if (AROUND[c].filter(function (d) { return s.flag[d]; }).length !== near(s.mine, c)) return []; go = AROUND[c]; }
+    go.forEach(function (d) { out = out.concat(spread(s.mine, s.open, s.flag, d)); });
+    if (!out.length) return out;
+    var woke = out.filter(function (d) { return s.mine[d]; }); s.last = woke.length ? woke[0] : c;
+    if (woke.length) s.over = true; else if (s.open.filter(Boolean).length === 100 - s.n) s.over = s.won = true;
+    return out;
+  }
+  function mark(s, c) { if (s.over || s.open[c]) return false; s.flag[c] = s.flag[c] ? 0 : 1; if (s.last === null) s.last = c; return true; }
+
+  out.Rules = { OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);

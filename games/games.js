@@ -1,15 +1,15 @@
-/* /games: the list, a sudoku for one, and two games for two players who share one screen. The rules are in rules.js.
+/* /games: the list, sudoku and minesweeper for one, and two games for two players who share one screen. The rules are in rules.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee";
-  var TITLE = { sudoku: "Sudoku", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 };
+  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
-  var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null;
+  var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null;
 
   /* ---- what is kept ---- */
   var mem = {}; try { mem = JSON.parse(localStorage.getItem("games")) || {}; } catch (e) {}
-  mem.on = mem.on || {}; mem.wins = mem.wins || {}; mem.first = mem.first || {}; if (!BLANKS[mem.level]) mem.level = "Hard";
+  mem.on = mem.on || {}; mem.wins = mem.wins || {}; mem.first = mem.first || {}; if (!BLANKS[mem.level]) mem.level = "Hard"; if (!SLEEPERS[mem.depth]) mem.depth = "Hard";
   function save() { try { localStorage.setItem("games", JSON.stringify(mem)); } catch (e) {} }
   function wins() { return mem.wins[id] || (mem.wins[id] = [0, 0]); }
 
@@ -48,6 +48,7 @@
     if (k && !n.contains(document.activeElement)) { f = n.querySelector('[data-k="' + k + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
   function button(k, text, cls) { return '<button type="button" class="' + (cls || "") + '" data-k="' + k + '">' + text + "</button>"; }
+  var FLAG = '<svg class="flag" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 88V16" stroke="#f3f2ee" stroke-width="10" stroke-linecap="round"/><path d="M39 16L84 35L39 54Z" fill="#f3cd8c" stroke="#f3cd8c" stroke-width="6" stroke-linejoin="round"/></svg>';
   function count(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function say(big, small) { put("say", '<p data-i="' + big + '">' + big + "</p><p>" + (small || "&nbsp;") + "</p>"); }
   function winner(s) {
@@ -62,6 +63,8 @@
   function again(s, started, more) { put("tools", (more || "") + '<div class="keys">' + (s.over ? button("new", "Play again", "go") : started ? button("new", sure ? "Tap again to restart" : "New game") : "") + "</div>"); }
   function verdict(s, small) { var w = winner(s); say(w < 0 ? "A draw" : NAMES[w] + " wins!", small); }
 
+  function choose(all, on) { return '<div class="levels" role="group" aria-label="Level">' + Object.keys(all).map(function (n) { return '<button type="button" data-k="l' + n + '" aria-pressed="' + (n === on) + '">' + n + "</button>"; }).join("") + "</div>"; }
+
   var draw = {
     sudoku: function (s) {
       var l = s.last, left = s.grid.filter(function (v) { return !v; }).length, v = sel >= 0 ? s.grid[sel] : 0, near = {}, solved = mem.solved || 0;
@@ -75,8 +78,24 @@
       }).join("") + "</div>");
       /* the 9 digits, always: which one fits is for the player to find */
       var pad = '<div class="pad" role="group" aria-label="Digits">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-k="n' + n + '"' + (sel < 0 || s.grid[sel] ? " disabled" : "") + ">" + n + "</button>"; }).join("") + "</div>";
-      var levels = '<div class="levels" role="group" aria-label="Level">' + Object.keys(BLANKS).map(function (n) { return '<button type="button" data-k="l' + n + '" aria-pressed="' + (n === mem.level) + '">' + n + "</button>"; }).join("") + "</div>";
+      var levels = choose(BLANKS, mem.level);
       again(s, !!l, (s.over ? "" : pad) + (!l || s.over ? levels : ""));
+    },
+
+    minesweeper: function (s) {
+      var l = s.last, marked = s.flag.filter(Boolean).length, lost = s.over && !s.won;
+      el.players.setAttribute("data-now", s.over ? "" : "solo");
+      put("players", '<div class="player solo' + (s.over ? "" : " now") + '">' + guy(0, s.won ? "won" : lost ? "lost" : "") + "<div><b>" + count(s.n, "sleeper") + ", " + count(marked, "flag") + "</b><span>" + count(mem.nights || 0, "grid") + " cleared</span></div></div>");
+      if (s.over) say(s.won ? "All still asleep!" : "You woke one up!", s.won ? "You found all " + s.n + " sleepers." : s.level + ". " + s.n + " sleepers were hidden here.");
+      else say("Let them sleep", s.level + ". A number counts the sleepers around it.");
+      put("board", '<div class="mines' + (s.over ? " over" : "") + '" role="group" aria-label="Minesweeper grid">' + s.open.map(function (o, c) {
+        var here = s.mine && s.mine[c], n = o && !here ? R.near(s.mine, c) : 0, cls = "m" + (o ? " open n" + n : ""), in_ = n || "", what = o ? n || "clear" : s.flag[c] ? "flag" : "closed";
+        if (s.over && here) { cls += s.won ? " safe" : c === l ? " woke" : " seen"; in_ = guy(c % 2, c === l && lost ? "" : "lost"); what = "sleeper"; }
+        else if (s.flag[c]) { in_ = FLAG; if (s.over) cls += " wrong"; }
+        return '<button type="button" tabindex="' + (c === (sel < 0 ? 0 : sel) ? 0 : -1) + '" class="' + cls + '" data-k="c' + c + '" aria-label="Row ' + (Math.floor(c / 10) + 1) + ", column " + (c % 10 + 1) + ", " + what + '">' + in_ + "</button>";
+      }).join("") + "</div>");
+      var mode = '<div class="pad mode" role="group" aria-label="A tap will">' + [["o", "Open"], ["p", FLAG + "Flag"]].map(function (m) { return '<button type="button" data-k="' + m[0] + '" aria-pressed="' + (flags === (m[0] === "p")) + '">' + m[1] + "</button>"; }).join("") + "</div>";
+      again(s, l !== null, (s.over ? "" : mode) + (l === null || s.over ? choose(SLEEPERS, mem.depth) : ""));
     },
 
     "power-of-4": function (s) {
@@ -141,18 +160,36 @@
   /* ---- a game starts, goes on, ends ---- */
   function fresh() {
     var f = mem.first[id] || 0; sel = -1; col = 3; clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0;
-    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "power-of-4" ? R.four(f) : R.naval(f); if (id === "sudoku") mem.on[id].level = mem.level; save();
+    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "minesweeper" ? R.mines(SLEEPERS[mem.depth]) : id === "power-of-4" ? R.four(f) : R.naval(f);
+    if (id === "sudoku") mem.on[id].level = mem.level; if (id === "minesweeper") { mem.on[id].level = mem.depth; flags = false; } save();
   }
   function render() { if (id) draw[id](mem.on[id]); }
   /* after each move. In a game for two, the other player opens the next one */
-  function moved() { var s = mem.on[id], w = id === "sudoku" ? -1 : winner(s); if (s.over && id === "sudoku") mem.solved = (mem.solved || 0) + 1; else if (s.over) { if (w >= 0) wins()[w]++; mem.first[id] = 1 - (mem.first[id] || 0); } save(); render(); }
+  function moved() { var s = mem.on[id], solo = id === "sudoku" || id === "minesweeper", w = solo ? -1 : winner(s);
+    if (s.over && solo) { if (id === "sudoku") mem.solved = (mem.solved || 0) + 1; else if (s.won) mem.nights = (mem.nights || 0) + 1; } else if (s.over) { if (w >= 0) wins()[w]++; mem.first[id] = 1 - (mem.first[id] || 0); } save(); render(); }
 
   /* ---- the effects of a move ---- */
   function mid(n) { var r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
   function box(k) { return el.board.querySelector('[data-k="' + k + '"]'); }
   /* the squares light up one after the other, from c outwards */
-  function wave(cells, c, frames) { cells.forEach(function (d) { FX.move(box("c" + d), frames || [{ transform: "none" }, { transform: "scale(1.16)", background: "#f3cd8c" }, { transform: "none" }], 420, { delay: 38 * Math.hypot(d % 9 - c % 9, Math.floor(d / 9) - Math.floor(c / 9)), easing: "ease-out", fill: "backwards" }); }); }
-  function deal() { var n = []; for (var i = 0; i < 81; i++) n.push(i); wave(n, 0, [{ transform: "scale(0)" }, { transform: "scale(1.08)" }, { transform: "none" }]); }
+  function wave(cells, c, frames, more) { var w = id === "sudoku" ? 9 : 10; cells.forEach(function (d) { FX.move(box("c" + d), frames || [{ transform: "none" }, { transform: "scale(1.16)", background: "#f3cd8c" }, { transform: "none" }], 420, Object.assign({ delay: 38 * Math.hypot(d % w - c % w, Math.floor(d / w) - Math.floor(c / w)), easing: "ease-out", fill: "backwards" }, more)); }); }
+  function deal() { var n = []; for (var i = 0; i < (id === "sudoku" ? 81 : 100); i++) n.push(i); wave(n, 0, [{ transform: "scale(0)" }, { transform: "scale(1.08)" }, { transform: "none" }]); }
+  function mark(s, c) {
+    if (!R.mark(s, c)) return; save(); render(); var n = box("c" + c); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    if (s.flag[c]) FX.move(n.firstChild, [{ transform: "translateY(-70%) scale(1.5)", opacity: 0 }, { transform: "translateY(8%) scale(.95)", opacity: 1, offset: .6 }, { transform: "none" }], 320);
+  }
+  function dig(s, c) {
+    var out = R.dig(s, c); if (!out.length) { if (!s.over) FX.shake(box("c" + c), 3); return; } moved();
+    /* the lids lift one ring after the other, from the square that was tapped */
+    wave(out, c, [{ background: "#46567c", color: "transparent", transform: "none" }, { background: "#8794b5", color: "transparent", transform: "scale(.72)", offset: .45 }, {}], { duration: 300 });
+    var p = mid(box("c" + s.last)), u = p[2], kin = s.mine.map(function (m, d) { return m ? d : -1; }).filter(function (d) { return d >= 0; });
+    if (s.won) { wave(kin, c, [{ transform: "scale(0)" }, { transform: "scale(1.15)" }, { transform: "none" }], { delay: 120 }); FX.confetti(); }
+    else if (s.over) {
+      if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) {}
+      FX.shake(el.board.firstChild, 9); FX.ring(p[0], p[1], u * 1.6, "#e98f58"); FX.burst(p[0], p[1], { n: 24, v: 330, c: ["#e98f58", "#f3cd8c", "#f3f2ee"], s: u * .13 });
+      wave(kin.filter(function (d) { return d !== s.last; }), s.last, [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1 }, { transform: "none" }]);
+    }
+  }
   /* change moves the ships: each one glides, or turns, from where it was seen to its new place */
   function glide(change) {
     var was = {}; el.board.querySelectorAll(".ship").forEach(function (n) { was[n.getAttribute("data-k")] = [mid(n), n.offsetHeight > n.offsetWidth]; });
@@ -180,7 +217,7 @@
       if (air) return;
       var open = !s.over && (s.last !== null && s.last !== -1);
       if (open && !sure) { sure = setTimeout(function () { sure = 0; render(); }, 2500); return render(); }
-      var go = function () { fresh(); render(); if (id === "sudoku") deal(); if (scrollY) scrollTo({ top: 0, behavior: "smooth" }); };
+      var go = function () { fresh(); render(); if (id === "sudoku" || id === "minesweeper") deal(); if (scrollY) scrollTo({ top: 0, behavior: "smooth" }); };
       /* power of 4: the floor opens, and the discs fall out */
       if (id === "power-of-4" && s.last >= 0 && !FX.still) { clearTimeout(sure); el.board.querySelectorAll(".well .disc").forEach(function (d) { FX.move(d, [{ transform: "none" }, { transform: "translateY(650%)" }], 460, { easing: "cubic-bezier(.5, 0, .9, .5)", delay: Math.random() * 90, fill: "forwards" }); }); air = setTimeout(go, 520); return; }
       return go();
@@ -195,6 +232,10 @@
         if (s.over) { wave(s.grid.map(function (d, i) { return i; }), c); FX.confetti(); }
         else R.OF[c].forEach(function (u) { if (u.every(function (d) { return s.grid[d]; })) wave(u, c); });
       }
+    } else if (id === "minesweeper") {
+      if (k[0] === "l") { mem.depth = k.slice(1); if (!s.over) fresh(); save(); render(); if (!s.over) deal(); return; }
+      if (k === "o" || k === "p") { flags = k === "p"; return render(); }
+      if (k[0] === "c") { sel = n; if (flags && !s.open[n]) mark(s, n); else dig(s, n); }
     } else if (id === "power-of-4") {
       if (k[0] !== "d" || air) return; col = n; if (!R.drop(s, n)) return; moved();
       if (s.over) { var y = Math.floor(s.last / 7); setTimeout(function () { if (!s.line || id !== "power-of-4") return; FX.confetti([COL[s.turn], "#f3cd8c", "#f3f2ee"]); el.board.querySelectorAll(".line").forEach(function (d) { var m = mid(d); FX.ring(m[0], m[1], m[2] * .9, "#f3cd8c"); }); }, 280 + y * 60); }
@@ -217,7 +258,22 @@
   game.addEventListener("click", function (e) {
     var b = e.target.closest("[data-k]"); if (!b || b.disabled) return;
     if (drag && drag.done) { drag = null; return; }
+    if (press1 && press1.done) { press1 = null; return; }
     press(b.getAttribute("data-k"));
+  });
+
+  /* ---- minesweeper: a long press or a right click sets a flag. The click that follows a long press opens nothing ---- */
+  function lift() { if (press1) clearTimeout(press1.t); }
+  el.board.addEventListener("pointerdown", function (e) {
+    lift(); press1 = null; var b = e.target.closest(".mines .m"); if (!b || e.button) return;
+    var p = press1 = { x: e.clientX, y: e.clientY, done: false }, c = +b.getAttribute("data-k").slice(1);
+    p.t = setTimeout(function () { if (id !== "minesweeper") return; p.done = true; sel = c; mark(mem.on[id], c); }, 380);
+  });
+  el.board.addEventListener("pointermove", function (e) { if (press1 && Math.hypot(e.clientX - press1.x, e.clientY - press1.y) > 12) lift(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { el.board.addEventListener(n, lift); });
+  el.board.addEventListener("contextmenu", function (e) {
+    var b = e.target.closest(".mines .m"); if (!b) return; e.preventDefault();
+    if (e.pointerType !== "touch" && !press1) { sel = +b.getAttribute("data-k").slice(1); mark(mem.on[id], sel); }
   });
 
   /* ---- power of 4: the next disc follows the pointer ---- */
@@ -254,6 +310,9 @@
     if (id === "sudoku" && !s.over) {
       if (/^[1-9]$/.test(e.key)) return press("n" + e.key);
       if (go && (sel >= 0 || k[0] === "c")) { var c = sel < 0 ? 0 : sel; sel = (c % 9 + go[0] + 9) % 9 + 9 * ((Math.floor(c / 9) + go[1] + 9) % 9); e.preventDefault(); render(); f = q('[data-k="c' + sel + '"]'); f.focus({ preventScroll: true }); }
+    } else if (id === "minesweeper" && k[0] === "c") {
+      if (e.key === "f" || e.key === "F") { sel = n; mark(s, n); }
+      if (go) { e.preventDefault(); sel = (n % 10 + go[0] + 10) % 10 + 10 * ((Math.floor(n / 10) + go[1] + 10) % 10); render(); box("c" + sel).focus({ preventScroll: true }); }
     } else if (id === "power-of-4" && k[0] === "d" && go && go[0]) { f = q('[data-k="d' + (n + go[0] + 7) % 7 + '"]'); if (f) f.focus(); }
     else if (id === "naval-battle" && go && el.board.contains(f)) {
       e.preventDefault();
@@ -271,7 +330,7 @@
     up = true;
   }
   function show(next) {
-    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null;
+    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null; lift(); press1 = null; flags = false;
     id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = !id; el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
