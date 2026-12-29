@@ -1,4 +1,4 @@
-/* The shapes and the colours of /city. Still pieces of an island are melted into one mesh, so a phone draws the town in a few strokes */
+/* The shapes and the colours of the city. Still pieces of an island are melted into one mesh, so a phone draws the town in a few strokes */
 import * as T from "./three.js";
 export const COL = { white: "#f3f2ee", ink: "#131312", navy: "#1f2c4a", orange: "#e98f58", cream: "#f3cd8c", sage: "#a9c5b1", moss: "#7fa08c", leaf: "#5f8370" };
 

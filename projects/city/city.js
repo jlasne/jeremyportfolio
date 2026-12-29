@@ -1,36 +1,33 @@
-/* /city: the camera, the day and the night, what you tap, and the list you can edit.
+/* The city of /projects: the camera, the day and the night, what you tap, and the list you can edit.
    No name in this repo: the list comes from the private bucket, with the code (cloudflare/projects.js) */
 import * as T from "./three.js";
 import { Town } from "./town.js";
 import { KINDS } from "./places.js";
 
-const doc = document, root = doc.documentElement, body = doc.body, q = s => doc.querySelector(s), HOME = "/city/data", PI = Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const doc = document, root = doc.documentElement, body = doc.body, q = s => doc.querySelector(s), HOME = "/projects/town", PI = Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function el(tag, cls, text) { const e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") e.type = "button"; return e; }
 const first = n => n.split(" ")[0], isPic = s => typeof s === "string" && /^data:image\/(png|jpeg|webp|gif);base64,/.test(s);
-q(".theme").addEventListener("click", () => { const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
-
-/* ---- the door ---- */
-const door = q(".door"), code = q(".door input"), msg = q(".door p");
-door.addEventListener("submit", e => { e.preventDefault(); msg.textContent = "Opening"; ask({ method: "POST", body: JSON.stringify({ code: code.value }) }).then(d => { code.value = ""; msg.textContent = ""; open(d); }, s => { msg.textContent = s === 403 ? "Wrong code. Try again." : s === 429 ? "Too many tries. Try again in an hour." : "It does not open now. Try again later."; door.classList.remove("no"); void door.offsetWidth; door.classList.add("no"); code.select(); }); });
 function ask(o) { return fetch(HOME, o).then(r => { if (!r.ok) throw r.status; return r.json(); }); }
-ask().then(open, () => { door.hidden = false; if (matchMedia("(hover: hover)").matches) code.focus(); });
+/* the page opens the city once, then shows it or hides it with the switch */
+let on = false; export const open = () => ask().then(start);
+export function show(v) { on = v; if (!v) { if (panel.open) panel.close(); back.hidden = true; q(".top > a").hidden = false; return; } if (!town) return; size(); frame(); }
 
 /* ---- the scene ---- */
 let data, town, gl, cam, scene, sun, sky, dark = root.getAttribute("data-theme") === "dark" ? 1 : 0, sight = { k: "town" }, box = { w: 1, h: 1, top: 0, bottom: 0 };
 const now = { x: 0, y: 0, z: 0, yaw: .62, tilt: .7, size: .1 }, goal = { ...now }, ray = new T.Raycaster(), V = new T.Vector3(), hemiD = [new T.Color("#ffffff"), new T.Color("#7f92d6")], groundD = [new T.Color("#ead9c0"), new T.Color("#2b3358")], sunD = [new T.Color("#fff0d6"), new T.Color("#a9bcff")];
-const stage = q(".stage"), tags = q(".tags"), big = q("h1"), dock = q(".dock"), line = q(".line"), back = q(".back"), panel = q(".edit");
+const stage = q(".stage"), tags = q(".tags"), big = q(".big"), dock = q(".dock"), line = q(".line"), back = q(".back"), panel = q(".edit");
 
 function clean(d) { d.buildings = (d.buildings || []).map(b => ({ ...b, name: String(b.name || "?").slice(0, 40), rooms: (b.rooms || []).slice(0, 16), img: isPic(b.img) ? b.img : undefined })); d.people = (d.people || []).map(p => ({ ...p, name: String(p.name || "?").slice(0, 40), work: p.work || ["*"], img: isPic(p.img) ? p.img : undefined })); d.town = d.town || {}; if (!isPic(d.town.img)) delete d.town.img; return d; }
-function open(d) {
-  data = clean(d); door.hidden = true; body.classList.add("in"); doc.title = (data.town.name || "City") + " · Jeremy Lasne";
+function start(d) {
+  data = clean(d); on = body.dataset.view === "city"; body.classList.add("in");
   try { gl = new T.WebGLRenderer({ canvas: stage, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch (e) { return plain(); }
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.setClearColor(0, 0); scene = new T.Scene(); cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 400);
   sky = new T.HemisphereLight("#fff", "#ead9c0", 2); sun = new T.DirectionalLight("#fff0d6", 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .06; sun.shadow.bias = -.0004; sun.shadow.radius = 3; scene.add(sky, sun, sun.target);
-  build(); size(); frame(true); now.size = goal.size * 1.5; now.yaw = goal.yaw - .7; if (calm) Object.assign(now, goal); addEventListener("resize", () => { fresh(); size(); frame(); }); if (doc.fonts) doc.fonts.ready.then(() => { fresh(); size(); frame(); });
+  build(); size(); frame(true); now.size = goal.size * 1.5; now.yaw = goal.yaw - .7; if (calm) Object.assign(now, goal); const again = () => { if (on) { size(); frame(); } }; addEventListener("resize", again); if (doc.fonts) doc.fonts.ready.then(again);
   requestAnimationFrame(tick);
 }
 /* no 3D on this device: the same list, in words */
-function plain() { body.classList.add("plain"); write(data.town.name || "City"); const u = el("ul", "words"); for (const b of data.buildings) u.append(el("li", "", b.name + ": " + b.rooms.map(r => r.name).join(", "))); q("main").append(u); }
+function plain() { body.classList.add("plain"); write(data.town.name || "City"); const u = el("ul", "says"); for (const b of data.buildings) u.append(el("li", "", b.name + ": " + b.rooms.map(r => r.name).join(", "))); q(".v-city").append(u); }
 
 let seen = null;
 function build() {
@@ -45,10 +42,10 @@ const fresh = () => { for (const g of town.tags) g.w = 0; for (const p of town.p
 /* ---- what you look at ---- */
 function write(t) { if (big.textContent !== t) { big.textContent = t; big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); } big.style.fontSize = "100px"; const room = innerWidth - 2 * parseFloat(getComputedStyle(q(".top")).paddingLeft), w = big.offsetWidth; big.style.fontSize = Math.min(100 * room / w, innerHeight * .25, 460) + "px"; }
 function go(s) { sight = s; frame(); if (s.home) town.visit(s.home); }
-setInterval(() => { if (town && sight.home && !hook.hand && !doc.hidden) town.visit(sight.home); }, 2500);
+setInterval(() => { if (town && on && sight.home && !hook.hand && !doc.hidden) town.visit(sight.home); }, 2500);
 function size() { box.w = innerWidth; box.h = innerHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * thrift); gl.setSize(box.w, box.h, false); }
 function frame(start) {
-  fresh(); const s = sight, tall = box.h > box.w; for (const p of town.people) { p.gem.visible = s.who === p; p.btn.setAttribute("aria-pressed", s.who === p); } back.hidden = s.k === "town"; body.dataset.k = s.k;
+  fresh(); const s = sight, tall = box.h > box.w; for (const p of town.people) { p.gem.visible = s.who === p; p.btn.setAttribute("aria-pressed", s.who === p); } back.hidden = s.k === "town"; q(".top > a").hidden = !back.hidden; body.dataset.k = s.k;
   write(s.k === "town" ? data.town.name || "City" : s.k === "home" ? s.home.name : s.k === "room" ? s.room.name : first(s.who.d.name));
   const bar = q(".top").offsetHeight, letters = big.offsetHeight, top = bar + letters * (s.k === "who" ? 0 : s.k === "town" ? tall ? .9 : .7 : tall ? .8 : .22), low = box.h - (dock.offsetHeight + 14), bottom = tall && s.home ? Math.min(low, top + box.w * 1.35) : low; box.top = top; box.bottom = bottom;
   if (start) goal.yaw = tall ? .5 : .62; goal.tilt = tall ? .84 : .7;
@@ -83,7 +80,7 @@ function at(e) {
 function press(e) { const h = at(e); if (h.who) return go(sight.who === h.who ? { k: "town" } : { k: "who", who: h.who }); if (h.lot) return edit(true); if (h.home) { if (sight.home === h.home && h.room && sight.room !== h.room) return go({ k: "room", home: h.home, room: h.room }); if (sight.home !== h.home) return go({ k: "home", home: h.home }); return go({ k: "home", home: h.home }); } if (sight.k !== "town") go({ k: "town" }); }
 let hov = 0; function over(e) { eye = [e.clientX, e.clientY]; if (performance.now() - hov < 90) return; hov = performance.now(); const h = at(e); stage.style.cursor = h.who || h.home || h.lot ? "pointer" : "grab"; }
 back.addEventListener("click", () => go(sight.k === "room" ? { k: "home", home: sight.home } : { k: "town" })); q(".turn").addEventListener("click", () => { goal.yaw += PI / 4; const s = sight; if (s.k !== "who" && s.k !== "free") frame(); });
-addEventListener("keydown", e => { if (!town || e.target.closest("input, select, dialog")) return; const k = e.key; if (k === "Escape" && sight.k !== "town") back.click(); else if (k === "ArrowLeft" || k === "ArrowRight") goal.yaw += k === "ArrowLeft" ? -.25 : .25; else if (k === "+" || k === "=") zoom(.85, box.w / 2, box.h / 2); else if (k === "-") zoom(1.18, box.w / 2, box.h / 2); });
+addEventListener("keydown", e => { if (!town || !on || e.target.closest("input, select, dialog")) return; const k = e.key; if (k === "Escape" && sight.k !== "town") back.click(); else if (k === "ArrowLeft" || k === "ArrowRight") goal.yaw += k === "ArrowLeft" ? -.25 : .25; else if (k === "+" || k === "=") zoom(.85, box.w / 2, box.h / 2); else if (k === "-") zoom(1.18, box.w / 2, box.h / 2); });
 
 /* ---- each frame ---- */
 let last = 0, thrift = 1, slow = 0, eye = null, wait = 0; const E = new T.Vector3();
@@ -106,7 +103,7 @@ function label() {
   const w = sight.who, t = w ? first(w.d.name) + ": " + (w.words[0].toLowerCase() + w.words.slice(1)).replace(/^off to .*/, () => "off to " + (w.spot.home || {}).name).replace(/^working on .*/, () => "working on " + w.spot.room.name) : k === "home" || k === "room" ? who(sight) : ""; if (line.textContent !== t) line.textContent = t;
 }
 function who(s) { const a = town.people.filter(p => p.spot && !p.path && (s.room ? p.spot.room === s.room : p.spot.home === s.home)).map(p => first(p.d.name)); return a.length ? (s.room ? s.room.name : s.home.name) + ": " + a.join(", ").replace(/, ([^,]*)$/, " and $1") + (a.length > 1 ? " are" : " is") + " here" : s.room ? s.room.name : ""; }
-function tick(t) { requestAnimationFrame(tick); if (hook.hand) return; const dt = Math.min(.05, (t - last) / 1000 || .016), real = t - last; last = t; draw(calm ? (town.time < 1 ? dt : 0) || 1e-6 : dt); /* a slow device draws fewer points */ if (real < 200) { slow = slow * .96 + real * .04; if (slow > 27 && thrift > .5 && town.time > 3) { thrift = Math.max(.5, thrift - .2); slow = 16; size(); } } }
+function tick(t) { requestAnimationFrame(tick); if (hook.hand || !on) return; const dt = Math.min(.05, (t - last) / 1000 || .016), real = t - last; last = t; draw(calm ? (town.time < 1 ? dt : 0) || 1e-6 : dt); /* a slow device draws fewer points */ if (real < 200) { slow = slow * .96 + real * .04; if (slow > 27 && thrift > .5 && town.time > 3) { thrift = Math.max(.5, thrift - .2); slow = 16; size(); } } }
 const hook = window.city = { hand: false, draw, go, get town() { return town; }, get sight() { return sight; }, now, goal, frame, data: () => data };
 
 /* ---- the list: islands, what stands on them, people. Each change is saved in the private storage and the town follows ---- */

@@ -3,7 +3,7 @@
 //    and redirects whose target has its own query (the visitor's query is kept, as on Vercel).
 // 2. Videos: Cloudflare static files ignore byte ranges, and iPhones then refuse to play them.
 //    The Worker answers Range requests with 206 and the bytes asked for.
-// 3. The private songs of /timer (music.js), and the private content of /projects and /city (projects.js).
+// 3. The private songs of /timer (music.js), and the private content of /projects (projects.js).
 import routes from "./routes.gen.json";
 import { isMusic, music } from "./music.js";
 import { isPrivate, projects } from "./projects.js";

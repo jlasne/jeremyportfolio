@@ -1,4 +1,4 @@
-/* The town of /city, made from a list. The town is the island in the middle, with its giant. Each project is an island around it,
+/* The town of the city, made from a list. The town is the island in the middle, with its giant. Each project is an island around it,
    as wide as what stands on it, and joined by a bridge. Put something in the list, and the sea makes room for it */
 import * as T from "./three.js";
 import { box, cyl, ball, disc, ring, Bag, bagged, canvas, light, COL } from "./kit.js";
@@ -79,8 +79,10 @@ export class Town {
   behind(x, z) { const s = Math.sin(this.yaw || 0), c = Math.cos(this.yaw || 0), k = Math.max(1, Math.min(1.5, 15 * (this.far || .06))); return this.homes.some(h => { const dx = x - h.at[0], dz = z - h.at[2], u = dx * c - dz * s, up = -(dx * s + dz * c) * .68; return u > -1.6 && u < 4.4 * k + 1.6 && up > 4.1 * k * .7 - 3.4 && up < 7.1 * k * .77 + .3; }); }
   /* somebody opens an island: there is always work to see there, and a talk */
   visit(h) {
-    const on = this.people.filter(p => p.spot && p.spot.home === h), here = on.filter(p => !p.path), far = p => Math.hypot(p.g.position.x - h.x, p.g.position.z - h.z), free = this.people.filter(p => !p.mate && !p.path && p.may(h)).sort((a, b) => far(a) - far(b)); if (on.some(p => p.mate) || this.time - (h.met ?? -99) < 9) return;
-    const p = here.find(p => !p.mate && p.g.position.y < 1.9), guest = free.find(a => a !== p && (on.length < 2 || on.includes(a))); if (p && guest) return guest.meet(true, p); if (on.length < 2) { const a = free.find(a => !on.includes(a)); if (a) a.next(false, h); }
+    const on = this.people.filter(p => p.spot && p.spot.home === h), here = on.filter(p => !p.path), far = p => Math.hypot(p.g.position.x - h.x, p.g.position.z - h.z), free = this.people.filter(p => !p.leap && p.may(h) && (!p.mate || (p.lead && !p.path && p.spot.home !== h))).sort((a, b) => !!a.mate - !!b.mate || far(a) - far(b)); if (on.some(p => p.mate) || this.time - (h.met ?? -99) < 6) return;
+    /* the closest one comes, even out of a talk somewhere else, and walks fast */
+    const come = a => { if (a.mate) { const m = a.mate; a.mate = m.mate = null; m.there(m.left); m.face = m.spot.face; } a.hurry = true; return a; };
+    const p = here.find(p => !p.mate && p.g.position.y < 1.9), guest = free.find(a => a !== p && (on.length < 2 || on.includes(a))); if (p && guest) return void come(guest).meet(true, p); if (on.length < 2) { const a = free.find(a => !on.includes(a)); if (a) come(a).next(false, h); }
   }
 
   build(l, fresh) {

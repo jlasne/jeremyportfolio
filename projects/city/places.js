@@ -1,4 +1,4 @@
-/* The landmarks of /city. A project is an island, and each thing it runs stands on it as a building in the shape of what it makes.
+/* The landmarks of the city. A project is an island, and each thing it runs stands on it as a building in the shape of what it makes.
    One entry a kind. A landmark stands on a square of 7 by 7 with its centre at 0, 0, and looks at +z. Streets go around it. Leave 2.2 between two solid things where people stand or pass.
    c.add(shape, colour, x, y, z, turn): a still piece. c.glow: a piece that shines. c.live(pieces, x, y, z): a piece that moves.
    c.block(x0, z0, x1, z1): nobody walks there. c.spot(x, z, facing, act, words, more): a place to work.
