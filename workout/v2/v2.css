@@ -66,6 +66,8 @@ button.goal { min-height: 30px; text-decoration: underline; text-decoration-colo
 .trip li, .runs li { display: flex; gap: 4px 18px; padding: 8px 0; }
 .trip time { flex: 0 0 96px; font-weight: 700; } .trip .now time { color: inherit; }
 .road td { font-weight: 500; } .road td.done { font-weight: 700; }
+.road td.f-easy { color: #15803d; } .road td.f-hard { color: #b91c1c; }
+[data-theme="dark"] .road td.f-easy { color: #4ade80; } [data-theme="dark"] .road td.f-hard { color: #f87171; }
 .runs li { flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--line); } .runs span, .runs .dim { color: var(--muted); }
 .run-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; align-items: center; } .run-in .mini { max-width: none; } .run-in input[type="date"] { padding-right: 10px; }
 .run-in .msg { grid-column: 1 / -1; } .run-in .msg:empty { display: none; }
