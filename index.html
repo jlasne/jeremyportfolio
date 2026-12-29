@@ -43,8 +43,8 @@
 {"@context":"https://schema.org","@type":"Person","name":"Jeremy Lasne","url":"https://www.jeremylasne.com/","email":"mailto:hey@jeremylasne.com","jobTitle":"Founder","sameAs":["https://x.com/jeremylasne","https://www.youtube.com/@jeremyfounder","https://creatormatch.app/"]}
 </script>
 <style>
-  :root, [data-theme="light"] { --bg: #f3f2ee; --fg: #131312; --muted: #62615c; --acc: #e2864f; --glass: #f3cd8c; }
-  [data-theme="dark"] { --bg: #0c0e13; --fg: #efeeea; --muted: #9a9ca3; --acc: #ef9a66; --glass: #0c0e13; }
+  :root, [data-theme="light"] { --bg: #f3f2ee; --fg: #131312; --muted: #62615c; --acc: #e2864f; --glass: #f3cd8c; --card: #fbfaf7; --guy: #1f2c4a; }
+  [data-theme="dark"] { --bg: #0c0e13; --fg: #efeeea; --muted: #9a9ca3; --acc: #ef9a66; --glass: #0c0e13; --card: #1a1d25; --guy: #46567c; }
   :root {
     --sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     /* the hand-painted letters of the top bar and of the texts. calt off: the live glasses draw the letters one by one */
@@ -74,6 +74,20 @@
   @media (hover: hover) { .top a { transition: transform .35s var(--out); } .top a:hover { transform: rotate(-3deg) scale(1.06); } .theme svg { transition: transform .35s var(--out); } .theme:hover svg { transform: rotate(14deg) scale(1.1); } }
   .top nav { display: flex; align-items: center; gap: clamp(12px, 5.2vw, 24px); } .top a { white-space: nowrap; }
   @media (max-width: 359px) { .top { font-size: 19px; } }
+  /* the apps, folded under one word. Open, the bar goes over the glasses */
+  .top:has(.apps[open]) { z-index: 4; }
+  .apps { position: relative; } .apps summary { display: flex; align-items: center; gap: .35em; min-height: 44px; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; } .apps summary::-webkit-details-marker { display: none; }
+  .apps summary svg { width: .7em; height: .7em; transition: transform .35s var(--out); } .apps[open] summary svg { transform: rotate(180deg); }
+  .apps ul { position: absolute; top: calc(100% + 2px); right: -14px; padding: 8px; border-radius: 26px; background: var(--card); box-shadow: 0 14px 44px rgba(12, 14, 19, .2); }
+  .top .apps li a { gap: .6em; min-height: 58px; padding: 0 1.3em 0 10px; border-radius: 20px; font-size: 1.2em; } .apps li svg { flex: none; width: 1.75em; height: 1.75em; overflow: visible; }
+  .apps li g { transform-box: view-box; transform-origin: 30px 56px; }
+  @media (hover: hover) { .top .apps li a:hover { transform: none; background: var(--bg); } .apps summary { transition: transform .35s var(--out); } .apps summary:hover { transform: rotate(-3deg) scale(1.06); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .apps[open] ul { animation: unfold .4s var(--out); transform-origin: 80% 0; } .apps[open] li { animation: drop .45s calc(var(--i) * 60ms) var(--out) backwards; }
+    .apps[open] li g { animation: hop 2.4s calc(var(--i) * .3s + .5s) infinite; }
+  }
+  @keyframes unfold { from { opacity: 0; transform: scale(.8); } } @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+  @keyframes hop { 0%, 46%, 100% { transform: none; } 8% { transform: scale(1.08, .9); } 24% { transform: translateY(-7px) rotate(-6deg); } 38% { transform: scale(1.08, .9); } }
   .theme { width: 44px; margin-right: -7px; justify-content: center; }
   .theme svg { width: 30px; height: 30px; overflow: visible; }
   :root:not([data-theme="dark"]) .sun, :root[data-theme="dark"] .moon { display: none; }
@@ -206,8 +220,14 @@
   <div class="top">
     <a class="me" href="/">Jeremy Lasne</a>
     <nav aria-label="Main">
-      <a href="/timer/">Timer</a>
-      <a href="/workout/">Workout</a>
+      <details class="apps">
+        <summary>Apps <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <ul>
+          <li style="--i: 0"><a href="/timer/"><svg viewBox="0 0 60 60" aria-hidden="true"><g><path d="M14 12L6 19M46 12L54 19" stroke="#e98f58" stroke-width="7" stroke-linecap="round"/><path d="M19 48L15 57M41 48L45 57" stroke="var(--guy)" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="31" r="23" fill="var(--guy)"/><path d="M30 46V41" stroke="#f3cd8c" stroke-width="3" stroke-linecap="round"/><path stroke="#e98f58" stroke-width="3.6" d="M27 27Q30 24 33 27" fill="none"/><circle fill="#f3cd8c" stroke="#e98f58" stroke-width="3.6" cx="19" cy="29" r="8.5"/><circle fill="#f3cd8c" stroke="#e98f58" stroke-width="3.6" cx="41" cy="29" r="8.5"/><circle fill="#131312" cx="20.5" cy="30" r="3.2"/><circle fill="#131312" cx="42.5" cy="30" r="3.2"/></g></svg>Timer</a></li>
+          <li style="--i: 1"><a href="/workout/"><svg viewBox="0 0 60 60" aria-hidden="true"><g><path d="M20 47V57M40 47V57" stroke="#7fa08c" stroke-width="6" stroke-linecap="round"/><rect x="7" y="8" width="46" height="43" rx="13" fill="#7fa08c"/><path d="M7 17H53" stroke="#e98f58" stroke-width="5"/><path d="M6 45H54" stroke="#f3cd8c" stroke-width="4" stroke-linecap="round"/><path d="M7 38V52M53 38V52" stroke="var(--guy)" stroke-width="7" stroke-linecap="round"/><path stroke="#e98f58" stroke-width="3.6" d="M27 28Q30 25 33 28" fill="none"/><circle fill="#f3cd8c" stroke="#e98f58" stroke-width="3.6" cx="19" cy="30" r="8.5"/><circle fill="#f3cd8c" stroke="#e98f58" stroke-width="3.6" cx="41" cy="30" r="8.5"/><circle fill="#131312" cx="20.5" cy="31" r="3.2"/><circle fill="#131312" cx="42.5" cy="31" r="3.2"/></g></svg>Workout</a></li>
+          <li style="--i: 2"><a href="/games/"><svg viewBox="0 0 60 60" aria-hidden="true"><g><path d="M20 45V57M40 45V57" stroke="#e98f58" stroke-width="6" stroke-linecap="round"/><path d="M30 12V5" stroke="var(--guy)" stroke-width="4.5" stroke-linecap="round"/><circle cx="30" cy="4" r="4" fill="#a9c4b1"/><rect x="4" y="11" width="52" height="40" rx="15" fill="#e98f58"/><path d="M15 40V47M11.5 43.5H18.5" stroke="#131312" stroke-width="3.4" stroke-linecap="round"/><circle cx="41" cy="45.5" r="2.4" fill="#131312"/><circle cx="47" cy="42" r="2.4" fill="#131312"/><path stroke="#1f2c4a" stroke-width="3.6" d="M27 27Q30 24 33 27" fill="none"/><circle fill="#f3cd8c" stroke="#1f2c4a" stroke-width="3.6" cx="19" cy="29" r="8.5"/><circle fill="#f3cd8c" stroke="#1f2c4a" stroke-width="3.6" cx="41" cy="29" r="8.5"/><circle fill="#131312" cx="20.5" cy="30" r="3.2"/><circle fill="#131312" cx="42.5" cy="30" r="3.2"/></g></svg>Games</a></li>
+        </ul>
+      </details>
       <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
         <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
@@ -351,6 +371,11 @@ void main() {
   coin.addEventListener("click", function () { heads = !heads; wake(); });
   coin.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { over = true; wake(); } });
   coin.addEventListener("pointerleave", function () { over = false; wake(); });
+  /* the apps fold again with a tap outside or the Escape key */
+  var apps = q(".apps");
+  addEventListener("pointerdown", function (e) { if (apps.open && !apps.contains(e.target)) apps.open = false; });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && apps.open) { apps.open = false; q(".apps summary").focus(); } });
+  addEventListener("pagehide", function () { apps.open = false; });
   document.querySelectorAll(".ct").forEach(function (b) { b.addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; if (window.buddy) buddy.wait = true; again(); pop.showModal(); root.classList.add("card"); wake(); }); });
   q(".pop-x").addEventListener("click", function () { pop.close(); });
   function off(e) { return e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2; }
@@ -527,7 +552,7 @@ void main() {
     tiles(x);
     var walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
     while ((n = walk.nextNode())) {
-      if (!n.data.trim() || n.parentNode.closest(".back, .sr")) continue;
+      if (!n.data.trim() || n.parentNode.closest(".back, .sr, .apps ul")) continue;
       var s = getComputedStyle(n.parentNode); x.font = s.fontWeight + " " + s.fontSize + " " + s.fontFamily; x.fillStyle = s.color;
       var up = baseline(s);
       for (var j = 0; j < n.data.length; j++) { if (/\s/.test(n.data[j])) continue; r.setStart(n, j); r.setEnd(n, j + 1); var b = r.getBoundingClientRect(); x.fillText(n.data[j], b.left + scrollX, snap(b.top + scrollY + up)); }
@@ -535,7 +560,7 @@ void main() {
     x.fillStyle = p.acc;
     page.querySelectorAll(".ln").forEach(function (l) { var b = l.getBoundingClientRect(), f = parseFloat(getComputedStyle(l).fontSize); var y = snap(b.bottom + scrollY - f * .42 - 2), l0 = snap(b.left + scrollX); x.fillRect(l0, y, snap(b.right + scrollX) - l0, 2); });
     /* the small drawings, path by path, each as it stands at rest */
-    page.querySelectorAll(".theme svg, .ln svg").forEach(function (v) {
+    page.querySelectorAll(".theme svg, .ln svg, .apps summary svg").forEach(function (v) {
       if (getComputedStyle(v).display === "none") return; var b = v.getBoundingClientRect(), k = b.width / v.viewBox.baseVal.width; x.save(); x.translate(b.left + scrollX, b.top + scrollY); x.scale(k, k);
       v.querySelectorAll("path").forEach(function (e) { var s = getComputedStyle(e), d = new Path2D(e.getAttribute("d")); if (s.fill !== "none") { x.fillStyle = s.fill; x.fill(d); } if (s.stroke !== "none") { x.strokeStyle = s.stroke; x.lineWidth = parseFloat(s.strokeWidth); x.lineCap = s.strokeLinecap; x.stroke(d); } });
       x.restore();
@@ -620,7 +645,7 @@ void main() {
   }, { passive: true });
   addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "touch" || pop.open || root.classList.contains("near") || e.target.closest(".stage, footer")) return;
-    clearTimeout(ptr.idle); ptr.down = true; ptr.key = e.target.closest(".page a, .page button"); ptr.x = e.pageX; ptr.y = e.pageY; if (!ptr.key) point(e);
+    clearTimeout(ptr.idle); ptr.down = true; ptr.key = e.target.closest(".page a, .page button, .apps"); ptr.x = e.pageX; ptr.y = e.pageY; if (!ptr.key) point(e);
   }, { passive: true });
   /* a tap on the photo: one lens takes a look at it, then goes home */
   addEventListener("pointerup", function (e) {
