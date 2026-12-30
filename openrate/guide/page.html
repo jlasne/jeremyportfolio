@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How to make the most of your email list | Jeremy Lasne</title>
+<title>How to make the most of your email list | openrate</title>
 <meta name="description" content="A story in {{CHAPTERS}} chapters, {{COUNT}} rules and {{CARDS}} questions about email lists. Read it, or copy it all into your AI.">
-<link rel="icon" href="../favicon.png">
+<link rel="icon" href="favicon.png">
+<link rel="canonical" href="https://openrate.email/">
+<meta property="og:title" content="Your email list is real people">
+<meta property="og:description" content="{{COUNT}} rules to make the most of your email list. Read them, or copy them all into your AI.">
+<meta property="og:url" content="https://openrate.email/">
+<meta property="og:type" content="website">
 <link rel="alternate" type="text/markdown" href="guide.md">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,6 +87,7 @@ dl{ display:grid; grid-template-columns:96px 1fr; gap:8px 12px; padding:2px 0 20
 .life{ list-style:none; padding:0!important } .life li{ position:relative; padding:0 0 18px 34px; margin:0!important } .life li::before{ content:""; position:absolute; left:4px; top:6px; width:15px; height:15px; border-radius:50%; background:var(--acc) } .life li:not(:last-child)::after{ content:""; position:absolute; left:10.5px; top:24px; bottom:-2px; width:2px; background:var(--line) } .life b{ display:block }
 .fun{ padding:24px; border-radius:var(--r); background:var(--card); box-shadow:inset 0 0 0 1.5px var(--line) } .fun-in{ display:grid; gap:14px 28px } .fun label{ display:grid; grid-template-columns:1fr auto; font-size:16px; line-height:1.3; gap:0 12px; align-items:end } .fun output{ font-weight:800; font-variant-numeric:tabular-nums } .fun input{ grid-column:span 2; width:100%; height:36px; accent-color:var(--acc) }
 .fun-out{ display:grid; gap:6px; margin-top:20px } .fun-out div{ display:flex; align-items:center; gap:10px; font-size:16px } .fun-out i{ flex:none; height:34px; min-width:6px; border-radius:10px; background:var(--c) } .fun-out b{ font-variant-numeric:tabular-nums } .fun-say{ margin-top:18px; font:400 27px/1.12 var(--brush); letter-spacing:0 }
+.wait{ margin-top:88px } .wait p{ max-width:34ch; margin-top:14px; font-size:19px; line-height:1.4 } .wait form{ max-width:540px; display:flex; flex-wrap:wrap; gap:10px; margin-top:22px } .wait input{ flex:1 1 220px; min-width:0; min-height:52px; padding:8px 20px; border:0; border-radius:26px; background:#f3f2ee; color:#131312; font-family:inherit; font-size:17px } .wait input::placeholder{ color:#62615c; opacity:1 } .wait .btn{ min-height:52px; background:#e98f58; color:#131312 } .wait input:focus-visible, .wait .btn:focus-visible{ outline:3px solid #f3cd8c; outline-offset:2px } .wait #note:empty{ display:none }
 footer{ max-width:700px; margin:88px auto 0; padding-bottom:56px; color:var(--muted); font-size:15px } footer p + p{ margin-top:6px }
 
 @media (max-width:719px){ thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } table, tbody, tr, td, tbody th{ display:block } tbody tr{ padding:14px 0 } tbody th, td{ padding:0 } td{ margin-top:6px } td:empty{ display:none } td::before{ content:attr(data-l); display:block; font-size:14px; color:var(--muted) } tbody th{ font-size:18px } .keep{ display:table } .keep tbody{ display:table-row-group } .keep tr{ display:table-row } .keep td, .keep tbody th{ display:table-cell; padding:12px 12px 12px 0; font-size:16.5px } .keep td::before{ display:none } .keep td:last-child{ white-space:nowrap; color:var(--muted); padding-right:0 } .road span{ padding:8px 6px; font-size:12.5px; border-radius:12px } dl{ grid-template-columns:1fr; gap:0; padding-left:40px } dd + dt{ margin-top:8px } }
@@ -100,7 +106,7 @@ footer{ max-width:700px; margin:88px auto 0; padding-bottom:56px; color:var(--mu
 </head>
 <body>
 <div class="page">
-  <header class="top"><a href="https://www.jeremylasne.com/">Jeremy Lasne</a><nav aria-label="Main"><a href="../">openrate</a><button class="theme" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg><svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg></button></nav></header>
+  <header class="top"><a href="/">openrate</a><nav aria-label="Main"><a href="#waitlist">Join the waitlist</a><button class="theme" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg><svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg></button></nav></header>
   <main>
     <div class="hero">
       <h1>Your email list is real people</h1>
@@ -116,8 +122,10 @@ footer{ max-width:700px; margin:88px auto 0; padding-bottom:56px; color:var(--mu
 {{BODY}}
       </div>
     </div>
+    <section class="head night wait" id="waitlist"><div><h2>Want an agent to do all this?</h2><p>We are building openrate. It sends, tests and improves your emails for you. Early access opens in 2027.</p>
+      <form id="join" novalidate><input type="email" name="email" placeholder="you@company.com" required aria-label="Your email address" autocomplete="email"><button class="btn" type="submit">Join the waitlist</button></form><p id="note" role="status"></p></div>{{LOU}}</section>
   </main>
-  <footer><p>Lou is made up. Proofs with no link come from the 2 newsletters we run, November and December 2026.</p><p>&copy; 2026 Jeremy Lasne</p></footer>
+  <footer><p>Lou is made up. Proofs with no link come from the 2 newsletters we run, November and December 2026.</p><p>&copy; 2026 <a href="https://www.jeremylasne.com/">Jeremy Lasne</a></p></footer>
 </div>
 <textarea id="md" hidden readonly>{{MD}}</textarea>
 <script>
@@ -155,6 +163,12 @@ const pick = $('#pick'), choose = () => { const e = pick.elements, status = e.st
     : on('wants') ? ['The promotion', 'They raised a hand. 1 offer, then 14 days of rest. They keep the newsletter too, on another day.']
     : ['The newsletter', 'Keep giving. Watch for a click on the product, or a question about the price.'];
   $('.pick-out').innerHTML = '<b>' + a + '</b><p>' + b + '</p>'; };
+const join = $('#join'), note = $('#note');
+join.onsubmit = async e => { e.preventDefault(); const email = join.elements.email.value.trim(), btn = join.querySelector('button');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return note.textContent = 'This email looks wrong. Check it and try again.';
+  btn.disabled = true;
+  try { const r = await fetch('https://fiery-eel-944.eu-west-1.convex.site/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, source: location.hostname || 'local', referrer: document.referrer || null }) }); if (!r.ok) throw 0; note.textContent = "You're on the list. We'll email you when your spot opens."; join.reset(); }
+  catch { note.textContent = 'It did not work. Please try again.'; } finally { btn.disabled = false; } };
 const hook = $('#hook'), show = () => { const v = k => hook.elements[k].value.trim(), n = v('subject').length, low = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   $('.mail [data-k=from]').textContent = v('from') || '(no name)'; $('.mail [data-k=subject]').textContent = v('subject') || '(no subject)'; $('.mail span').textContent = v('preview') || v('first');
   $('.hook-say').textContent = !n ? 'Write a subject line first.' : n > 50 ? `${n} characters. Cut ${n - 50}.` : !v('preview') ? 'No preview. They see your first sentence.' : low(v('preview')) === low(v('subject')) ? 'The preview says the same thing. Add 1 new fact.' : `${n} characters. It fits.`; };

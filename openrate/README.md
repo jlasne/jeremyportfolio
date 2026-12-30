@@ -3,10 +3,11 @@
 Plug your AI into your email list, then talk to it.
 
 - `kit/`: the product. An MCP server with the rules and the memory of the list. See `kit/README.md`.
-- `site/`: the page, with the 2 install files built by `cd kit && npm run pack` (`openrate.mcpb`, `openrate.tgz`).
+- `web/`: what openrate.email serves: the guide as home page, with the waitlist form at the end.
+- `site/`: the product page, not on openrate.email yet, with the 2 install files built by `cd kit && npm run pack` (`openrate.mcpb`, `openrate.tgz`).
 - `site/app/`: the first mockup, a dashboard. Kept for reference.
 - Waitlist backend: lives in `wellness-api/` (Convex deployment fiery-eel-944), table `waitlist`.
-- `guide/`: the email list guide. Edit `course.src.md` (chapters) or `rules.src.md` (numbered rules), then run `node guide/build.mjs`. It writes the page and `guide.md`, the same text for an AI, in `site/guide/`.
+- `guide/`: the email list guide. Edit `course.src.md` (chapters) or `rules.src.md` (numbered rules), then run `node guide/build.mjs`. It writes the home page of openrate.email and `guide.md`, the same text for an AI, in `web/`.
 - `brand/`: white logo, square versions.
 
 ## Deploy the waitlist (Convex, deployment fiery-eel-944)
@@ -22,4 +23,4 @@ Use the address with `eu-west-1`. The short address returns 404.
 
 ## Host the page
 
-Upload everything in `site/` to Cloudflare Pages (project "openrate"), then add the custom domains openrate.email and www.openrate.email.
+Upload everything in `web/` to Cloudflare Pages (project "openrate", Create deployment, Production). The domains openrate.email and www.openrate.email are set.

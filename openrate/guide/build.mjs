@@ -1,4 +1,4 @@
-// Builds site/guide/index.html (the page) and site/guide/guide.md (the same text, for an AI).
+// Builds web/index.html (the home page of openrate.email) and web/guide.md (the same text, for an AI).
 // course.src.md holds the chapters, rules.src.md the numbered rules, scenes.mjs the drawings, page.html the frame.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { scene } from './scenes.mjs';
@@ -89,7 +89,7 @@ ${c.html.join('\n')}
 </div>
 </section>`).join('\n');
 body.includes('{{COUNT}}') || (() => { throw new Error('COUNT is gone'); })();
-const fill = { COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body.replaceAll('{{COUNT}}', count), MD: esc(md) };
-writeFileSync(new URL('../site/guide/index.html', import.meta.url), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('Hole: ' + k); return fill[k]; }));
-writeFileSync(new URL('../site/guide/guide.md', import.meta.url), md);
+const fill = { LOU: scene('automations'), COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body.replaceAll('{{COUNT}}', count), MD: esc(md) };
+writeFileSync(new URL('../web/index.html', import.meta.url), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('Hole: ' + k); return fill[k]; }));
+writeFileSync(new URL('../web/guide.md', import.meta.url), md);
 console.log(`${chapters.length} chapters, ${count} rules, ${cards} questions, ${md.split(/\s+/).length} words`);

@@ -17,3 +17,5 @@ wellness-api
 # openrate: only the page and its install files (openrate/site) are served.
 openrate/brand
 openrate/kit
+openrate/web
+openrate/guide
