@@ -1,7 +1,7 @@
 /* The rounds of a session, in minutes. Lengths are drawn on a bell curve, inside the rules below,
    and always add up to the time ahead: the session stops at the hour that was set. */
 (function (out) {
-  var RULE = { focus: [25, 60], rest: [5, 25], share: .2, spread: .16, long: [10, 50], most: 8, work: 54 };
+  var RULE = { focus: [25, 60], rest: [5, 25], share: .2, spread: .16, long: [10, 50], most: 8, work: 54, three: 140 };
   function cl(v, a, b) { return Math.min(b, Math.max(a, v)); }
   /* a draw around m, never outside a..b */
   function bell(m, a, b, rnd) {
@@ -14,7 +14,8 @@
   function rounds(t, want) {
     var best = t <= RULE.focus[1] ? 1 : RULE.most, gap = best === 1 ? Math.abs(t - want) : 1e9;
     for (var n = 2; n <= RULE.most; n++) { var w = each(t, n); if (w < RULE.focus[0]) break; if (w <= RULE.focus[1] && Math.abs(w - want) < gap) { gap = Math.abs(w - want); best = n; } }
-    return best;
+    /* from 2 h 20, 3 breaks at least */
+    return t >= RULE.three ? Math.max(best, 4) : best;
   }
   /* t minutes that start with work */
   function plan(t, want, rnd) {
