@@ -41,6 +41,8 @@ Each word means 1 thing in this guide. We use the same word every time.
 | Email list | The people who said you can write to them | 200 people signed up for Lou's emails |
 | Subject line | The first line people see in their inbox | "Your crust burns at minute 12" |
 | Preview | The small text after the subject line | "The inside is done at minute 9" |
+| Hook | The subject line, the preview and the first sentence, together | "Your crust burns at minute 12. The inside is done at minute 9" |
+| CTA | Call to action: the 1 thing an email asks people to do | "Hit reply" |
 | Open rate | Out of 100 emails that arrived, how many got opened | 45 opens for 100 emails = 45% |
 | Click rate | Out of 100 emails that arrived, how many got a click | 3 clicks for 100 emails = 3% |
 | Unsubscribe | A person asks to stop your emails | They press "unsubscribe" |
@@ -60,7 +62,7 @@ In November 2026, PostHog sent 5.88 million emails for its users. That is about 
 ! Email is fine. Boring email is dead.
 
 Q: You have 5,000 addresses and 300 people open. How big is your list?
-A: 300. The other 4,700 are addresses. Some will come back, and chapter 9 shows how.
+A: 300. The other 4,700 are addresses. Some will come back, and chapter 10 shows how.
 Q: Your email arrived, but few people opened it. What do you fix first?
 A: The subject line, the sender name and the preview. That is all they saw.
 
@@ -199,7 +201,6 @@ So tell me, what do you want to bake next?
 → [Cake] (adds the tag interest: cake)
 1 click is enough. You'll still get the Wednesday email.
 Lou
-P.S. Something else? Hit reply and tell me.
 ===
 
 ## What you never tag
@@ -354,7 +355,7 @@ A: Help them win first. Day 7 is the soonest, and only if it worked.
 Q: Your segment email got 60% opens. The newsletter gets 45%. Is it the segment or the email?
 A: Maybe both. Warm people open more. Count the clicks and the sales, and try it 2 times.
 
-# Welcome | Say hello in 5 minutes | peach
+# Welcome | Say hello in 5 minutes | sage
 A lady walks into the bakery. She smiles. She says: "Hi, I'd love your news."
 
 Lou looks at her. Then Lou says nothing. For 9 days.
@@ -413,6 +414,122 @@ A: They see 6 links and pick none. Keep the question.
 Q: Someone replied "hi". Do you answer?
 A: Yes. "Hi! What made you join?" That is how a talk starts.
 
+# Opens | Make people want to open | peach
+Lou writes the best email of the year. It explains why bread burns, and how to stop it.
+
+The subject line says: "News from the bakery".
+
+12 people open it. Out of 200.
+
+The next week, Lou sends the same kind of email. New subject line: "Your crust burns at minute 12".
+
+90 people open it.
+
+! Nobody opens an email. They open a promise.
+
+(Lou's numbers are made up. Ours are in the green boxes.)
+
+## 5 things that make people open, in order
+Start at the top. A great subject line sent to the wrong people stays closed.
+
+1. **The right person.** They asked for your emails, and they still read them. Your statuses and segments do this job.
+2. **The sender name.** They know you. "Lou from the bakery" beats "newsletter@".
+3. **The subject line.** It makes 1 promise.
+4. **The preview.** It adds 1 new fact.
+5. **The first sentence.** It pays back the open, right away.
+
+Numbers 3, 4 and 5 are your **hook**: the words that make someone stop, open and keep reading.
+
+=== real | The list did more than the words
+We stopped sending each issue to about 230 inactive people. The open rate went from 52% to 71%.
+About 556 people opened each issue, and it was 527 before. So the list explains most of the jump, before any new subject line.
+===
+
+## See your hook the way they see it
+Type yours. This is what a person sees on their phone, for 1 second.
+
+@hook
+
+Empty the preview, and look again. Many inboxes then show the first words of your email. If those words are "View in browser", that's your hook.
+
+## 5 ways to write a hook
+Take 1 email. Write 5 hooks, 1 of each kind. Then send the one a friend would open.
+
+| The kind | How it works | Example |
+| A moment they know | They see themselves in it | You open the oven. Smoke. |
+| A number | It is exact, so it feels true | Your crust burns at minute 12 |
+| A question they ask | You say what they think | Why is my bread flat? |
+| A surprise | It goes against what they believe | Bake it less. It gets crustier |
+| Their own words | You copy them from a reply | "I'm about to give up on bread" |
+
+## The first sentence
+They opened. You have 1 sentence to keep them. Drop the hello, the weather and the news about you.
+
+| Before | After |
+| I hope you're having a great week! | You open the oven. Smoke. |
+| Welcome to issue 14 of our newsletter | 23 of you asked me why bread goes flat |
+| Today we will talk about baking time | Your bread is ready 3 minutes before you think |
+
+And keep your promise. If the subject line says "minute 12", then minute 12 is in the first 3 lines. Trick them 1 time, and they skip the next 10.
+
+=== real | 1 kind of hook, 2 lists
+Numbers in the subject line worked for our athletes: 7 of 8 people opened.
+On our health newsletter, a study number in the subject line is on our "stop" list. There, a subject line about "you" got 81% opens, the best of 11 issues.
+So copy the method. Then find the winners of YOUR list.
+===
+
+## The open loop: do this after each email
+A **loop** is something you do again and again, and each time you know a bit more. This one takes 15 minutes, 2 days after each email.
+
+1. **Look.** Write down who opened: how many people, and in which segment.
+2. **Compare.** Put this email next to your last 4. Which hook won? Which one lost?
+3. **Guess.** Write 1 reason. "They open when I name the problem."
+4. **Change 1 thing.** Only the subject line, or only the preview. Keep the rest.
+5. **Send, wait 2 days, and start again.**
+
+2 wins in a row, and it's a rule for your list. 2 losses, and you drop it.
+
+## Who opened, and who didn't?
+The open rate is 1 number. The names behind it tell you what to do.
+
+| You see | It probably means | Next time |
+| 1 segment opens, the others don't | Good topic, for some people | Send it to that segment only |
+| Every segment opens less | The hook is weak | Write 5 new hooks |
+| New people don't open | They forgot who you are | Remind them of their source in the preview |
+| Gmail opens, Yahoo doesn't | You may be in the junk folder | Check the Inbox chapter first |
+| Always the same people open | They are your best readers | Ask them why they open. Use their words |
+| Many open, nobody clicks or replies | The hook works, the email doesn't | Keep the hook. Fix the email |
+
+Be careful with 1 thing: Apple Mail opens emails by itself. So an open is a hint. A click or a reply is a proof.
+
+## Test 2 hooks at the same time
+This is called an **A/B test**. Split your Readers in 2 halves, by chance. Half A gets 1 subject line, half B gets the other. Everything else stays the same.
+
+With 400 people in each half, a gap of 2 points is luck. A gap of 10 points is worth believing. Smaller list? Use the loop, 1 email after the other.
+
+=== letter | Give this to your AI: run my open loop
+Here are my last 5 emails. For each: subject line, preview, first sentence, who got it, opens by segment, clicks, replies. [paste]
+1. Sort them from best to worst. Use the number of people who opened, then the rate.
+2. Tell me what the best 2 have in common, and what the worst 2 have in common. Quote the exact words.
+3. Try to prove yourself wrong. Did the list, the hour or the topic change too?
+4. Give me 1 thing to test in my next email, and 5 hooks that test it.
+5. Add 1 line to my hook list: the date, the hook, the number, keep or stop.
+Ask me for any number I forgot. Say "too small to know" when under 200 people got the email.
+===
+
+@rules Opens
+
++ Read your last 5 subject lines and previews on your phone.
++ Delete "View in browser" from the top of your email, or write a preview.
++ Write 5 hooks for your next email. Send 1.
++ Start a hook list: date, hook, opens, keep or stop.
++ 2 days after the send, write down which segment opened.
+
+Q: Your open rate goes from 40% to 55%. You changed the subject line and removed 300 inactive people. What worked?
+A: You can't know yet. Count the people who opened. If the number is the same, the smaller list did it.
+Q: A subject line got 70% opens and 0 clicks. Is it a winner?
+A: Half of one. Look at the promise. If the email didn't pay it back, people will open less next time.
+
 # Writing | Write an email they finish | honey
 Lou sits down to write. Lou writes about the flour. And the new oven. And the holiday hours, the job offer, and a poem.
 
@@ -424,21 +541,9 @@ She liked all 5 things. She just couldn't hold them all.
 
 ! 1 email. 1 idea. 1 thing to do.
 
-## Before they open: 3 things to write
-People see 3 things in their inbox. They decide with those.
+## An email has 5 blocks
+The subject line, the preview and the first sentence come from the last chapter. This is what comes after.
 
-- **Who it's from.** A name they know. "Lou from the bakery."
-- **The subject line.** Under 50 characters. The good part goes first.
-- **The preview.** 1 new fact, on top of the subject line.
-
-| Before | After | What changed |
-| Newsletter #14: December news | Your crust burns at minute 12 | It talks about them |
-| Some amazing tips for better bread | 3 minutes less, and no burnt crust | A number took the place of "amazing" |
-| We are happy to announce our new course | You asked for it: bread in 1 hour | It starts with "you" |
-
-(Lou's subjects are made up. The rules behind them come from our real sends.)
-
-## Then the email, in 5 blocks
 1. **A moment they know.** "You open the oven. Smoke."
 2. **The answer.** Say it now. "Take it out 3 minutes earlier."
 3. **The why.** 1 fact, in small words.
@@ -455,7 +560,7 @@ So this Sunday, set your timer to 9 minutes. Tap the bottom of the bread. If it 
 That's all. 9 minutes, 1 tap.
 → [See what "done" looks like, in 1 photo]
 Lou
-P.S. [Same photo, right here.] Tell me how yours sounds.
+P.S. Baking this Sunday? [Look at the photo first.]
 ===
 
 === real | We asked for 2 things. Oops.
@@ -464,14 +569,36 @@ On December 20, we put 2 asks. 7.4% clicked. 35 people went left, 33 went right.
 We cut our own email in half.
 ===
 
+## Pick 1 goal before you write
+A **CTA** (call to action) is the 1 thing you ask people to do. Each email has 1.
+
+"Reply to me, and click here, and follow me." That's 3 choices. The lady on the bus has 1 thumb. She closes the email.
+
+So choose first. Then take out everything that pulls the other way.
+
+| The goal | What you ask | What you take out | You count |
+| A reply | 1 question they can answer in 1 line | Every link and button | People who replied |
+| A click | 1 link. You can put it 2 times | Every question, and "hit reply" | People who clicked |
+| A sale | 1 offer, 1 link, 1 price | The other products, the news, the tips | People who bought |
+
+The unsubscribe link always stays. That one is their right.
+
+| Before: 2 goals | After: 1 goal |
+| "What goes wrong with your bread? Hit reply. And here is my new video!" | "What goes wrong with your bread? Hit reply. 1 line is perfect." |
+| "See the photo. Then tell me how yours sounds." | "See the photo." |
+
+You want replies AND clicks? Great. Wednesday asks for a reply. Sunday asks for a click.
+
+! 1 email, 1 goal. The second goal is your next email.
+
 ## 7 checks before you send
 Lou has a rule now. The email must pass 7 checks, in this order. 1 "no", and it waits.
 
 | Check | The question | It passes when |
 | 1. The person | Who is this for? | You can name 1 real reader who needs it |
 | 2. The gift | What do they win, even with 0 clicks? | You can say it in 1 line |
-| 3. The one thing | What do they do next? | There is 1 answer |
-| 4. The subject line | Would I open this on a bus? | The good part is in the first 5 words |
+| 3. The one thing | What do they do next? | There is 1 answer: a reply, a click or a sale |
+| 4. The hook | Would I open this on a bus? | Subject line, preview and first sentence say 3 different things |
 | 5. The truth | Is each number real? | Each one has a source |
 | 6. The young reader | Would a 9-year-old get it? | They can tell it back to you |
 | 7. The phone | Does it work with 1 thumb? | You clicked each link yourself |
@@ -485,12 +612,14 @@ Yes? Send it. If they say "it was about, um, bread stuff", write it again.
 
 @rules Writing
 
-+ Write the one thing first, in 1 line.
-+ Write 5 subjects. Keep the one a friend would open.
++ Write the goal first, in 1 word: reply, click or sale.
++ Take out each line that asks for something else.
 + Read the email out loud. Cut the place where you run out of air.
 + Swap each "great" and "amazing" for a number.
 + Show it to someone who knows nothing about it.
 
+Q: Your email asks a question, and has a link to your shop. What do you do?
+A: Pick the one you need most this week. Save the other for the next email.
 Q: You have 3 great ideas for Wednesday. What do you do?
 A: Smile. You have 3 Wednesdays.
 Q: Many people open, few click. Is it the subject line or the email?
@@ -585,7 +714,7 @@ Hi [first name],
 You got the kit. Thank you!
 Start with 1 thing tonight: feed the starter. It takes 2 minutes.
 → [Show me the 2 minutes]
-Stuck? Hit reply. I answer every one.
+P.S. Your starter is waiting. [2 minutes, right here.]
 Lou
 ===
 
@@ -900,7 +1029,7 @@ A: 80 people is a full room. Talk to the 5 warmest, by reply. Offer them a sessi
 Q: Someone bought yesterday. Do they get today's offer?
 A: They get "do this first". The offer goes to the others.
 
-# AI | Give Lou a helper | night
+# AI | Give Lou a helper | honey
 Lou is tired. 200 emails to read, tags to add, an email to write.
 
 So Lou gets a helper. It reads fast. It writes fast. It never sleeps.
@@ -947,13 +1076,13 @@ Give me 3 fixes, in order. For each: the rule number, the exact change, and how 
 Ask me if a number is missing.
 ===
 === letter | Write my next email
-My reader is [1 real person, no name]. The idea is [1 idea]. The one thing to do is [1 action].
+My reader is [1 real person, no name]. The idea is [1 idea]. The 1 goal is [a reply, a click or a sale].
 My voice sounds like this: [paste 3 old emails].
-Write 5 subjects, 1 preview and an email under 350 words. Mark each missing fact with [ADD].
+Write 5 hooks (subject line, preview, first sentence) and an email under 350 words. Mark each missing fact with [ADD].
 ===
 === letter | Check my email like a grumpy reader
 You did not write this email. You are on a bus, with 20 seconds.
-Use the 7 checks in chapter 6. For each check: yes or no, and the sentence that proves it.
+Use the 7 checks in chapter 7. For each check: yes or no, and the sentence that proves it.
 Then fix only the "no" ones.
 ===
 === letter | Sort my list
@@ -982,7 +1111,7 @@ Then try to prove yourself wrong: what else changed that day?
 Q: Your AI writes: "Studies show that 80% of people love bread." What do you do?
 A: Ask: which study? If there is no link, the line goes in the bin.
 
-# Questions | 54 questions to ask your list | honey
+# Questions | 56 questions to ask your list | night
 A doctor asks questions before giving you medicine. Do the same with your list.
 
 Each question gives you the same 4 things: where to look, what to do, what a good answer looks like, and what to do next. The limits with no link are our own starting points.
@@ -1017,10 +1146,12 @@ C: Do I count openers, or only the rate? | The last 8 emails | Write the number 
 C: Which subject lines win? | Subjects, from best to worst | Compare the top 3 with the bottom 3 | You see 1 thing in common | Use it in the next 2 subjects
 C: Is the good part first? | The subject, on a phone screen | Read only the first 5 words | You want to know more | Move the good part to the front
 C: Does the preview add something? | Subject and preview, side by side | Cover the subject. Read the preview | It gives a new fact | It repeats: write a second reason to open
+C: Which segment opens? | Opens of the last 4 emails, by segment | Compare the best segment with the worst | You can say who opens, and why | 1 segment is far below: send it a different topic
+C: Does the first sentence pull me in? | The first line of your last 4 emails | Read it alone, out loud | You want the next line | Delete it. Line 2 is often the real start
 C: Do they know who I am? | The sender name | Ask 3 readers who sent the last email | 3 say your name | Put your own name in the sender
 C: When do they open? | Opens by hour, over 4 emails | Find the 2 biggest hours | The same hours come back | Send 30 minutes before the first one
 ## Do they click?
-C: What is the 1 thing? | Your last email | Underline each thing you ask | 1 line | 2 or more: keep the best, save the others for later
+C: What is the 1 goal? | Your last email | Underline each thing you ask: reply, click or buy | 1 line | 2 or more: keep the best, save the others for later
 C: Can they see it fast? | The email on a phone | Count the thumb swipes to the first link | 1 swipe or less | Move the link up
 C: Does the link say what I get? | The words of each link | Read the link alone | You know what happens next | Write the reward: "Get the 9-minute timer"
 C: Which links get the clicks? | Clicks by link | Sort them | 1 link takes most of them | Split in 2 halves: you had 2 asks
@@ -1110,7 +1241,7 @@ Do 1 thing a day. Here's the path.
 | When | The meeting | How long |
 | Every day | Read replies. Check the automations' log | 10 min |
 | Before each email | The 7 checks | 10 min |
-| 2 days after each email | The lesson note | 15 min |
+| 2 days after each email | The open loop, and the lesson note | 15 min |
 | Every Friday | Pick next week's ideas from the replies | 20 min |
 | Every month | Copy the list. Read the 5 numbers. Statuses all right? | 45 min |
 | Every 3 months | Test the old rules again. Let some go | 1 hour |

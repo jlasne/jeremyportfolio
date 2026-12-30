@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { scene } from './scenes.mjs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
-const KEYS = { Start: 'start', List: 'list', Tags: 'tags', Segments: 'segments', Welcome: 'welcome', Writing: 'writing', Rhythm: 'rhythm', Automations: 'automations', 'Quiet readers': 'quiet', Replies: 'replies', Inbox: 'inbox', Numbers: 'numbers', Money: 'money', AI: 'ai', Questions: 'questions', Plan: 'plan' };
+const KEYS = { Start: 'start', List: 'list', Tags: 'tags', Segments: 'segments', Welcome: 'welcome', Opens: 'opens', Writing: 'writing', Rhythm: 'rhythm', Automations: 'automations', 'Quiet readers': 'quiet', Replies: 'replies', Inbox: 'inbox', Numbers: 'numbers', Money: 'money', AI: 'ai', Questions: 'questions', Plan: 'plan' };
 
 // the rules: N. **Rule.** Detail. | Proof. [Source](url)
 const rules = {}; let count = 0, cur;
@@ -33,6 +33,8 @@ const WIDGET = {
     '> **Sam (made up)**. Status: Reader\n> Tags: source: crust-video, interest: pizza, interest: quick-recipes, intent: curious, owns: bread-kit, result: yes, mood: happy\n> Note: "I want to make pizza on Friday nights with the kids, but I get home at 7." Reply, Dec 3.\n> What stops them: time.\n> Next email: the pizza class, with "ready in 40 minutes" in the subject.'],
   '@pick': [`<form class="pick" id="pick"><fieldset><legend>Their status</legend>${['New', 'Reader', 'Last chance', 'Slow lane'].map(t => `<label><input type="radio" name="status" value="${t}"${t === 'Reader' ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><fieldset><legend>Their tags</legend>${[['wants', 'Asked the price or clicked the product'], ['owns', 'Owns the product'], ['win', 'It worked for them'], ['upset', 'Upset, or waiting for an answer'], ['rest', 'Got an offer in the last 14 days'], ['stop', 'Said stop']].map(([k, l]) => `<label><input type="checkbox" name="${k}"><span>${l}</span></label>`).join('')}</fieldset><div class="pick-out" aria-live="polite"></div></form>`,
     'How to choose for 1 person, first match wins:\n1. Said stop: nothing.\n2. Upset or waiting: answer first, no offer.\n3. Status New: the welcome emails only.\n4. Status Last chance: the last chance email only.\n5. Status Slow lane: big news only.\n6. Reader, offer in the last 14 days: newsletter only.\n7. Reader who owns the product, first win not reached: help emails and the newsletter.\n8. Reader who owns the product and won: upsell or cross-sell, and the newsletter.\n9. Reader who asked the price or clicked the product, owns nothing: promotion and the newsletter.\n10. Any other Reader: the newsletter.'],
+  '@hook': [`<form class="hook" id="hook"><div class="hook-in">${[['from', 'Sender name', 'Lou from the bakery'], ['subject', 'Subject line', 'Your crust burns at minute 12'], ['preview', 'Preview', 'The inside is already done at minute 9.'], ['first', 'First sentence', 'You open the oven. Smoke. Again.']].map(([k, l, v]) => `<label>${l}<input type="text" name="${k}" value="${v}" maxlength="160" autocomplete="off"></label>`).join('')}</div><div class="mail" aria-label="How it looks in the inbox"><i aria-hidden="true"></i><div><b data-k="from"></b><b data-k="subject"></b><span></span></div></div><p class="hook-say" aria-live="polite"></p></form>`,
+    'In the inbox, a person sees the sender name, the subject line and the preview. With no preview, many inboxes show the first words of the email. Check: subject line under 50 characters, and a preview that adds a new fact.'],
   '@life': [`<ol class="life"><li><b>Day 0</b>They sign up. The welcome email leaves within 5 minutes. Status: New.</li><li><b>Day 1</b>They open the welcome email. Status: Reader.</li><li><b>Weeks 1 to 8</b>They get each newsletter. They open, click and reply.</li><li><b>4 emails missed</b>Silence. 1 email asks: "Still want this?" Status: Last chance.</li><li><b>2 days later</b>Still nothing. Status: Slow lane.</li><li><b>1 click, any day</b>Welcome home. Status: Reader.</li></ol>`,
     '1. Day 0: they sign up, the welcome email leaves within 5 minutes. Status: New.\n2. Day 1: they open it. Status: Reader.\n3. Weeks 1 to 8: they get each newsletter.\n4. 4 emails missed: 1 last chance email. Status: Last chance.\n5. 2 silent days later: Status: Slow lane.\n6. 1 click, any day: Status: Reader.'],
 };
@@ -67,7 +69,7 @@ for (let i = 0; i < lines.length; i++) {
   else if (/^[@=+]/.test(l)) throw new Error('Line not understood: ' + l);
   else put(`<p>${inl(l)}</p>`, l);
 }
-if (cards !== 54) throw new Error('Cards: ' + cards);
+if (cards !== 56) throw new Error('Cards: ' + cards);
 if (Object.keys(rules).some(k => !lines.includes('@rules ' + k))) throw new Error('A family of rules is not on the page');
 
 const ASK = `You help me run my email list. This is the guide I follow: ${chapters.length} chapters, ${count} numbered rules and ${cards} questions.
