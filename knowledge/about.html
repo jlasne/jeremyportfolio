@@ -104,7 +104,7 @@
   .concept header{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:16px 20px; border-bottom:1px solid var(--line); }
   .concept header b{ font-size:18px; font-weight:650; }
   .concept header span{ font-size:13px; color:var(--ice-45); }
-  .concept dl{ display:grid; grid-template-columns:110px 1fr; }
+  .concept dl{ display:grid; grid-template-columns:minmax(110px,max-content) 1fr; }
   .concept dt, .concept dd{ padding:11px 20px; font-size:14.5px; line-height:1.55; border-bottom:1px solid var(--line); }
   .concept dl > :nth-last-child(-n+2){ border-bottom:0; }
   .concept dt{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); padding-top:14px; }

@@ -41,7 +41,7 @@
 <body class="workout">
 <div class="page">
   <div class="top">
-    <a class="me" href="/">Jeremy Lasne</a>
+    <a class="me" translate="no" href="/">Jeremy Lasne</a>
     <nav aria-label="Main">
       <a href="/workout/v2/">v2</a>
       <button class="theme" type="button" aria-label="Switch theme">
@@ -54,7 +54,7 @@
   <main>
     <div class="hero">
       <div class="name">
-        <h1>Workout</h1>
+        <h1 data-fit="main">Workout</h1>
       </div>
       <div class="say"><p id="sayWeek">&nbsp;</p><p id="sayTest">&nbsp;</p></div>
     </div>
@@ -114,5 +114,6 @@
   });
 </script>
 <script type="module" src="/workout/workout.js"></script>
+<script src="/fit.js?v=1"></script>
 </body>
 </html>

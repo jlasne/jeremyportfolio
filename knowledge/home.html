@@ -58,12 +58,12 @@
   .logo{ display:flex; align-items:center; gap:9px; flex:none; }
   .logo img{ width:26px; height:26px; display:block; }
   .logo span{ font:500 23px/1 var(--serif); letter-spacing:-.02em; color:var(--head); }
-  .open{ margin-left:auto; display:inline-flex; align-items:center; height:36px; padding:0 14px; border-radius:9px; background:var(--dark); color:#fff;
-    font:500 14px/1 var(--sans); white-space:nowrap; transition:background .15s var(--ease); }
+  .open{ margin-left:auto; display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:9px; background:var(--dark); color:#fff;
+    font:500 14px/1.1 var(--sans); transition:background .15s var(--ease); }
   .open:hover{ background:var(--dark-2); }
   .open svg{ width:12px; height:12px; margin-left:6px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   /* The workspaces, under the one button: each opens on its own page, which asks for its passphrase. */
-  .ws{ margin-left:auto; position:relative; }
+  .ws{ margin-left:auto; min-width:0; position:relative; }
   .ws .open{ margin-left:0; border:0; cursor:pointer; }
   .ws-menu{ position:absolute; right:0; top:calc(100% + 8px); min-width:250px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:12px;
     box-shadow:0 16px 40px -10px rgba(0,0,0,.16); display:grid; gap:2px; }
@@ -176,7 +176,7 @@
 <body>
 
 <header class="nav"><div class="in">
-  <a class="logo" href="/knowledge/" aria-label="Knowledge"><img src="/knowledge/brand/knowledge.svg" alt="" width="26" height="26"><span>knowledge</span></a>
+  <a class="logo" href="/knowledge/" aria-label="Knowledge"><img src="/knowledge/brand/knowledge.svg" alt="" width="26" height="26"><span translate="no">knowledge</span></a>
   <div class="ws">
     <button class="open" type="button" id="openWs" aria-haspopup="menu" aria-expanded="false">Open a workspace<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
     <div class="ws-menu" id="wsMenu" role="menu" hidden>

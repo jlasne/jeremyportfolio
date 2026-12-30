@@ -33,11 +33,11 @@
 <div class="page">
   <div class="top">
     <div class="left">
-      <a class="me" href="/" aria-label="Jeremy Lasne">Jeremy<span> Lasne</span></a>
+      <a class="me" translate="no" href="/" aria-label="Jeremy Lasne">Jeremy<span> Lasne</span></a>
       <button class="mode" type="button" role="switch" aria-checked="false" aria-label="Sleep mode"><span class="w">Work</span><span class="s">Sleep</span><svg viewBox="112 84 168 156" aria-hidden="true"><rect x="144" y="120" width="112" height="112" rx="31" fill="var(--guy)"/><g class="cap"><path d="M152 126C160 98 200 88 232 104C246 111 252 120 254 128Z" fill="#7fa08c"/><path d="M170 106C146 98 122 112 120 142C134 130 148 126 166 126Z" fill="#7fa08c"/><circle cx="119" cy="147" r="12" fill="#f3cd8c"/><rect x="138" y="114" width="124" height="21" rx="10.5" fill="#f3cd8c"/></g><g stroke="#e98f58" stroke-width="7" fill="#f3cd8c"><path d="M189 167Q200 161 211 167" fill="none"/><circle cx="168" cy="173" r="23"/><circle cx="232" cy="173" r="23"/></g><g class="up" fill="#131312"><circle cx="168" cy="173" r="10"/><circle cx="232" cy="173" r="10"/></g><path class="down" d="M156 173Q168 183 180 173M220 173Q232 183 244 173" fill="none" stroke="#131312" stroke-width="7" stroke-linecap="round"/></svg></button>
     </div>
     <nav>
-      <button class="menu" type="button" aria-expanded="false" aria-controls="music"><span class="name">Music</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="music"><span class="name" data-fit=".name">Music</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 120 120" aria-hidden="true"><g class="s-ray"><path d="M60 8V16M60 104V112M8 60H16M104 60H112M23 23L29 29M91 91L97 97M97 23L91 29M29 91L23 97" fill="none" stroke="#e98f58" stroke-width="11" stroke-linecap="round"/></g><g class="s-all"><path d="M25 60A35 35 0 1 0 95 60A35 35 0 1 0 25 60Z" fill="#f3cd8c"/><g class="s-gls"><path d="M27 46H93V53H89C89 65 83 70 76 70C68 70 64 64 63 54H57C56 64 52 70 44 70C37 70 31 65 31 53H27Z" fill="#131312"/></g><path d="M50 81Q60 88 70 81" fill="none" stroke="#131312" stroke-width="5" stroke-linecap="round"/></g></svg>
         <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><g class="m-all"><path d="M50 12A50 50 0 1 0 108 74A42 42 0 0 1 50 12Z" fill="#1f2c4a"/></g><g class="m-star"><path d="M88 12L93 27L108 32L93 37L88 52L83 37L68 32L83 27Z" fill="#e98f58" stroke="#e98f58" stroke-width="5" stroke-linecap="round"/></g></svg>
@@ -108,6 +108,7 @@
 <dialog class="alarm" aria-labelledby="say"><p class="alarm-say" id="say" role="alert"></p><button type="button" class="snooze">Snooze</button></dialog>
 <audio loop preload="metadata"></audio>
 <script src="/timer/plan.js?v=4"></script>
-<script src="/timer/timer.js?v=9"></script>
+<script src="/timer/timer.js?v=10"></script>
+<script src="/fit.js?v=1"></script>
 </body>
 </html>

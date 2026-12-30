@@ -30,7 +30,7 @@ svg { display: block; }
 /* ---- the list ---- */
 .list { flex: 1; display: flex; flex-direction: column; gap: 22px; }
 .hero { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: .3em; row-gap: 14px; font-size: min(20.5vw, 190px); }
-.hero h1 { font-size: 1em; font-weight: 800; line-height: .86; letter-spacing: -.03em; margin-left: -.05em; }
+.hero h1 { --share: .75; font-size: 1em; font-weight: 800; line-height: .86; letter-spacing: -.03em; margin-left: -.05em; }
 .hero p { flex-basis: 100%; font: 400 24px/1.12 var(--brush); letter-spacing: 0; }
 /* the two players close the title, like the photo closes the name */
 .pair { display: flex; gap: .06em; margin-bottom: .02em; } .pair svg { width: .4em; overflow: visible; }
@@ -148,7 +148,7 @@ svg { display: block; }
 @media (min-width: 600px) { :root { --m: 32px; --bar: 80px; --r: 26px; } .tiles { gap: 16px; } }
 @media (min-width: 800px) and (min-aspect-ratio: 1/1) {
   :root { --m: 40px; --t: clamp(17px, 1.4vw, 24px); --bar: 88px; }
-  .hero { flex-wrap: nowrap; justify-content: flex-start; font-size: min(17vw, 34svh); row-gap: 0; } .hero p { flex: 1; font-size: clamp(28px, 3.5vw, 60px); line-height: 1; margin: 0 0 -.1em; padding-left: .3em; }
+  .hero { flex-wrap: nowrap; justify-content: flex-start; font-size: min(17vw, 34svh); row-gap: 0; } .hero h1 { --share: .58; } .hero p { flex: 1; font-size: clamp(28px, 3.5vw, 60px); line-height: 1; margin: 0 0 -.1em; padding-left: .3em; }
   .list { gap: clamp(24px, 5svh, 48px); }
   .tiles { display: flex; min-height: 260px; } .tile { transition: flex-grow .6s var(--out); }
   .tile svg { height: 74%; } .shelf { gap: 6px; margin-bottom: 8px; }

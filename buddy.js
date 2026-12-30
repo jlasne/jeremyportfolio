@@ -111,8 +111,27 @@
   function size(z) { return g[z].s * (z === "com" ? 1.8 : 1.6); }
   function into(z) { var c = g[z]; x.translate(c.ox, c.oy); x.scale(c.s, c.s); }
 
+  /* a browser that translates the page cannot reach a drawing: the titles are read in the hidden list. Other words
+     than mine are cut in lines, and written smaller if one is wider than its tile at its narrowest */
+  var LIST = document.querySelectorAll("ul.sr li"), told = "", mine = said(), SMALL = {};
+  function said() { return [].map.call(LIST, function (e) { return e.textContent; }).join("|"); }
+  function narrow() { return (row ? (W - 3 * cl(W * .013, 12, 24)) * .2 : (W - cl(W * .028, 8, 18)) * .4) - TXT * 2; }
+  function translated() {
+    var now = said(); if (now === mine) { SMALL = {}; return false; } if (told === now + W + TXT) return true; told = now + W + TXT; var w = narrow(); if ("letterSpacing" in x) x.letterSpacing = "-.012em";
+    Z.forEach(function (k, i) {
+      var b = LIST[i].querySelector("b"), s = LIST[i].querySelector("span"), f = 1, out;
+      for (; f > .5; f -= .04) {
+        out = []; [[b, 700], [s, 500]].forEach(function (p) { if (!p[0]) return; x.font = p[1] + " " + TXT * f + "px Figtree, sans-serif"; var l = ""; p[0].textContent.trim().split(/\s+/).forEach(function (o) { if (l && x.measureText(l + " " + o).width > w) { out.push([l, p[1]]); l = o; } else l = l ? l + " " + o : o; }); out.push([l, p[1]]); });
+        if (out.length <= 4 && out.every(function (l) { x.font = l[1] + " " + TXT * f + "px Figtree, sans-serif"; return x.measureText(l[0]).width <= w; })) break;
+      }
+      NAME[k] = out.map(function (l) { return l[0]; }); SMALL[k] = [f, out.filter(function (l) { return l[1] === 700; }).length];
+    });
+    return true;
+  }
+
   /* the line under Communities breaks in two when its tile, at its narrowest, cannot hold it */
   function subs() {
+    if (translated()) return; NAME.app = ["Mobile app"]; NAME.game = ["Game"]; NAME.blog = ["Blog", "SEO, AEO, GEO"];
     var a = "Live, events, sponsors", w = row ? (W - 3 * cl(W * .013, 12, 24)) * .2 : (W - cl(W * .028, 8, 18)) * .4; x.font = "500 " + TXT + "px Figtree, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-.012em";
     NAME.com = x.measureText(a).width > w - TXT * 1.7 ? ["Communities", "Live, events,", "sponsors"] : ["Communities", a];
   }
@@ -122,7 +141,7 @@
     Z.forEach(function (k, q) {
       var c = g[k], v = at(t - AT[q]); x.save(); path(c.x, c.y, c.w, c.h, RAD); x.clip(); x.fillStyle = BG[k]; x.fillRect(c.x, c.y, c.w, c.h);
       x.save(); into(k); scene[k](v, t); if (k === "blog" && !(on && k === z)) glass(lens(v)); x.restore();
-      x.fillStyle = k === "game" ? P : I; x.textBaseline = "alphabetic"; NAME[k].forEach(function (w, j) { x.font = (j ? 500 : 700) + " " + f + "px Figtree, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-.012em"; x.fillText(w, c.x + pad, c.y + pad + f * (.86 + 1.24 * j)); });
+      x.fillStyle = k === "game" ? P : I; x.textBaseline = "alphabetic"; var sm1 = SMALL[k] || [1, 1], f1 = f * sm1[0]; NAME[k].forEach(function (w, j) { x.font = (j < sm1[1] ? 700 : 500) + " " + f1 + "px Figtree, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-.012em"; x.fillText(w, c.x + pad, c.y + pad + f1 * (.86 + 1.24 * j)); });
       if (on && k === z) {
         into(k); o = stand(k, u);
         if (k === "blog") { var m = lens(u), r = m[2] * PI / 180, h = u < .3 ? sm((u - .12) / .18) : 1 - sm((u - 1.86) / .1), a = o.x + 88, b = o.y - 128; glass(m); if (h > .02) line(P, 34, [a, b, mix(a, m[0] - Math.sin(r) * 165, h), mix(b, m[1] + Math.cos(r) * 165, h)]); }

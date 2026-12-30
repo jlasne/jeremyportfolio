@@ -167,7 +167,7 @@
     else if (!song.paused) ramp(0, function () { song.pause(); });
   }
   function list() {
-    var u = q(".tracks"), on = tracks.filter(function (t) { return t.id === cur; })[0]; q(".name").textContent = on ? on.name : "Music"; u.textContent = ""; tracks.forEach(function (t) {
+    var u = q(".tracks"), on = tracks.filter(function (t) { return t.id === cur; })[0]; q(".name").textContent = on ? on.name : "Music"; q(".name").translate = !on; /* a title is a name: never translated */ u.translate = false; u.textContent = ""; tracks.forEach(function (t) {
       var li = doc.createElement("li"), a = doc.createElement("button"), x = doc.createElement("button"); li.className = t.id === cur ? "on" : ""; a.type = x.type = "button"; a.className = "pick"; a.textContent = a.title = t.name; if (t.id === cur) a.setAttribute("aria-current", "true"); x.className = "out"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + t.name);
       a.addEventListener("click", function () { if (cur === t.id && !song.paused && wish) return play(false); if (cur !== t.id) keep(); cur = t.id; put("track", cur); list(); if (!S || (kind() === "focus" && !rings)) play(true); /* a break stays silent: the song is ready for the next round */ });
       x.addEventListener("click", function () { if (!confirm("Remove " + t.name + (t.far ? " from every device?" : " from this browser?"))) return; if (t.far) ask("DELETE", t.far); if (loaded === t.id) { song.pause(); loaded = 0; wish = false; } tracks = tracks.filter(function (o) { return o !== t; }); store("readwrite", function (s) { return s.delete(t.id); }).catch(function () {}); if (cur === t.id) cur = tracks[0] ? tracks[0].id : 0; list(); });

@@ -73,6 +73,8 @@
   .top a, .theme { display: flex; align-items: center; min-height: 44px; }
   @media (hover: hover) { .top a { transition: transform .35s var(--out); } .top a:hover { transform: rotate(-3deg) scale(1.06); } .theme svg { transition: transform .35s var(--out); } .theme:hover svg { transform: rotate(14deg) scale(1.1); } }
   .top nav { display: flex; align-items: center; gap: clamp(12px, 5.2vw, 24px); } .top a { white-space: nowrap; }
+  /* a longer, translated link takes two lines before it pushes the bar */
+  .top .me { flex: none; } .top nav { min-width: 0; } .top nav > a { min-width: 0; white-space: normal; text-align: center; line-height: 1.05; }
   @media (max-width: 359px) { .top { font-size: 17.5px; } }
   /* the apps, folded under one word. Open, the bar goes over the glasses */
   .top:has(.apps[open]) { z-index: 4; }
@@ -119,7 +121,7 @@
   /* above the boxes of the big letters, which reach down over the links */
   .side { position: relative; z-index: 1; padding-top: calc(var(--t) * 1.1); }
   .side p { font: 400 1.22em/1.12 var(--brush); font-feature-settings: "calt" 0; letter-spacing: 0; }
-  .what { text-wrap: balance; }
+  .what { text-wrap: balance; overflow-wrap: break-word; }
   /* the breaks of the large block: s for four short lines, l for three long ones */
   .what br { display: none; }
   .two { margin-top: .45em; color: var(--muted); }
@@ -203,13 +205,15 @@
     /* the texts are the other half of the name: from the top of its J to the line it stands on, as large as they fit.
        6.3 em is the widest of the short lines, 8.9 em the widest of the long ones */
     .side { flex: none; width: var(--col); padding: 0; container-type: size; }
-    .side p { font-size: min(calc(100cqw / 6.3), calc(100cqh / 5.4)); line-height: 1; }
+    .side p { font-size: calc(var(--z, 1) * min(100cqw / 6.3, 100cqh / 5.4)); line-height: 1; }
     .what { position: absolute; top: -.2em; left: 0; white-space: nowrap; }
     .what .s { display: inline; }
     .two { position: absolute; bottom: -.42em; left: 0; margin: 0; white-space: nowrap; }
-    @container (min-aspect-ratio: 165/100) { .side p { font-size: min(calc(100cqw / 8.9), calc(100cqh / 4.45)); } .what .s { display: none; } .what .l { display: inline; } }
+    @container (min-aspect-ratio: 165/100) { .side p { font-size: calc(var(--z, 1) * min(100cqw / 8.9, 100cqh / 4.45)); } .what .s { display: none; } .what .l { display: inline; } }
     .stage { min-height: min(calc(var(--in) * .2), max(150px, 40svh)); margin-top: calc(var(--t) * 1.8); }
   }
+  /* other words than mine: the page is translated. The lines break where they fit, not where I set them */
+  .other .what { width: 100%; white-space: normal !important; } .other .what br { display: none !important; }
   @media (max-width: 359px) { .pop { width: 280px; height: 280px; padding: 0 24px; } .pop-mail { font-size: 20px; } .pop-b button { min-width: 84px; } }
   @media print { .face + .back { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, .pop, .pop[open], .ln, .ln:hover { transition: none; } }
@@ -218,7 +222,7 @@
 <body>
 <div class="page">
   <div class="top">
-    <a class="me" href="/">Jeremy Lasne</a>
+    <a class="me" href="/" translate="no">Jeremy Lasne</a>
     <nav aria-label="Main">
       <a href="https://openrate.email/">Email tips</a>
       <details class="apps">
@@ -237,8 +241,8 @@
   </div>
   <main>
     <div class="hero">
-    <div class="name">
-      <h1 aria-label="Jeremy Lasne"><span class="j">Je<i>r</i>emy</span> <span class="l">Lasne</span></h1>
+    <div class="name" translate="no">
+      <h1 aria-label="Jeremy Lasne" translate="no"><span class="j">Je<i>r</i>emy</span> <span class="l">Lasne</span></h1>
       <svg class="flat lens" viewBox="0 0 3431 900" aria-hidden="true"><circle cx="821" cy="453" r="306"/><circle cx="1740" cy="453" r="306"/></svg>
       <svg class="flat rim" viewBox="0 0 3431 900" aria-hidden="true"><path d="M1126 370q154-50 310 0"/><circle cx="821" cy="453" r="311"/><circle cx="1740" cy="453" r="311"/></svg>
       <button class="coin" type="button" aria-label="Flip the coin"><span class="coin-in"><span class="face front"><img src="/media/avatar.webp" alt="Jeremy Lasne" width="512" height="512" fetchpriority="high"></span><span class="face back" aria-hidden="true"><span>JL</span></span></span></button>
@@ -249,7 +253,7 @@
     </div>
     </div>
     <h2 class="sr">What I make</h2>
-    <ul class="sr"><li>Mobile app</li><li>Game</li><li>Communities: live, events, sponsors</li><li>Blog: SEO, AEO, GEO</li></ul>
+    <ul class="sr"><li><b>Mobile app</b></li><li><b>Game</b></li><li><b>Communities</b>: <span>Live, events, sponsors</span></li><li><b>Blog</b>: <span>SEO, AEO, GEO</span></li></ul>
     <div class="stage" aria-hidden="true"></div>
   </main>
   <footer>&copy; 2026 Jeremy Lasne &middot; Last updated Dec 2026</footer>
@@ -352,7 +356,7 @@ void main() {
   bar(); addEventListener("resize", bar);
 })();
 </script>
-<script src="/buddy.js?v=4"></script>
+<script src="/buddy.js?v=5"></script>
 <script>
 (function () {
   var root = document.documentElement, q = function (s) { return document.querySelector(s); };
@@ -380,6 +384,15 @@ void main() {
   document.querySelectorAll(".ct").forEach(function (b) { b.addEventListener("click", function () { var g = theme === "light" ? night : day; g.side = g.u.p < 0 ? -1 : 1; copy.textContent = "Copy"; if (window.buddy) buddy.wait = true; again(); pop.showModal(); root.classList.add("card"); wake(); }); });
   q(".pop-x").addEventListener("click", function () { pop.close(); });
   function off(e) { return e.target === pop && Math.hypot(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2) > pop.offsetWidth / 2; }
+  /* translated by the browser: the texts keep to their place beside the name, and the lenses show the new words */
+  var what = q(".what"), two = q(".two"), mine = what.textContent, fresh = 0;
+  function words() {
+    root.classList.toggle("other", what.textContent !== mine); side.style.removeProperty("--z");
+    if (getComputedStyle(two).position !== "absolute" || (what.textContent === mine && two.scrollWidth <= side.clientWidth + 1)) return;
+    for (var z = 1; z > .3 && (what.scrollWidth > side.clientWidth + 1 || two.offsetWidth > side.clientWidth + 1 || what.offsetHeight + two.offsetHeight * 1.05 > side.clientHeight * 1.06); z -= .03) side.style.setProperty("--z", z - .03);
+  }
+  addEventListener("resize", words); if (document.fonts) document.fonts.ready.then(words);
+  new MutationObserver(function () { clearTimeout(fresh); fresh = setTimeout(function () { words(); redo(); }, 120); }).observe(page, { childList: true, characterData: true, subtree: true });
   var began = false; pop.addEventListener("pointerdown", function (e) { began = off(e); });
   pop.addEventListener("click", function (e) { if (began && off(e)) pop.close(); });
   pop.addEventListener("close", function () { root.classList.remove("card"); if (window.buddy) { buddy.wait = false; buddy.rest(700); buddy.go(); } drop(); });

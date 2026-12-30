@@ -12,7 +12,7 @@
 .wd { display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 10px 2px; border-radius: 18px; background: var(--card); font-size: 13px; letter-spacing: 0; line-height: 1.3; }
 .wd.t-navy { background: var(--navy); color: var(--paper); } .wd.t-apricot { background: var(--apricot); color: var(--ink); } .wd.t-sage { background: var(--sage); color: var(--ink); } .wd.t-sand { background: var(--sand); color: var(--ink); }
 .wd b { font-size: 24px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
-.wd small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.wd small { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: 12px; }
 .wd .ok { font-style: normal; font-weight: 700; }
 .wd[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
 @media (hover: hover) { .wd { transition: transform .35s var(--out); } .wd:hover { transform: translateY(-3px); } }
