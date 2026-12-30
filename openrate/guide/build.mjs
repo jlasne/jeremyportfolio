@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { scene } from './scenes.mjs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
-const KEYS = { Start: 'start', List: 'list', Welcome: 'welcome', Writing: 'writing', Rhythm: 'rhythm', Automations: 'automations', 'Quiet readers': 'quiet', Replies: 'replies', Inbox: 'inbox', Numbers: 'numbers', Money: 'money', AI: 'ai', Questions: 'questions', Plan: 'plan' };
+const KEYS = { Start: 'start', List: 'list', Tags: 'tags', Segments: 'segments', Welcome: 'welcome', Writing: 'writing', Rhythm: 'rhythm', Automations: 'automations', 'Quiet readers': 'quiet', Replies: 'replies', Inbox: 'inbox', Numbers: 'numbers', Money: 'money', AI: 'ai', Questions: 'questions', Plan: 'plan' };
 
 // the rules: N. **Rule.** Detail. | Proof. [Source](url)
 const rules = {}; let count = 0, cur;
@@ -28,9 +28,13 @@ const ROAD = [['It arrives', '#a9c4b1'], ['They open', '#f3cd8c'], ['They click'
 const WIDGET = {
   '@road': [`<div class="road" aria-hidden="true">${ROAD.map(([t, c], i) => `<span style="--c:${c};--h:${100 - i * 17}%;--t:${i > 2 ? '#f7f5ef' : '#131312'}">${t}</span>`).join('')}</div>`, ''],
   '@funnel': [`<form class="fun" id="fun"><div class="fun-in">${[['people', 'People on your list', 50, 10000, 50, 1000], ['arrive', 'Out of 100, how many arrive', 50, 100, 1, 98], ['open', 'Out of 100 that arrive, how many open', 5, 90, 1, 45], ['click', 'Out of 100 who open, how many click', 1, 40, 1, 7], ['buy', 'Out of 100 who click, how many buy', 0, 30, 1, 5], ['price', 'Your price, in $', 5, 300, 1, 49]].map(([k, l, a, b, s, v]) => `<label>${l}<output>${v}</output><input type="range" name="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('')}</div><div class="fun-out"></div><p class="fun-say" aria-live="polite"></p></form>`,
-    'The maths: people x arrive % x open % x click % x buy % x price = money per letter. Example: 1,000 x 98% x 45% x 7% x 5% x $49 = about $76.'],
-  '@life': [`<ol class="life"><li><b>Day 0</b>They sign up. The hello leaves within 5 minutes. Tray: New.</li><li><b>Day 1</b>They open the hello. Tray: Reader.</li><li><b>Weeks 1 to 8</b>They get each newsletter. They open, click and reply.</li><li><b>4 letters missed</b>Silence. 1 letter asks: "Still want this?" Tray: Last chance.</li><li><b>2 days later</b>Still nothing. Tray: Slow lane.</li><li><b>1 click, any day</b>Welcome home. Tray: Reader.</li></ol>`,
-    '1. Day 0: they sign up, the hello leaves within 5 minutes. Tray: New.\n2. Day 1: they open it. Tray: Reader.\n3. Weeks 1 to 8: they get each newsletter.\n4. 4 letters missed: 1 last chance letter. Tray: Last chance.\n5. 2 silent days later: Tray: Slow lane.\n6. 1 click, any day: Tray: Reader.'],
+    'The maths: people x arrive % x open % x click % x buy % x price = money per email. Example: 1,000 x 98% x 45% x 7% x 5% x $49 = about $76.'],
+  '@card': [`<div class="who"><b>Sam</b><span class="stat">Reader</span><ul class="tags"><li>source: crust-video</li><li>interest: pizza</li><li>interest: quick-recipes</li><li>intent: curious</li><li>owns: bread-kit</li><li>result: yes</li><li>mood: happy</li></ul><p>"I want to make pizza on Friday nights with the kids, but I get home at 7." Reply, Dec 3.</p><p><b>What stops them:</b> time.</p><p><b>Next email:</b> the pizza class, with "ready in 40 minutes" in the subject.</p></div>`,
+    '> **Sam (made up)**. Status: Reader\n> Tags: source: crust-video, interest: pizza, interest: quick-recipes, intent: curious, owns: bread-kit, result: yes, mood: happy\n> Note: "I want to make pizza on Friday nights with the kids, but I get home at 7." Reply, Dec 3.\n> What stops them: time.\n> Next email: the pizza class, with "ready in 40 minutes" in the subject.'],
+  '@pick': [`<form class="pick" id="pick"><fieldset><legend>Their status</legend>${['New', 'Reader', 'Last chance', 'Slow lane'].map(t => `<label><input type="radio" name="status" value="${t}"${t === 'Reader' ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><fieldset><legend>Their tags</legend>${[['wants', 'Asked the price or clicked the product'], ['owns', 'Owns the product'], ['win', 'It worked for them'], ['upset', 'Upset, or waiting for an answer'], ['rest', 'Got an offer in the last 14 days'], ['stop', 'Said stop']].map(([k, l]) => `<label><input type="checkbox" name="${k}"><span>${l}</span></label>`).join('')}</fieldset><div class="pick-out" aria-live="polite"></div></form>`,
+    'How to choose for 1 person, first match wins:\n1. Said stop: nothing.\n2. Upset or waiting: answer first, no offer.\n3. Status New: the welcome emails only.\n4. Status Last chance: the last chance email only.\n5. Status Slow lane: big news only.\n6. Reader, offer in the last 14 days: newsletter only.\n7. Reader who owns the product, first win not reached: help emails and the newsletter.\n8. Reader who owns the product and won: upsell or cross-sell, and the newsletter.\n9. Reader who asked the price or clicked the product, owns nothing: promotion and the newsletter.\n10. Any other Reader: the newsletter.'],
+  '@life': [`<ol class="life"><li><b>Day 0</b>They sign up. The welcome email leaves within 5 minutes. Status: New.</li><li><b>Day 1</b>They open the welcome email. Status: Reader.</li><li><b>Weeks 1 to 8</b>They get each newsletter. They open, click and reply.</li><li><b>4 emails missed</b>Silence. 1 email asks: "Still want this?" Status: Last chance.</li><li><b>2 days later</b>Still nothing. Status: Slow lane.</li><li><b>1 click, any day</b>Welcome home. Status: Reader.</li></ol>`,
+    '1. Day 0: they sign up, the welcome email leaves within 5 minutes. Status: New.\n2. Day 1: they open it. Status: Reader.\n3. Weeks 1 to 8: they get each newsletter.\n4. 4 emails missed: 1 last chance email. Status: Last chance.\n5. 2 silent days later: Status: Slow lane.\n6. 1 click, any day: Status: Reader.'],
 };
 
 const chapters = []; const lines = read('course.src.md').split('\n'); let cards = 0;
@@ -63,7 +67,7 @@ for (let i = 0; i < lines.length; i++) {
   else if (/^[@=+]/.test(l)) throw new Error('Line not understood: ' + l);
   else put(`<p>${inl(l)}</p>`, l);
 }
-if (cards !== 48) throw new Error('Cards: ' + cards);
+if (cards !== 54) throw new Error('Cards: ' + cards);
 if (Object.keys(rules).some(k => !lines.includes('@rules ' + k))) throw new Error('A family of rules is not on the page');
 
 const ASK = `You help me run my email list. This is the guide I follow: ${chapters.length} chapters, ${count} numbered rules and ${cards} questions.
@@ -72,7 +76,7 @@ Then name the 3 rules I break that cost me the most. For each, give the rule num
 Later, check each email I write against the rules and name the rule numbers it breaks.
 Use only numbers I give you. When one is missing, ask me. Talk to me in small, simple words.
 Lou, the baker, is made up. The boxes marked "For real" are true.`;
-const md = `# How to make the most of your email list\n\n${ASK}\n\n` + chapters.map((c, i) => `## ${i + 1}. ${c.title}\n\n${c.md.filter(Boolean).join('\n\n')}`).join('\n\n') + '\n\nBy Jeremy Lasne, jeremylasne.com. Proofs with no link come from 2 newsletters Jeremy runs, November and December 2026.\n';
+const md = (`# How to make the most of your email list\n\n${ASK}\n\n` + chapters.map((c, i) => `## ${i + 1}. ${c.title}\n\n${c.md.filter(Boolean).join('\n\n')}`).join('\n\n') + '\n\nBy Jeremy Lasne, jeremylasne.com. Proofs with no link come from 2 newsletters Jeremy runs, November and December 2026.\n').replaceAll('{{COUNT}}', count);
 
 const tiles = chapters.map((c, i) => `<a class="tile ${c.color}" href="#${c.id}"><b>${i + 1}. ${c.short}</b><span>${c.title}</span>${scene(c.key)}</a>`).join('\n      ');
 const nav = chapters.map(c => `<a href="#${c.id}">${c.short}</a>`).join('');
@@ -82,7 +86,8 @@ const body = chapters.map((c, i) => `<section id="${c.id}">
 ${c.html.join('\n')}
 </div>
 </section>`).join('\n');
-const fill = { COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body, MD: esc(md) };
+body.includes('{{COUNT}}') || (() => { throw new Error('COUNT is gone'); })();
+const fill = { COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body.replaceAll('{{COUNT}}', count), MD: esc(md) };
 writeFileSync(new URL('../site/guide/index.html', import.meta.url), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('Hole: ' + k); return fill[k]; }));
 writeFileSync(new URL('../site/guide/guide.md', import.meta.url), md);
 console.log(`${chapters.length} chapters, ${count} rules, ${cards} questions, ${md.split(/\s+/).length} words`);
