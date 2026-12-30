@@ -6,7 +6,7 @@ const PI = Math.PI, pick = a => a[Math.floor(Math.random() * a.length)];
 /* the colours of the crowd on the home page */
 export const LOOKS = ["#1f2c4a", "#f3f2ee", "#f3cd8c", "#e98f58", "#5f8370", "#a9c5b1", "#5b6ea8", "#d98b73"];
 export function look(name) { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { color: LOOKS[h % LOOKS.length], glasses: "round" }; }
-const LINES = { "": ["Hi!", "Ready?", "Nice!", "Haha", "Let's go!", "Yes!", "Coffee?", "Ship it!", "Good idea", "It works!"], game: ["Level up!", "One more try", "New level?"], blog: ["New article!", "Page 1!", "Good title"], newsletter: ["Sent!", "Good subject", "Tuesday 8 am?"], email: ["Welcome!", "New readers!"], app: ["New build!", "Bug fixed", "Tap here"], social: ["Action!", "One more take", "Nice hook"] };
+const LINES = { "": ["Hi!", "Ready?", "Nice!", "Haha", "Let's go!", "Yes!", "Coffee?", "Ship it!", "Good idea", "It works!"], game: ["Level up!", "One more try", "New level?"], blog: ["New article!", "Page 1!", "Good title"], email: ["Welcome!", "New readers!", "Sent!", "Good subject", "Tuesday 8 am?"], app: ["New build!", "Bug fixed", "Tap here"], social: ["Action!", "One more take", "Nice hook"] };
 
 const HOLD = {
   letter: () => [[box(.8, .55, .12, .05), COL.white], [box(.42, .05, .14, .01), COL.orange, -.16, .1, 0, 0, 0, -.6], [box(.42, .05, .14, .01), COL.orange, .16, .1, 0, 0, 0, .6]],

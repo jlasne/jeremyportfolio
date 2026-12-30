@@ -58,20 +58,6 @@ export const KINDS = {
     });
   } },
 
-  /* a house that is a letter: its roof opens, and the news leaves in paper planes for the other islands */
-  newsletter: { label: "Newsletter", tall: 3, carry: "letter", set(c) {
-    c.add(box(5, 3, 2.1, .16), COL.white, 0, 1.55, -2.1); c.add(cut([[-2.42, .15], [2.42, .15], [0, 1.9]], .1), "#e4dfd2", 0, 0, -1.03); for (const s of [-1, 1]) c.add(box(2.95, .1, .14, .03), COL.orange, s * 1.22, .98, -.98, 0, 0, -s * .625); c.add(box(4.5, .1, 1.6, .03), COL.navy, 0, 3.02, -2.1); c.block(-2.5, -3.2, 2.5, -1);
-    c.add(box(.95, 1.25, .1, .1), COL.navy, 0, .65, -.96); c.glow(ball(.06, 1), COL.cream, .3, .65, -.88);
-    const flap = c.live([[cut([[-2.5, 0], [2.5, 0], [0, 2.1]], .16), COL.orange], [cyl(.34, .34, .2, 24), COL.cream, 0, 1.25, 0, PI / 2]], 0, 3.05, -1.02);
-    c.add(box(2.6, .14, .85, .07), COL.cream, -1.2, .82, 1.9); for (const s of [-1, 1]) c.add(box(.14, .78, .7, .06), COL.navy, -1.2 + s * 1.1, .39, 1.9); for (let i = 0; i < 5; i++) c.add(box(.6, .07, .42, .02), i % 2 ? COL.sage : COL.white, -2 + (i % 2) * .05, .93 + i * .075, 1.9, 0, i * .25); c.add(box(.6, .06, .42, .02), COL.white, -1.05, .92, 1.9, 0, .2); c.block(-2.5, 1.45, .1, 2.35);
-    c.spot(-1.2, .2, 0, "pack", "Packing the newsletter"); c.spot(1.7, .3, .35, "sort", "Sending the newsletter");
-    const planes = [0, 1, 2].map(i => ({ m: c.fly([[cut([[0, .95], [-.62, -.6], [0, -.28]], .05), COL.white], [cut([[0, .95], [.62, -.6], [0, -.28]], .05), "#e9e4d6"], [box(.05, 1.15, .22, .02), COL.orange, 0, .15, -.1]]), k: -.15 - i * .36 }));
-    c.tick((t, dt, busy) => {
-      let open = 0; for (const o of planes) { o.k += dt * (busy ? .17 : .11); if (o.k > -.1 && o.k < .2) open = 1; if (o.k >= 1) { o.k = -.08; o.to = null; } if (o.k < 0) { o.m.visible = false; continue; } if (!o.to) o.to = c.away(); o.m.visible = true; c.glide(o.m, o.to, o.k); }
-      const to = open ? .1 : PI - .06; flap.rotation.x += (to - flap.rotation.x) * Math.min(1, dt * 5);
-    });
-  } },
-
   /* a letter box you walk into: the subscribers queue, climb the ramp and jump in */
   email: { label: "Email list", tall: 2, carry: "letter", set(c) {
     c.add(box(1.3, 1.5, 1.6, .2), COL.orange, 0, .75, -2.1); c.add(box(2.9, 1.5, 3, .12), COL.navy, 0, 2.15, -1.9); c.add(cyl(1.45, 1.45, 3, 36), COL.navy, 0, 2.88, -1.9, PI / 2); c.add(cyl(1.22, 1.22, .1, 36), "#0b1122", 0, 2.88, -.4, PI / 2); c.add(box(2.44, 1.2, .1, .04), "#0b1122", 0, 2.3, -.4); c.add(cyl(1.52, 1.52, .3, 36), COL.moss, 0, 2.88, -3.2, PI / 2); c.block(-1.45, -3.4, 1.45, -.3);
