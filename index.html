@@ -73,6 +73,7 @@
   .top a, .theme { display: flex; align-items: center; min-height: 44px; }
   @media (hover: hover) { .top a { transition: transform .35s var(--out); } .top a:hover { transform: rotate(-3deg) scale(1.06); } .theme svg { transition: transform .35s var(--out); } .theme:hover svg { transform: rotate(14deg) scale(1.1); } }
   .top nav { display: flex; align-items: center; gap: clamp(12px, 5.2vw, 24px); } .top a { white-space: nowrap; }
+  @media (max-width: 379px) { .top .wide { display: none; } .top .wide + * { text-transform: capitalize; } }
   @media (max-width: 359px) { .top { font-size: 19px; } }
   /* the apps, folded under one word. Open, the bar goes over the glasses */
   .top:has(.apps[open]) { z-index: 4; }
@@ -220,7 +221,7 @@
   <div class="top">
     <a class="me" href="/">Jeremy Lasne</a>
     <nav aria-label="Main">
-      <a href="https://openrate.email/">Email guide</a>
+      <a href="https://openrate.email/" aria-label="Email guide"><span class="wide">Email&nbsp;</span><span>guide</span></a>
       <details class="apps">
         <summary>Apps <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <ul>
