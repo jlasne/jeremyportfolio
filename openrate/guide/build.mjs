@@ -89,7 +89,7 @@ ${c.html.join('\n')}
 </div>
 </section>`).join('\n');
 body.includes('{{COUNT}}') || (() => { throw new Error('COUNT is gone'); })();
-const fill = { LOU: scene('automations'), COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body.replaceAll('{{COUNT}}', count), MD: esc(md) };
+const fill = { COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body.replaceAll('{{COUNT}}', count), MD: esc(md) };
 writeFileSync(new URL('../web/index.html', import.meta.url), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('Hole: ' + k); return fill[k]; }));
 writeFileSync(new URL('../web/guide.md', import.meta.url), md);
 console.log(`${chapters.length} chapters, ${count} rules, ${cards} questions, ${md.split(/\s+/).length} words`);

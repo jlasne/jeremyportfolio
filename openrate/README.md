@@ -3,7 +3,7 @@
 Plug your AI into your email list, then talk to it.
 
 - `kit/`: the product. An MCP server with the rules and the memory of the list. See `kit/README.md`.
-- `web/`: what openrate.email serves: the guide as home page, with the waitlist form at the end.
+- `web/`: what openrate.email serves: the guide, on its own.
 - `site/`: the product page, not on openrate.email yet, with the 2 install files built by `cd kit && npm run pack` (`openrate.mcpb`, `openrate.tgz`).
 - `site/app/`: the first mockup, a dashboard. Kept for reference.
 - Waitlist backend: lives in `wellness-api/` (Convex deployment fiery-eel-944), table `waitlist`.
