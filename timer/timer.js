@@ -25,7 +25,7 @@
   }
 
   /* ---- the setup: one hour, the one to stop at. It opens on the quarter that is about 2 hours away ---- */
-  var LOW = 25, HIGH = 600, WANT = 50, end = q(".end"), mine = false;
+  var LOW = 25, HIGH = 600, WANT = 40, end = q(".end"), mine = false;
   function offer() { if (mode === "sleep") return tip(); if (!S && !mine && doc.activeElement !== end) end.value = hour(Math.ceil((Date.now() + 112 * MIN) / (15 * MIN)) * 15 * MIN); }
   function note(t) { q(".note").textContent = t; }
   end.addEventListener("input", function () { mine = true; note(""); if (mode === "sleep") { put("wake", end.value); tip(); } });
