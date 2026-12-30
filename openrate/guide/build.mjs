@@ -1,34 +1,88 @@
-// Builds site/guide/index.html and site/guide/rules.md from rules.src.md.
-// Line format: N. **Rule.** Detail. | Proof. [Source](url)
+// Builds site/guide/index.html (the page) and site/guide/guide.md (the same text, for an AI).
+// course.src.md holds the chapters, rules.src.md the numbered rules, scenes.mjs the drawings, page.html the frame.
 import { readFileSync, writeFileSync } from 'node:fs';
-const at = p => new URL(p, import.meta.url);
-const sections = [];
-for (const line of readFileSync(at('rules.src.md'), 'utf8').split('\n')) {
-  const h = line.match(/^## (.+?): (.+)$/), r = line.match(/^(\d+)\. \*\*(.+?)\*\*\s*(.*)$/);
-  if (h) sections.push({ short: h[1], title: h[2], id: h[1].toLowerCase().replace(/\W+/g, '-'), rules: [] });
-  else if (r) { const [detail, proof] = r[3].split(/\s*\|\s+/); sections.at(-1).rules.push({ n: +r[1], rule: r[2], detail: detail.trim(), proof: proof?.trim() }); }
-  else if (line.trim()) throw new Error('Line not understood: ' + line);
-}
-const all = sections.flatMap(s => s.rules);
-all.forEach((r, i) => { if (r.n !== i + 1) throw new Error(`Rule ${r.n} should be ${i + 1}`); });
+import { scene } from './scenes.mjs';
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+const KEYS = { Start: 'start', List: 'list', Welcome: 'welcome', Writing: 'writing', Rhythm: 'rhythm', Automations: 'automations', 'Quiet readers': 'quiet', Replies: 'replies', Inbox: 'inbox', Numbers: 'numbers', Money: 'money', AI: 'ai', Questions: 'questions', Plan: 'plan' };
 
-const ASK = `You help me run my email list. Follow the ${all.length} rules below.
-Start by asking me 3 things, one at a time: what I send, to how many people, and my last 4 results.
-Then name the 3 rules I break that cost me the most. For each, give the fix and the first step.
-Later, check each email I write against the rules and name the rule numbers it breaks.
-Use only numbers I give you. When one is missing, ask me.`;
-const md = `# ${all.length} rules to make the most of your email list\n\n${ASK}\n\n` + sections.map(s => `## ${s.title}\n\n` + s.rules.map(r => `${r.n}. **${r.rule}**${r.detail ? ' ' + r.detail : ''}${r.proof ? `\n   Proof: ${r.proof}` : ''}`).join('\n')).join('\n\n') + '\n\nBy Jeremy Lasne, openrate.email. Proofs with no link come from 2 newsletters Jeremy runs, November and December 2026.\n';
+// the rules: N. **Rule.** Detail. | Proof. [Source](url)
+const rules = {}; let count = 0, cur;
+for (const line of read('rules.src.md').split('\n')) {
+  const h = line.match(/^## (.+?): /), r = line.match(/^(\d+)\. \*\*(.+?)\*\*\s*(.*)$/);
+  if (h) cur = rules[h[1]] = [];
+  else if (r) { if (+r[1] !== ++count) throw new Error(`Rule ${r[1]} should be ${count}`); const [d, p] = r[3].split(/\s*\|\s+/); cur.push({ n: count, rule: r[2], detail: d.trim(), proof: p?.trim() }); }
+  else if (line.trim()) throw new Error('Rule not understood: ' + line);
+}
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const inl = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>').replace(/`([^`]+)`/g, '<code>$1</code>');
-const nav = sections.map(s => `<a href="#${s.id}"><span>${s.short}</span><i>${s.rules[0].n}-${s.rules.at(-1).n}</i></a>`).join('\n      ');
-const body = sections.map(s => `<section id="${s.id}">
-      <h2>${s.title}</h2>
-      <ol start="${s.rules[0].n}">
-${s.rules.map(r => `        <li id="r${r.n}"><a class="n" href="#r${r.n}" aria-label="Link to rule ${r.n}">${r.n}</a><div><h3>${inl(r.rule)}</h3>${r.detail ? `<p>${inl(r.detail)}</p>` : ''}${r.proof ? `<p class="proof">${inl(r.proof)}</p>` : ''}</div></li>`).join('\n')}
-      </ol>
-    </section>`).join('\n    ');
-const html = readFileSync(at('page.html'), 'utf8').replaceAll('{{COUNT}}', all.length).replace('{{NAV}}', () => nav).replace('{{BODY}}', () => body).replace('{{MD}}', () => esc(md));
-writeFileSync(at('../site/guide/index.html'), html);
-writeFileSync(at('../site/guide/rules.md'), md);
-console.log(`${sections.length} sections, ${all.length} rules`);
+const inl = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+const table = rows => { const [h, ...b] = rows.map(cells);
+  b.forEach(r => { if (r.length !== h.length) throw new Error('Table row: ' + r.join(' | ')); });
+  return [`<table${h[0] === 'Day' && h[2] === 'Time' ? ' class="keep"' : ''}><thead><tr>${h.map(c => `<th scope="col">${inl(c)}</th>`).join('')}</tr></thead><tbody>${b.map(r => `<tr>${r.map((c, i) => i ? `<td data-l="${esc(h[i])}">${inl(c)}</td>` : `<th scope="row">${inl(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`,
+    [`| ${h.join(' | ')} |`, `|${h.map(() => '---').join('|')}|`, ...b.map(r => `| ${r.join(' | ')} |`)].join('\n')]; };
+const ruleList = k => [`<div class="rules"><h3>The rules, ${rules[k][0].n} to ${rules[k].at(-1).n}</h3><ol>${rules[k].map(r => `<li id="r${r.n}"><a class="n" href="#r${r.n}" aria-label="Link to rule ${r.n}">${r.n}</a><div><b>${inl(r.rule)}</b>${r.detail ? ` <span>${inl(r.detail)}</span>` : ''}${r.proof ? `<p>${inl(r.proof)}</p>` : ''}</div></li>`).join('')}</ol></div>`,
+  `### Rules ${rules[k][0].n} to ${rules[k].at(-1).n}\n\n` + rules[k].map(r => `${r.n}. **${r.rule}**${r.detail ? ' ' + r.detail : ''}${r.proof ? `\n   Proof: ${r.proof}` : ''}`).join('\n')];
+
+const ROAD = [['It arrives', '#a9c4b1'], ['They open', '#f3cd8c'], ['They click', '#e98f58'], ['They reply or buy', '#1f2c4a'], ['They stay', '#131312']];
+const WIDGET = {
+  '@road': [`<div class="road" aria-hidden="true">${ROAD.map(([t, c], i) => `<span style="--c:${c};--h:${100 - i * 17}%;--t:${i > 2 ? '#f7f5ef' : '#131312'}">${t}</span>`).join('')}</div>`, ''],
+  '@funnel': [`<form class="fun" id="fun"><div class="fun-in">${[['people', 'People on your list', 50, 10000, 50, 1000], ['arrive', 'Out of 100, how many arrive', 50, 100, 1, 98], ['open', 'Out of 100 that arrive, how many open', 5, 90, 1, 45], ['click', 'Out of 100 who open, how many click', 1, 40, 1, 7], ['buy', 'Out of 100 who click, how many buy', 0, 30, 1, 5], ['price', 'Your price, in $', 5, 300, 1, 49]].map(([k, l, a, b, s, v]) => `<label>${l}<output>${v}</output><input type="range" name="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('')}</div><div class="fun-out"></div><p class="fun-say" aria-live="polite"></p></form>`,
+    'The maths: people x arrive % x open % x click % x buy % x price = money per letter. Example: 1,000 x 98% x 45% x 7% x 5% x $49 = about $76.'],
+  '@life': [`<ol class="life"><li><b>Day 0</b>They sign up. The hello leaves within 5 minutes. Tray: New.</li><li><b>Day 1</b>They open the hello. Tray: Reader.</li><li><b>Weeks 1 to 8</b>They get each newsletter. They open, click and reply.</li><li><b>4 letters missed</b>Silence. 1 letter asks: "Still want this?" Tray: Last chance.</li><li><b>2 days later</b>Still nothing. Tray: Slow lane.</li><li><b>1 click, any day</b>Welcome home. Tray: Reader.</li></ol>`,
+    '1. Day 0: they sign up, the hello leaves within 5 minutes. Tray: New.\n2. Day 1: they open it. Tray: Reader.\n3. Weeks 1 to 8: they get each newsletter.\n4. 4 letters missed: 1 last chance letter. Tray: Last chance.\n5. 2 silent days later: Tray: Slow lane.\n6. 1 click, any day: Tray: Reader.'],
+};
+
+const chapters = []; const lines = read('course.src.md').split('\n'); let cards = 0;
+for (let i = 0; i < lines.length; i++) {
+  const l = lines[i], c = chapters.at(-1), put = (h, m) => { c.html.push(h); c.md.push(m); };
+  const take = re => { const o = []; while (i < lines.length && re.test(lines[i])) o.push(lines[i++]); i--; return o; };
+  let m;
+  if (!l.trim()) continue;
+  if ((m = l.match(/^# (.+?) \| (.+?) \| (\w+)$/))) chapters.push({ short: m[1], title: m[2], color: m[3], key: KEYS[m[1]], id: KEYS[m[1]], html: [], md: [] });
+  else if ((m = l.match(/^## (.+)/))) put(`<h3>${inl(m[1])}</h3>`, `### ${m[1]}`);
+  else if ((m = l.match(/^! (.+)/))) put(`<p class="big">${inl(m[1])}</p>`, `**${m[1]}**`);
+  else if (/^\|/.test(l)) put(...table(take(/^\|/)));
+  else if (/^- /.test(l)) { const x = take(/^- /); put(`<ul>${x.map(s => `<li>${inl(s.slice(2))}</li>`).join('')}</ul>`, x.join('\n')); }
+  else if (/^\d+\. /.test(l)) { const x = take(/^\d+\. /); put(`<ol class="steps">${x.map(s => `<li>${inl(s.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`, x.join('\n')); }
+  else if (/^\+ /.test(l)) { const x = take(/^\+ /); put(`<div class="todo"><h3>Your turn</h3>${x.map(s => `<label><input type="checkbox"><span>${inl(s.slice(2))}</span></label>`).join('')}</div>`, '### Your turn\n\n' + x.map(s => '- [ ] ' + s.slice(2)).join('\n')); }
+  else if ((m = l.match(/^=== (real|letter) \| (.+)/))) { i++; const x = []; while (lines[i] !== '===') x.push(lines[i++]);
+    put(m[1] === 'real' ? `<aside class="real"><h4>${inl(m[2])}</h4>${x.map(s => `<p>${inl(s)}</p>`).join('')}</aside>` : `<figure class="letter"><figcaption>${inl(m[2])}<button type="button" data-copy>Copy</button></figcaption><div>${x.map(s => `<p>${esc(s)}</p>`).join('')}</div></figure>`,
+      m[1] === 'real' ? `> **For real: ${m[2]}**\n` + x.map(s => '> ' + s).join('\n') : `**${m[2]}**\n\n\`\`\`\n${x.join('\n')}\n\`\`\``); }
+  else if (/^Q: /.test(l)) { const x = take(/^[QA]: /), q = []; for (let k = 0; k < x.length; k += 2) q.push([x[k].slice(3), x[k + 1].slice(3)]);
+    put(`<div class="quiz"><h3>Did you get it?</h3>${q.map(([a, b]) => `<details><summary>${inl(a)}</summary><p>${inl(b)}</p></details>`).join('')}</div>`, '### Did you get it?\n\n' + q.map(([a, b]) => `- ${a}\n  Answer: ${b}`).join('\n')); }
+  else if ((m = l.match(/^@rules (.+)/))) put(...ruleList(m[1]));
+  else if (WIDGET[l]) put(...WIDGET[l]);
+  else if (l === '@cards') { i++; const h = [], md = []; let open = false;
+    for (; lines[i] !== '@end'; i++) { const s = lines[i]; if (!s.trim()) continue;
+      if (s.startsWith('## ')) { h.push(`${open ? '</div>' : ''}<h3>${inl(s.slice(3))}</h3><div class="cards">`); md.push(`\n#### ${s.slice(3)}\n`); open = true; }
+      else { const p = s.replace(/^C: /, '').split(' | '); if (p.length !== 5) throw new Error('Card: ' + s); cards++;
+        h.push(`<details><summary><i>${cards}</i>${inl(p[0])}</summary><dl>${['Look at', 'Do', 'Good sign', 'Then'].map((t, k) => `<dt>${t}</dt><dd>${inl(p[k + 1])}.</dd>`).join('')}</dl></details>`);
+        md.push(`Q${cards}. **${p[0]}** Look at: ${p[1]}. Do: ${p[2]}. Good sign: ${p[3]}. Then: ${p[4]}.`); } }
+    put(`<p class="all"><button type="button" id="cards-all">Open all ${cards}</button></p>${h.join('')}</div>`, md.join('\n')); }
+  else if (/^[@=+]/.test(l)) throw new Error('Line not understood: ' + l);
+  else put(`<p>${inl(l)}</p>`, l);
+}
+if (cards !== 48) throw new Error('Cards: ' + cards);
+if (Object.keys(rules).some(k => !lines.includes('@rules ' + k))) throw new Error('A family of rules is not on the page');
+
+const ASK = `You help me run my email list. This is the guide I follow: ${chapters.length} chapters, ${count} numbered rules and ${cards} questions.
+Start by asking me 3 things, one at a time: what I send, to how many people, and my last 4 results.
+Then name the 3 rules I break that cost me the most. For each, give the rule number, the fix and the first step.
+Later, check each email I write against the rules and name the rule numbers it breaks.
+Use only numbers I give you. When one is missing, ask me. Talk to me in small, simple words.
+Lou, the baker, is made up. The boxes marked "For real" are true.`;
+const md = `# How to make the most of your email list\n\n${ASK}\n\n` + chapters.map((c, i) => `## ${i + 1}. ${c.title}\n\n${c.md.filter(Boolean).join('\n\n')}`).join('\n\n') + '\n\nBy Jeremy Lasne, jeremylasne.com. Proofs with no link come from 2 newsletters Jeremy runs, November and December 2026.\n';
+
+const tiles = chapters.map((c, i) => `<a class="tile ${c.color}" href="#${c.id}"><b>${i + 1}. ${c.short}</b><span>${c.title}</span>${scene(c.key)}</a>`).join('\n      ');
+const nav = chapters.map(c => `<a href="#${c.id}">${c.short}</a>`).join('');
+const body = chapters.map((c, i) => `<section id="${c.id}">
+<header class="head ${c.color}"><div><p>Chapter ${i + 1}</p><h2>${c.title}</h2></div>${scene(c.key)}</header>
+<div class="txt">
+${c.html.join('\n')}
+</div>
+</section>`).join('\n');
+const fill = { COUNT: count, CARDS: cards, CHAPTERS: chapters.length, TILES: tiles, NAV: nav, BODY: body, MD: esc(md) };
+writeFileSync(new URL('../site/guide/index.html', import.meta.url), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('Hole: ' + k); return fill[k]; }));
+writeFileSync(new URL('../site/guide/guide.md', import.meta.url), md);
+console.log(`${chapters.length} chapters, ${count} rules, ${cards} questions, ${md.split(/\s+/).length} words`);

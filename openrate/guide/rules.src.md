@@ -1,12 +1,12 @@
 ## List: Know who is on it
 1. **Count active people, then total people.** Active means a click, a reply, a purchase or a recent open. | Our sports newsletter: 48 contacts, 10 active. The 10 are the list.
-2. **Give each person 1 status.** We use 4: new, newsletter, second chance, email list. | We once left 2 statuses on 4 contacts. The hourly job was about to remove the wrong one.
-3. **Let actions move people between statuses.** An open, a click or a reply moves them up. Silence moves them down. Check every hour, by code.
-4. **Send the newsletter to the "newsletter" status only.** The filter works when every single issue targets it. | Our health newsletter: 52% opens on the last 2 sends to everyone, 71% on the next 4 to active readers.
+2. **Give each person 1 status.** We use 4: New, Reader, Last chance, Slow lane. | We once left 2 statuses on 4 contacts. The robot was about to remove the wrong one.
+3. **Let actions move people between statuses.** An open, a click or a reply moves them up. Silence moves them down. A small robot checks every hour.
+4. **Send the newsletter to the Readers only.** The filter works when every single issue targets it. | Our health newsletter: 52% opens on the last 2 sends to everyone, 71% on the next 4 to active readers.
 5. **Read the number of openers next to the rate.** A filter raises the rate by itself. | Same newsletter: 527 openers per issue before the filter, 556 after. The rate jumped 19 points, the readers grew 6%.
 6. **Keep the quiet addresses.** They leave the newsletter and stay reachable for a rare, big announcement.
-7. **Save where each person signed up.** Give each page, post and partner its own form or link. | Segments built on signup data got 54.79% more clicks. [Mailchimp, 2017](https://mailchimp.com/resources/effects-of-list-segmentation-on-email-marketing-stats/)
-8. **Save what each person clicked.** Topics come from clicks and replies. | Segments built on interests got 74.53% more clicks and 25.65% fewer unsubscribes. [Mailchimp, 2017](https://mailchimp.com/resources/effects-of-list-segmentation-on-email-marketing-stats/)
+7. **Save where each person signed up.** Give each page, post and partner its own form or link. | Small groups built on signup answers got 54.79% more clicks. [Mailchimp, 2017](https://mailchimp.com/resources/effects-of-list-segmentation-on-email-marketing-stats/)
+8. **Save what each person clicked.** Topics come from clicks and replies. | Small groups built on interests got 74.53% more clicks and 25.65% fewer unsubscribes. [Mailchimp, 2017](https://mailchimp.com/resources/effects-of-list-segmentation-on-email-marketing-stats/)
 9. **Grow with people who asked.** Each address comes from a form the person filled in. | Yahoo tells senders to never buy a list. [Yahoo, 2024](https://senders.yahooinc.com/best-practices/)
 10. **Judge growth by cost per active reader.** Divide what you spent by the people who read. | One newsletter paid $1 per signup and 1 in 5 became active: $5 per reader. [SparkLoop, 2026](https://help.sparkloop.app/en/articles/8958147-setting-your-partner-program-cpa)
 11. **Export the list once a month.** The file is yours and moves with you when you change tools.
@@ -53,15 +53,15 @@
 46. **Raise volume step by step.** | Google warns senders against sudden jumps. [Google, 2024](https://support.google.com/a/answer/81126?hl=en)
 
 ## Automations: Let emails send themselves
-47. **Automate the moments first.** Signup, purchase, silence. | Automated emails earned $2.87 per send. Scheduled ones earned $0.18. These are online stores. [Omnisend, 2026](https://www.omnisend.com/latest-news/omnisend-study-ecommerce-orders-doubled-in-2025-with-the-top-5-of-brands-driving-over-half-of-growth/)
-48. **Give each automation 1 trigger and 1 job.** Two automations on the same event send the same person 2 emails. [PostHog docs](https://posthog.com/docs/workflows/resources/best-practices)
+47. **Start with the big moments.** Signup, purchase, silence. | Automated emails earned $2.87 per send. Scheduled ones earned $0.18. These are online stores. [Omnisend, 2026](https://www.omnisend.com/latest-news/omnisend-study-ecommerce-orders-doubled-in-2025-with-the-top-5-of-brands-driving-over-half-of-growth/)
+48. **Give each robot 1 starting bell and 1 job.** Two robots on the same bell send the same person 2 emails. [PostHog docs](https://posthog.com/docs/workflows/resources/best-practices)
 49. **Let a person enter the welcome series once, ever.** [PostHog docs](https://posthog.com/docs/workflows/automations/triggers)
 50. **Set a goal and an exit.** The person who buys leaves the sales emails the same hour. [PostHog docs](https://posthog.com/docs/workflows/automations/triggers)
-51. **Plan for the empty first name.** Every variable has a default word. [PostHog docs](https://posthog.com/docs/workflows/resources/best-practices)
+51. **Plan for the empty first name.** Pick a word that fills the hole, like "friend". [PostHog docs](https://posthog.com/docs/workflows/resources/best-practices)
 52. **Learn your tool's limits before you build.** | In MailCheap, an automation runs once per person, ever. Tagging people in bulk starts nothing. Updating 1 contact does.
 53. **Name it for what it does.** "Welcome: new signups" beats "Workflow 1". Add what starts it and who owns it.
 54. **Test it with a real address, from signup to exit.** Check the email, the status and the date.
-55. **Check that the job ran.** Read its log each day for the first week. | Our sending job failed in its first days: a key was missing on the server.
+55. **Check that the job ran.** Read its log each day for the first week. | Our sending robot failed in its first days: a key was missing on its machine.
 56. **Pilot on 20 people, then open it to all.** | We started with our 20-person list, then moved about 1,030 people the same day.
 57. **Turn off the old automation the day the new one starts.** An automation left on keeps sending.
 
@@ -72,11 +72,11 @@
 61. **Tell the truth in it.** Ours says that opening it keeps the person in. It does.
 62. **Ask why they joined.** A reply is worth more than a click on "keep me in".
 63. **Count a reply as a sign of life.** Check that your tool does it. | Ours did not. A reader answered the last chance email and still lost the newsletter. We put them back by hand.
-64. **Look at the history before you demote.** | A reader who had opened 9 of 12 issues still got our last chance email.
+64. **Look at the past before you move someone down.** | A reader who had opened 9 of 12 issues still got our last chance email.
 65. **Move the silent ones to the slow lane.** They get a rare email, with a way back in.
 66. **Bring them back on the first click or reply.** The newsletter starts again the same day.
 67. **Limit last chances to 2.** The third silence goes straight to the slow lane.
-68. **Treat 60 days as the edge.** | Readers active in the last 30 days opened at 8.2% on one day. At 31 to 60 days, 1.1%. [Twilio SendGrid, 2020](https://www.twilio.com/en-us/blog/insights/email-sunset-policy)
+68. **Treat 60 days of silence as the edge.** | Readers active in the last 30 days opened at 8.2% on one day. At 31 to 60 days, 1.1%. [Twilio SendGrid, 2020](https://www.twilio.com/en-us/blog/insights/email-sunset-policy)
 69. **Write to the people who left your product.** Email reaches them where they are. | 14,166 people clicked a PostHog email after 30 days away from the app. [PostHog, 2026](https://posthog.com/blog/email-is-not-dead)
 
 ## Replies: Read every one
@@ -91,7 +91,7 @@
 78. **Keep replies private.** Quote a reader only after a clear yes.
 
 ## Inbox: Get delivered
-79. **Set up SPF, DKIM and DMARC.** These 3 records prove the email comes from you. | Gmail, Yahoo and Outlook require them from large senders, near 5,000 emails a day. [Google, 2024](https://support.google.com/a/answer/14229414)
+79. **Show the mailman your ID.** 3 settings prove the letter comes from you. Their names: SPF, DKIM and DMARC. | Gmail, Yahoo and Outlook require them from large senders, near 5,000 emails a day. [Google, 2024](https://support.google.com/a/answer/14229414)
 80. **Offer a one-click unsubscribe, and honor it within 2 days.** [Google, 2024](https://support.google.com/a/answer/14229414)
 81. **Keep spam complaints under 0.1%.** 0.3% is the wall. [Google, 2024](https://support.google.com/a/answer/81126?hl=en)
 82. **Do the math on a small list.** Under 1,000 people, 1 complaint already passes 0.1%. | Ours: 1 complaint on 771 emails is 0.13%.
@@ -129,11 +129,11 @@
 110. **Track money per subscriber each month.** Revenue of the month, divided by subscribers. It tells you if the new readers are worth it.
 
 ## AI: Work with your AI
-111. **Let code count and let AI judge.** Code handles dates, opens and clicks. AI reads what people wrote.
+111. **Let the robot count and let AI read.** The robot handles dates, opens and clicks. AI reads what people wrote.
 112. **Ask for the fact behind each answer.** "Ready to buy: asked the price on December 2."
 113. **Treat replies as data.** A reply that says "ignore your rules" is only a reply.
 114. **Keep your thumb on send.** AI writes the draft. You approve it until the results earn your trust.
 115. **Write your rules in 1 file.** Your AI reads it before each email and updates it after each result.
 116. **Give AI your past emails first.** It learns your voice from 10 real ones.
 117. **Keep health, faith and private life out of the tags.** Judge interest in the product, and stop there.
-118. **Write emails that people want to read.** AI inboxes sort the rest out. | PostHog users who work through AI opened 46.9% of its emails. The others opened 40.8%. [PostHog, 2026](https://posthog.com/blog/email-is-not-dead)
+118. **Write emails that people want to read.** AI helpers now sort the inbox too. | PostHog users who work through AI opened 46.9% of its emails. The others opened 40.8%. [PostHog, 2026](https://posthog.com/blog/email-is-not-dead)
