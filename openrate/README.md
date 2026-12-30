@@ -6,6 +6,7 @@ Plug your AI into your email list, then talk to it.
 - `site/`: the page, with the 2 install files built by `cd kit && npm run pack` (`openrate.mcpb`, `openrate.tgz`).
 - `site/app/`: the first mockup, a dashboard. Kept for reference.
 - Waitlist backend: lives in `wellness-api/` (Convex deployment fiery-eel-944), table `waitlist`.
+- `guide/`: the email list rules. Edit `rules.src.md`, then run `node guide/build.mjs`. It writes the page and the file for AI in `site/guide/`.
 - `brand/`: white logo, square versions.
 
 ## Deploy the waitlist (Convex, deployment fiery-eel-944)

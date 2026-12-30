@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{COUNT}} rules to make the most of your email list | openrate</title>
+<meta name="description" content="{{COUNT}} email list rules with their numbers and sources. Read them, or copy them all into your AI.">
+<link rel="icon" href="../favicon.png">
+<link rel="alternate" type="text/markdown" href="rules.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Built by openrate/guide/build.mjs: edit rules.src.md or page.html there. -->
+<style>
+:root{ --bg:#000; --text:#f2f2f2; --soft:#a3a3a3; --dim:#8a8a8a; --line:#1f1f1f; --card:#141414 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html{ scroll-behavior:smooth }
+body{ background:var(--bg); color:var(--text); font:16px/1.55 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased }
+a{ color:inherit; text-underline-offset:3px } :focus-visible{ outline:2px solid #fff; outline-offset:3px }
+.top,.hero,.cols,footer{ max-width:940px; margin:0 auto; padding-left:22px; padding-right:22px }
+.top{ display:flex; justify-content:space-between; align-items:center; font-size:15px; padding-top:28px } .top a{ text-decoration:none } .top a:last-child{ color:var(--soft) } .top a:last-child:hover{ color:#fff }
+.brand{ display:flex; gap:9px; align-items:center; font-weight:600 } .brand img{ height:18px }
+h1{ font-size:clamp(34px,7.4vw,60px); line-height:1.05; letter-spacing:-.035em; font-weight:600; margin:clamp(48px,9vh,88px) 0 16px; max-width:13em; text-wrap:balance }
+.lead{ font-size:18px; color:var(--soft); max-width:33em; text-wrap:pretty }
+.give{ display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; margin-top:28px }
+.btn{ min-height:46px; padding:0 20px; background:#fff; color:#000; border:0; font:600 15px Inter,sans-serif; cursor:pointer; border-radius:12px } .btn:hover{ background:#dcdcdc }
+.give a{ color:var(--soft); font-size:15px; padding:10px 0 } .give a:hover{ color:#fff }
+.cols{ display:grid; grid-template-columns:172px minmax(0,1fr); gap:56px; margin-top:72px; align-items:start }
+nav{ position:sticky; top:24px; display:grid; gap:2px; margin-left:-12px }
+nav a{ display:flex; justify-content:space-between; gap:12px; padding:7px 12px; border-radius:10px; text-decoration:none; color:var(--soft); font-size:15px } nav a:hover{ color:#fff } nav a[aria-current]{ color:#fff; background:var(--card) }
+nav i{ font-style:normal; font-size:13px; color:var(--dim); font-variant-numeric:tabular-nums }
+section{ scroll-margin-top:24px } section + section{ margin-top:80px }
+h2{ font-size:28px; line-height:1.2; font-weight:600; letter-spacing:-.025em; margin-bottom:12px; text-wrap:balance }
+ol{ list-style:none } li{ display:grid; grid-template-columns:44px minmax(0,1fr); padding:18px 0; border-top:1px solid var(--line); scroll-margin-top:24px }
+.n{ color:var(--dim); text-decoration:none; font-variant-numeric:tabular-nums; line-height:1.5 } .n:hover{ color:#fff } li:target .n{ color:#fff }
+h3{ font-size:17px; line-height:1.45; font-weight:600 } li p{ color:var(--soft); margin-top:3px; text-wrap:pretty }
+.proof{ font-size:14.5px; color:var(--dim)!important; margin-top:8px!important; padding-left:12px; border-left:2px solid #333 } .proof a:hover, li p a:hover{ color:#fff } code{ font-size:.9em; color:var(--text) }
+footer{ margin-top:88px; padding-bottom:72px; color:var(--dim); font-size:14px } footer p + p{ margin-top:6px }
+@media (max-width:760px){
+  .cols{ display:block; margin-top:48px }
+  nav{ top:0; z-index:2; display:flex; gap:4px; overflow-x:auto; margin:0 -22px 36px; padding:8px 14px; background:#000; border-bottom:1px solid var(--line); scrollbar-width:none } nav::-webkit-scrollbar{ display:none }
+  nav a{ flex:none; min-height:44px; align-items:center } nav i{ display:none }
+  section, li{ scroll-margin-top:76px } li{ grid-template-columns:36px minmax(0,1fr) }
+}
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../"><img src="../logo.png" alt=""><span>openrate</span></a><a href="../">Plug in your AI</a></header>
+<main>
+  <div class="hero">
+    <h1>{{COUNT}} rules to make the most of your email list.</h1>
+    <p class="lead">From 2 newsletters we run and public numbers with their sources. Read them, or give them all to your AI.</p>
+    <div class="give"><button class="btn" id="copy" type="button">Copy all for your AI</button><a href="rules.md" download="email-list-rules.md">Download the file</a></div>
+  </div>
+  <div class="cols">
+    <nav aria-label="Sections">
+      {{NAV}}
+    </nav>
+    <div>
+    {{BODY}}
+    </div>
+  </div>
+</main>
+<footer><p>Proofs with no link come from the 2 newsletters we run, November and December 2026.</p><p>Made by <a href="https://www.jeremylasne.com">Jeremy Lasne</a>.</p></footer>
+<textarea id="md" hidden readonly>{{MD}}</textarea>
+<script>
+const btn = document.querySelector('#copy'), md = document.querySelector('#md');
+btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(md.value); btn.textContent = 'Copied. Paste it in your AI'; }
+  catch { btn.textContent = 'Use the file instead'; }
+  setTimeout(() => { btn.textContent = 'Copy all for your AI'; }, 2400);
+};
+// the shortcut of the section on screen lights up
+const links = [...document.querySelectorAll('nav a')], nav = document.querySelector('nav'), secs = links.map(a => document.querySelector(a.hash));
+let now;
+const mark = () => {
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let i = secs.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * .3); if (end) i = secs.length - 1; if (i === now) return; now = i;
+  links.forEach((a, k) => k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  if (i >= 0 && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: links[i].offsetLeft - 14, behavior: 'smooth' });
+};
+addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+</script>
+</body>
+</html>
