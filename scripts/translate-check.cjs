@@ -5,7 +5,7 @@
      node scripts/translate-check.cjs /games/    one page
    Needs Playwright. Answers "ok" per page, and exits with 1 if something breaks. */
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
-const PAGES = process.argv.length > 2 ? process.argv.slice(2) : ["/", "/about/", "/timer/", "/games/", "/games/#sudoku", "/games/#naval-battle", "/workout/", "/workout/v2/", "/projects/", "/wellness/", "/wellness/details/", "/knowledge/home.html", "/knowledge/about.html"];
+const PAGES = process.argv.length > 2 ? process.argv.slice(2) : ["/", "/about/", "/timer/", "/games/", "/games/#sudoku", "/games/#naval-battle", "/games/#thin-ice", "/games/#sprouts", "/games/#ghosts", "/workout/", "/workout/v2/", "/projects/", "/wellness/", "/wellness/details/", "/knowledge/home.html", "/knowledge/about.html"];
 const SIZES = [[320, 640], [390, 844], [768, 1024], [1100, 800], [1440, 900], [844, 390]], TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".json": "application/json" };
 function inPage() {
 /* acts like Chrome's page translation: every text goes in two <font>, longer, and new texts follow */

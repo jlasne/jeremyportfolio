@@ -1,9 +1,9 @@
-/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js.
+/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, three more games for two in duo.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", N = "#1f2c4a";
-  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
+  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle", "thin-ice": "Thin ice", sprouts: "Sprouts", ghosts: "Ghosts" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null, ghosts = [], swipe = null;
 
@@ -160,12 +160,7 @@
     },
 
     "naval-battle": function (s) {
-      var place = s.phase === "place", cover = place && s.cover;
-      root.classList.toggle("covered", cover); el.cover.hidden = !cover;
-      if (cover) {
-        put("cover", guy(s.placing) + "<p>" + NAMES[s.placing] + " hides 5 ships</p><p>" + NAMES[1 - s.placing] + ", look away.</p>" + button("open", "I am " + NAMES[s.placing], "go"));
-        put("board", ""); put("tools", ""); put("players", ""); put("say", ""); return;
-      }
+      var place = s.phase === "place"; if (cover(place && s.cover, s.placing, NAMES[s.placing] + " hides 5 ships", NAMES[1 - s.placing] + ", look away.")) return;
       if (place) {
         players(s, s.placing, function (p) { return p === s.placing ? "Hides the ships" : p === s.first ? "Ready" : "Looks away"; });
         say(NAMES[s.placing] + ", hide your ships", "Drag a ship to move it. Tap it to turn it.");
@@ -183,6 +178,15 @@
       again(s, !!l, '<div class="mine"><p>' + (s.over ? "The sea of " : "Shots at ") + NAMES[1 - target] + "</p>" + sea(s, 1 - target, "small") + "</div>");
     }
   };
+  /* the screen that hides a secret from the other player */
+  function cover(on, p, big, small) {
+    root.classList.toggle("covered", on); el.cover.hidden = !on; if (!on) return false;
+    put("cover", guy(p) + "<p>" + big + "</p><p>" + small + "</p>" + button("open", "I am " + NAMES[p], "go")); ["board", "tools", "players", "say"].forEach(function (n) { put(n, ""); }); return true;
+  }
+  var KIT = { el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save,
+    id: function () { return id; }, state: function () { return mem.on[id]; }, fresh: function () { fresh(); }, render: function () { render(); }, moved: function () { moved(); }, mid: function (n) { return mid(n); }, box: function (k) { return box(k); },
+    blocked: function () { return !!air; }, wait: function (f, ms) { air = setTimeout(function () { air = 0; f(); }, ms); } }, DUO = window.Duo(KIT);
+  Object.keys(DUO).forEach(function (n) { draw[n] = DUO[n].draw; });
   function pips(s, p) { var down = R.sunk(s, p); return s.ships[p].map(function (o) { return '<u class="' + (down.indexOf(o) >= 0 ? "down" : "") + '" style="--n:' + o.n + ";--c:" + COL[p] + '"></u>'; }).join(""); }
   function spot(o) { return "--x:" + o.x + ";--y:" + o.y + ";--w:" + (o.v ? 1 : o.n) + ";--h:" + (o.v ? o.n : 1); }
   /* the five ships, seen from above, bow to the right, 100 for each square. Each has its own hull and deck; all wear the glasses of their player */
@@ -249,7 +253,7 @@
   /* ---- a game starts, goes on, ends ---- */
   function fresh() {
     var f = mem.first[id] || 0; sel = -1; col = 3; ghosts = []; clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0;
-    mem.on[id] = id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "minesweeper" ? R.mines(SLEEPERS[mem.depth]) : id === "2048" ? R.twos(mem.on[id] && mem.on[id].n) : id === "power-of-4" ? R.four(f) : R.naval(f);
+    mem.on[id] = DUO[id] ? DUO[id].fresh(f) : id === "sudoku" ? R.sudoku(BLANKS[mem.level], true) : id === "minesweeper" ? R.mines(SLEEPERS[mem.depth]) : id === "2048" ? R.twos(mem.on[id] && mem.on[id].n) : id === "power-of-4" ? R.four(f) : R.naval(f);
     if (id === "sudoku") mem.on[id].level = mem.level; if (id === "minesweeper") { mem.on[id].level = mem.depth; flags = false; } save();
   }
   function render() { if (id) draw[id](mem.on[id]); }
@@ -360,7 +364,8 @@
       if (id === "2048" && s.last !== null && !FX.still) { clearTimeout(sure); el.board.querySelectorAll(".bud").forEach(function (d) { FX.move(d, [{ transform: "none" }, { transform: "translateY(-12%) rotate(" + (Math.random() * 16 - 8) + "deg)", offset: .25 }, { transform: "translateY(460%) rotate(" + (Math.random() * 120 - 60) + "deg)" }], 520, { easing: "cubic-bezier(.5, 0, .9, .6)", delay: Math.random() * 110, fill: "forwards" }); }); air = setTimeout(go, 600); return; }
       return go();
     }
-    if (id === "2048") {
+    if (DUO[id]) DUO[id].press(k, s, n);
+    else if (id === "2048") {
       if (k === "more" && R.more(s)) { if (s.over) moved(); else { save(); render(); } }
     } else if (id === "sudoku") {
       if (k[0] === "l") { mem.level = k.slice(1); if (!s.over) fresh(); save(); render(); if (!s.over) deal(); return; }
@@ -450,11 +455,21 @@
   }
   el.board.addEventListener("pointerup", letGo); el.board.addEventListener("pointercancel", letGo);
 
+  /* ---- the rules, behind the "?". It hops until the rules of this game have been read once ---- */
+  var help = q(".help"), ask = q(".ask"), RULES = null;
+  ask.addEventListener("click", function () {
+    if (!RULES) { KIT.disc = disc; KIT.hull = hull; KIT.bud = bud; KIT.FLAG = FLAG; RULES = window.Help(KIT); }
+    help.innerHTML = '<div><h2>' + TITLE[id] + "</h2><ul>" + RULES[id].map(function (r) { return "<li>" + r[0] + "<p>" + r[1] + "</p></li>"; }).join("") + '</ul><div class="keys">' + button("ok", "Got it", "go") + "</div></div>";
+    help.showModal(); help.scrollTop = 0; mem.read = mem.read || {}; mem.read[id] = 1; save(); ask.classList.remove("new");
+  });
+  help.addEventListener("click", function (e) { if (e.target === help || e.target.closest("button")) help.close(); });
+
   /* ---- the keyboard ---- */
   addEventListener("keydown", function (e) {
-    if (!id || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!id || help.open || e.metaKey || e.ctrlKey || e.altKey) return;
     var go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = mem.on[id], f = document.activeElement, k = (f && f.getAttribute("data-k")) || "", n = +k.slice(1);
-    if (id === "2048") {
+    if (DUO[id]) { if (go && k) { e.preventDefault(); DUO[id].go(go, k, n); } }
+    else if (id === "2048") {
       var way = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3 }[e.key]; if (way === undefined) return; e.preventDefault(); push(way);
     } else if (id === "sudoku" && !s.over) {
       if (/^[1-9]$/.test(e.key)) return press("n" + e.key);
@@ -479,11 +494,11 @@
     up = true;
   }
   function show(next) {
-    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null; lift(); press1 = null; flags = false; ghosts = []; swipe = null;
-    id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = !id; el.cover.hidden = true; root.classList.remove("covered");
+    clearTimeout(busy); clearTimeout(air); clearTimeout(sure); busy = air = sure = 0; sel = -1; drag = null; lift(); press1 = null; flags = false; ghosts = []; swipe = null; Object.keys(DUO).forEach(function (n) { if (DUO[n].stop) DUO[n].stop(); });
+    id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = ask.hidden = !id; if (help.open) help.close(); ask.classList.toggle("new", !(mem.read && mem.read[id])); el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
-    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (id === "naval-battle" && s.phase === "place") s.cover = true; /* a reload never shows the ships */
+    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (s.phase === "place") s.cover = true; /* a reload never shows the ships, or the ghosts */
     render();
   }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });

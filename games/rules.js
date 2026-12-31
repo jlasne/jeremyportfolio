@@ -171,5 +171,129 @@
   /* after 2048 the game can go on */
   function more(s) { if (!s.hold) return false; s.hold = false; s.over = stuck(s); return true; }
 
-  out.Rules = { twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+
+  /* ---- thin ice: 7 by 7. On each turn a player moves one step, in any of the 8 ways, then breaks one square of ice.
+     The first who cannot move falls in ---- */
+  function thin(first) { return { ice: range(49).map(function () { return 1; }), at: [45, 3], turn: first, step: "move", last: null, over: false }; }
+  function steps(s, p) { var a = s.at[p]; return range(49).filter(function (c) { return s.ice[c] && c !== s.at[0] && c !== s.at[1] && Math.abs(c % 7 - a % 7) < 2 && Math.abs(Math.floor(c / 7) - Math.floor(a / 7)) < 2; }); }
+  function step(s, c) { if (s.over || s.step !== "move" || steps(s, s.turn).indexOf(c) < 0) return false; s.last = { who: s.turn, from: s.at[s.turn], to: c, hole: -1 }; s.at[s.turn] = c; s.step = "break"; return true; }
+  function smash(s, c) {
+    if (s.over || s.step !== "break" || !s.ice[c] || c === s.at[0] || c === s.at[1]) return false;
+    s.ice[c] = 0; s.last.hole = c; s.step = "move"; if (steps(s, 1 - s.turn).length) s.turn = 1 - s.turn; else s.over = true; /* the turn stays with the winner */
+    return true;
+  }
+
+  /* ---- ghosts: 6 by 6. 8 ghosts each, 4 kind and 4 mean, and only their owner knows which. Orange starts at the bottom.
+     A player wins when a kind ghost of theirs leaves by a far corner, when they have caught the 4 kind ones of the other, or when the other has caught their 4 mean ones.
+     c: the square, or -1 once caught, -2 once out ---- */
+  var DOORS = [[0, 5], [30, 35]], HOME = [[25, 26, 27, 28, 31, 32, 33, 34], [1, 2, 3, 4, 7, 8, 9, 10]];
+  function hidden() { return shuffle([1, 1, 1, 1, 0, 0, 0, 0]); }
+  function haunt(first) { var g = []; [0, 1].forEach(function (p) { var k = hidden(); HOME[p].forEach(function (c, i) { g.push({ p: p, k: k[i], c: c }); }); }); return { phase: "place", placing: first, cover: true, first: first, g: g, turn: first, last: null, over: false, why: "" }; }
+  function on(s, c) { return s.g.findIndex(function (o) { return o.c === c; }); }
+  function floats(s, i) { var o = s.g[i]; return range(36).filter(function (c) { var n = on(s, c); return Math.abs(c % 6 - o.c % 6) + Math.abs(Math.floor(c / 6) - Math.floor(o.c / 6)) === 1 && (n < 0 || s.g[n].p !== o.p); }); }
+  function caught(s, p, k) { return s.g.filter(function (o) { return o.p === p && o.k === k && o.c === -1; }).length; }
+  function drift(s, i, c) {
+    var o = s.g[i]; if (s.over || s.phase !== "play" || !o || o.p !== s.turn || o.c < 0 || floats(s, i).indexOf(c) < 0) return false;
+    var n = on(s, c), who = s.turn; if (n >= 0) s.g[n].c = -1; s.last = { who: who, i: i, from: o.c, to: c, prey: n }; o.c = c;
+    if (caught(s, 1 - who, 1) === 4) { s.over = true; s.why = "kind"; } else if (caught(s, 1 - who, 0) === 4) { s.over = true; s.why = "mean"; s.turn = 1 - who; } else s.turn = 1 - who;
+    return true;
+  }
+  function atDoor(s, i) { var o = s.g[i]; return !!o && DOORS[o.p].indexOf(o.c) >= 0; }
+  function leave(s, i) { var o = s.g[i]; if (s.over || !atDoor(s, i) || o.p !== s.turn || !o.k) return false; s.last = { who: s.turn, i: i, from: o.c, to: -2, prey: -1 }; o.c = -2; s.over = true; s.why = "out"; return true; }
+
+  /* ---- sprouts: on a sheet of 1000 by 1000. A line joins two dots, or a dot to itself, and touches nothing. A dot takes 3 lines, and each line
+     gets a new dot. The last who can draw wins. DISC: around a dot its lines are straight, so there is always a way out between two of them ---- */
+  var DISC = 36, GAP = 8, SIDE = 100;
+  function far(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function place(d) { return [d.x, d.y]; }
+  /* the same line with a point each 6 or less */
+  function even(pts) {
+    var out = [pts[0]];
+    for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], d = far(a, b), n = Math.ceil(d / 6); for (var k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+    return out;
+  }
+  function soft(pts, times) { for (; times > 0; times--) pts = pts.map(function (p, i) { var a = pts[i - 1], b = pts[i + 1]; return a && b ? [(a[0] + p[0] * 2 + b[0]) / 4, (a[1] + p[1] * 2 + b[1]) / 4] : p; }); return pts; }
+  /* a line that crosses itself loses the loop */
+  function plain(pts) {
+    function side(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+    for (var i = 0; i < pts.length - 3; i++) for (var j = pts.length - 2; j > i + 1; j--) { var a = pts[i], b = pts[i + 1], c = pts[j], d = pts[j + 1]; if (Math.abs(a[0] - c[0]) < 13 && Math.abs(a[1] - c[1]) < 13 && side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) { pts = pts.slice(0, i + 1).concat(pts.slice(j + 1)); break; } }
+    return pts;
+  }
+  function touches(s, p, gap) { return s.lines.some(function (l) { return l.pts.some(function (o) { return Math.abs(o[0] - p[0]) < gap && Math.abs(o[1] - p[1]) < gap && far(o, p) < gap; }); }); }
+  function lives(s, a, b) { return a === b ? s.dots[a].n < 2 : s.dots[a].n < 3 && s.dots[b].n < 3; }
+  /* room for a new dot at p, a point of the line own */
+  function room(s, p, own, i, slack) {
+    if (Math.min(p[0], p[1], 1000 - p[0], 1000 - p[1]) < DISC + 4) return false;
+    return s.dots.every(function (d) { return far(place(d), p) > DISC * 2 + slack; }) && !touches(s, p, DISC + slack) && !(own && own.some(function (o, j) { return Math.abs(j - i) > 14 && far(o, p) < DISC; }));
+  }
+  /* what a hand has drawn from a to b becomes a clean line, or says what is wrong: "full", "short", "touch" or "room" */
+  function trace(s, a, b, raw) {
+    if (!lives(s, a, b)) return { why: "full" };
+    var A = place(s.dots[a]), B = place(s.dots[b]), pts = plain(even(soft(even([A].concat(raw, [B]).map(function (p) { return [Math.max(14, Math.min(986, p[0])), Math.max(14, Math.min(986, p[1]))]; })), 4))), i = 0, j, k;
+    if (a === b) { while (i < pts.length && far(pts[i], A) < DISC) i++; j = i; while (j < pts.length && far(pts[j], A) < DISC * 2.2) j++; while (j < pts.length && far(pts[j], A) >= DISC) j++; if (j >= pts.length) return { why: "short" }; }
+    else { pts.forEach(function (p, n) { if (far(p, A) < DISC) i = n + 1; }); j = i; while (j < pts.length && far(pts[j], B) >= DISC) j++; }
+    var mid = pts.slice(i, j); if (mid.length < 4) return { why: "short" };
+    for (k = 0; k < mid.length; k++) { if (touches(s, mid[k], GAP) || s.dots.some(function (d, n) { return n !== a && n !== b && far(place(d), mid[k]) < DISC + 8; })) return { why: "touch", at: mid[k] }; }
+    pts = even([A].concat(mid, [B])); var best = -1, half = pts.length / 2;
+    pts.forEach(function (p, n) { if ((best < 0 || Math.abs(n - half) < Math.abs(best - half)) && far(p, A) > DISC * 2 && far(p, B) > DISC * 2 && room(s, p, pts, n, 1)) best = n; });
+    if (best < 0) return { why: "room" };
+    /* straight through the new dot too */
+    var m = pts[best]; for (i = best; i && far(pts[i], m) < DISC; i--); for (j = best; j < pts.length - 1 && far(pts[j], m) < DISC; j++);
+    var head = even(pts.slice(0, i + 1).concat([m])), tail = even([m].concat(pts.slice(j))); return { pts: head.concat(tail.slice(1)), at: head.length - 1 };
+  }
+  /* the free squares of the sheet, 10 by 10 each, for a line from a to b */
+  function sheet(s, a, b, more) {
+    var free = range(SIDE * SIDE).map(function (c) { var x = c % SIDE, y = Math.floor(c / SIDE); return x > 1 && y > 1 && x < SIDE - 2 && y < SIDE - 2 ? 1 : 0; });
+    function block(p, r) { for (var y = Math.max(0, Math.floor((p[1] - r) / 10)); y <= Math.min(SIDE - 1, (p[1] + r) / 10); y++) for (var x = Math.max(0, Math.floor((p[0] - r) / 10)); x <= Math.min(SIDE - 1, (p[0] + r) / 10); x++) if (Math.hypot(x * 10 + 5 - p[0], y * 10 + 5 - p[1]) < r) free[y * SIDE + x] = 0; }
+    s.lines.forEach(function (l) { l.pts.forEach(function (p) { block(p, GAP + 5); }); }); if (more) more.forEach(function (p) { block(p, GAP + 5); });
+    s.dots.forEach(function (d, n) { block(place(d), n === a || n === b ? DISC + 1 : DISC + 13); });
+    return free;
+  }
+  function spot(c) { return [c % SIDE * 10 + 5, Math.floor(c / SIDE) * 10 + 5]; }
+  /* how far each free square is from a line, a dot or the edge, up to 9 */
+  function width(free) {
+    var w = free.map(function (f) { return f ? 9 : 0; }), c;
+    for (c = 0; c < w.length; c++) if (w[c]) w[c] = Math.min(w[c], w[c - 1] + 1, w[c - SIDE] + 1, w[c - SIDE - 1] + 1, w[c - SIDE + 1] + 1);
+    for (c = w.length - 1; c >= 0; c--) if (w[c]) w[c] = Math.min(w[c], w[c + 1] + 1, w[c + SIDE] + 1, w[c + SIDE + 1] + 1, w[c + SIDE - 1] + 1);
+    return w;
+  }
+  /* the shortest way from a point to every free square it can reach. A narrow place costs more, so the line stays in the middle */
+  function flood(free, from) {
+    var dist = {}, back = {}, all = [], wide = width(free), queue = [], at = 0, done = {};
+    function add(c, d) { d = Math.round(d); (queue[d] = queue[d] || []).push(c); }
+    free.forEach(function (f, c) { if (f && far(spot(c), from) < DISC + 17) { dist[c] = 0; add(c, 0); } });
+    for (; at < queue.length; at++) for (var i = 0, q = queue[at] || []; i < q.length; i++) {
+      var c = q[i], x = c % SIDE; if (done[c]) continue; done[c] = 1; all.push(c);
+      [-1, 1, -SIDE, SIDE, -SIDE - 1, -SIDE + 1, SIDE - 1, SIDE + 1].forEach(function (d, k) { var e = c + d, v; if (!free[e] || Math.abs(e % SIDE - x) > 1) return; v = dist[c] + Math.round((k > 3 ? 14 : 10) * (1 + 6 / wide[e] - 6 / 9)); if (dist[e] === undefined || v < dist[e]) { dist[e] = v; back[e] = c; add(e, v); } });
+    }
+    return { dist: dist, back: back, all: all, wide: wide };
+  }
+  function walk(f, c) { var out = []; while (c !== undefined) { out.push(spot(c)); c = f.back[c]; } return out; }
+  /* finds a line from a to b by itself: first a place for the new dot, then a way to it from each side. null: there is none */
+  function route(s, a, b) {
+    if (!lives(s, a, b)) return null;
+    var A = place(s.dots[a]), B = place(s.dots[b]), free = sheet(s, a, b), fa = flood(free, A), fb = a === b ? fa : flood(free, B), tries = 0, bad = [];
+    function price(c) { return Math.max(fa.dist[c], fb.dist[c]) * 2 + 900 / fa.wide[c] + (a === b ? Math.abs(far(spot(c), A) - 170) * 9 : 0); } /* a loop is wide enough to be seen */
+    var spots = fa.all.filter(function (c) { return fb.dist[c] !== undefined; }).sort(function (x, y) { return price(x) - price(y); });
+    for (var i = 0; i < spots.length && tries < 14; i++) {
+      var m = spot(spots[i]); if (bad.some(function (o) { return far(o, m) < 45; }) || !room(s, m, null, 0, 3)) continue; tries++; bad.push(m);
+      var one = walk(fa, spots[i]).reverse(), g = flood(sheet(s, a, b, even([A].concat(one)).filter(function (p) { return far(p, m) > 22 && far(p, A) > DISC - 8; })), B), end = null;
+      g.all.forEach(function (c) { var d = far(spot(c), m); if (d < 40 && d > 22 && (end === null || g.dist[c] < g.dist[end])) { var p = spot(c), q = one[Math.max(0, one.length - 4)]; if ((p[0] - m[0]) * (q[0] - m[0]) + (p[1] - m[1]) * (q[1] - m[1]) < d * far(q, m) * .4) end = c; } });
+      if (end === null) continue;
+      var raw = one.concat(walk(g, end)); for (var t = 0; t < 3; t++) { var r = trace(s, a, b, soft(even(raw), [30, 8, 0][t])); if (r.pts) return r; }
+    }
+    return null;
+  }
+  function anyLine(s) { for (var a = 0; a < s.dots.length; a++) for (var b = a; b < s.dots.length; b++) if (route(s, a, b)) return [a, b]; return null; }
+  function sprouts(first, n) {
+    var turn = Math.random() * 6.28; return { dots: range(n).map(function (i) { var a = turn + i * 6.283 / n, r = 270 + Math.random() * 60; return { x: Math.round(500 + Math.cos(a) * r), y: Math.round(500 + Math.sin(a) * r), n: 0, p: -1 }; }), lines: [], turn: first, last: null, over: false };
+  }
+  /* r: what trace or route found */
+  function grow(s, a, b, r) {
+    if (s.over || !r || !r.pts) return false; var m = r.pts[r.at], x = Math.round(m[0]), y = Math.round(m[1]);
+    s.lines.push({ p: s.turn, a: a, b: b, at: r.at, pts: r.pts.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }) });
+    s.dots[a].n++; s.dots[b].n++; s.dots.push({ x: x, y: y, n: 2, p: s.turn }); s.last = s.dots.length - 1; if (anyLine(s)) s.turn = 1 - s.turn; else s.over = true; return true;
+  }
+
+  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, DOORS: DOORS, HOME: HOME, hidden: hidden, haunt: haunt, on: on, floats: floats, caught: caught, drift: drift, atDoor: atDoor, leave: leave, DISC: DISC, sprouts: sprouts, lives: lives, trace: trace, route: route, grow: grow, touches: touches, anyLine: anyLine, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);
