@@ -183,23 +183,70 @@
     return true;
   }
 
-  /* ---- ghosts: 6 by 6. 8 ghosts each, 4 kind and 4 mean, and only their owner knows which. Orange starts at the bottom.
-     A player wins when a kind ghost of theirs leaves by a far corner, when they have caught the 4 kind ones of the other, or when the other has caught their 4 mean ones.
-     c: the square, or -1 once caught, -2 once out ---- */
-  var DOORS = [[0, 5], [30, 35]], HOME = [[25, 26, 27, 28, 31, 32, 33, 34], [1, 2, 3, 4, 7, 8, 9, 10]];
-  function hidden() { return shuffle([1, 1, 1, 1, 0, 0, 0, 0]); }
-  function haunt(first) { var g = []; [0, 1].forEach(function (p) { var k = hidden(); HOME[p].forEach(function (c, i) { g.push({ p: p, k: k[i], c: c }); }); }); return { phase: "place", placing: first, cover: true, first: first, g: g, turn: first, last: null, over: false, why: "" }; }
-  function on(s, c) { return s.g.findIndex(function (o) { return o.c === c; }); }
-  function floats(s, i) { var o = s.g[i]; return range(36).filter(function (c) { var n = on(s, c); return Math.abs(c % 6 - o.c % 6) + Math.abs(Math.floor(c / 6) - Math.floor(o.c / 6)) === 1 && (n < 0 || s.g[n].p !== o.p); }); }
-  function caught(s, p, k) { return s.g.filter(function (o) { return o.p === p && o.k === k && o.c === -1; }).length; }
-  function drift(s, i, c) {
-    var o = s.g[i]; if (s.over || s.phase !== "play" || !o || o.p !== s.turn || o.c < 0 || floats(s, i).indexOf(c) < 0) return false;
-    var n = on(s, c), who = s.turn; if (n >= 0) s.g[n].c = -1; s.last = { who: who, i: i, from: o.c, to: c, prey: n }; o.c = c;
-    if (caught(s, 1 - who, 1) === 4) { s.over = true; s.why = "kind"; } else if (caught(s, 1 - who, 0) === 4) { s.over = true; s.why = "mean"; s.turn = 1 - who; } else s.turn = 1 - who;
-    return true;
+  /* ---- the bridge: two players, one team. A river of 6 columns and 7 rows, a bank on each side, and 6 friends to bring from the left to the right.
+     One turn each, a player lays one piece of their own. As soon as wood and rocks link the banks, the friends walk. Wood holds 2 of them, a rock holds all of them,
+     and nothing can lie on a whirlpool. wood[c]: { p: who laid it, i: the piece, h: how many it can still hold } ---- */
+  var WIDE = 6, TALL = 7, CREW = 6, SHAPES = { i2: [[0, 0], [1, 0]], i3: [[0, 0], [1, 0], [2, 0]], i4: [[0, 0], [1, 0], [2, 0], [3, 0]], v3: [[0, 0], [1, 0], [1, 1]], l4: [[0, 0], [1, 0], [2, 0], [2, 1]], z4: [[0, 0], [1, 0], [1, 1], [2, 1]] };
+  var BAGS = [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]];
+  /* a piece after r quarter turns, from its top left corner */
+  function spun(k, r) { var a = SHAPES[k].map(function (p) { return p.slice(); }), x, y; for (; r > 0; r--) a = a.map(function (p) { return [-p[1], p[0]]; }); x = Math.min.apply(0, a.map(function (p) { return p[0]; })); y = Math.min.apply(0, a.map(function (p) { return p[1]; })); return a.map(function (p) { return [p[0] - x, p[1] - y]; }); }
+  /* the squares it takes when its middle is on c, moved inside the river if it sticks out */
+  function under(k, r, c) {
+    var a = spun(k, r), w = Math.max.apply(0, a.map(function (p) { return p[0]; })), h = Math.max.apply(0, a.map(function (p) { return p[1]; })), x = Math.max(0, Math.min(WIDE - 1 - w, c % WIDE - Math.floor(w / 2))), y = Math.max(0, Math.min(TALL - 1 - h, Math.floor(c / WIDE) - Math.floor(h / 2)));
+    return a.map(function (p) { return (y + p[1]) * WIDE + x + p[0]; });
   }
-  function atDoor(s, i) { var o = s.g[i]; return !!o && DOORS[o.p].indexOf(o.c) >= 0; }
-  function leave(s, i) { var o = s.g[i]; if (s.over || !atDoor(s, i) || o.p !== s.turn || !o.k) return false; s.last = { who: s.turn, i: i, from: o.c, to: -2, prey: -1 }; o.c = -2; s.over = true; s.why = "out"; return true; }
+  function dry(s, c) { return !s.wood[c] && s.rock.indexOf(c) < 0 && s.whirl.indexOf(c) < 0; }
+  function lies(s, at) { return at.every(function (c) { return dry(s, c); }); }
+  /* the way over that uses the least wood. need: count the empty squares still to fill instead. Returns { cost, path } or null */
+  function way(s, need) {
+    var cost = [], back = [], done = [], best = -1, c, i;
+    function price(c) { return s.rock.indexOf(c) >= 0 ? 0 : s.wood[c] ? need ? .01 : 10 + s.wood[c].h : need && dry(s, c) ? 1 : Infinity; }
+    for (c = 0; c < WIDE * TALL; c++) { cost[c] = c % WIDE ? Infinity : price(c); back[c] = -1; }
+    for (;;) {
+      for (i = -1, c = 0; c < cost.length; c++) if (!done[c] && cost[c] < Infinity && (i < 0 || cost[c] < cost[i])) i = c;
+      if (i < 0) return null; done[i] = 1; if (i % WIDE === WIDE - 1) { best = i; break; }
+      [i - WIDE, i + WIDE, i % WIDE ? i - 1 : -1, i + 1].forEach(function (d) { if (d < 0 || d >= cost.length || done[d]) return; var v = cost[i] + price(d) + .001; if (v < cost[d]) { cost[d] = v; back[d] = i; } });
+    }
+    for (var path = [], n = best; n >= 0; n = back[n]) path.unshift(n);
+    return { cost: cost[best], path: path };
+  }
+  /* one friend walks over. The wood under them wears, and sinks at the second one */
+  function walkOver(s) { var w = s.saved < CREW && way(s); if (!w) return null; w.path.forEach(function (c) { if (s.wood[c] && !--s.wood[c].h) s.wood[c] = null; }); s.saved++; return w.path; }
+  function canLay(s, p) { return s.hand[p].some(function (k) { return range(4).some(function (r) { return range(WIDE * TALL).some(function (c) { return lies(s, under(k, r, c)); }); }); }); }
+  function lay1(s, n, r, c) {
+    var k = s.hand[s.turn][n], at; if (s.over || !k || !lies(s, at = under(k, r, c))) return null; var p = s.turn;
+    at.forEach(function (c) { s.wood[c] = { p: p, i: s.count, h: 2 }; }); s.count++; s.left--; s.hand[p].splice(n, 1); if (s.bag[p].length) s.hand[p].splice(n, 0, s.bag[p].shift()); s.last = at; s.turn = 1 - p; return at;
+  }
+  /* once nobody walks any more: is it won, lost, or whose turn is it */
+  function settle(s) { if (s.saved >= CREW) s.over = s.won = true; else if (!s.left) s.over = true; else if (!canLay(s, s.turn)) { s.turn = 1 - s.turn; if (!canLay(s, s.turn)) s.over = true; } }
+  function twin(s) { return JSON.parse(JSON.stringify(s)); }
+  /* a player who looks one piece ahead. How many pieces they need shows that the river can be won */
+  function robot(s) {
+    s = twin(s); s.left = 40; var n = 0, used = [];
+    while (s.saved < CREW && n < 30) {
+      var best = null, top = -1e9, me = s.hand[s.turn];
+      me.forEach(function (k, h) { if (me.indexOf(k) !== h) return; range(4).forEach(function (r) { var seen = {}; range(WIDE * TALL).forEach(function (c) {
+        var at = under(k, r, c), id = at.join(), o, w, v; if (seen[id] || !lies(s, at)) return; seen[id] = 1;
+        o = { wood: s.wood.map(function (d) { return d && { h: d.h }; }), rock: s.rock, whirl: s.whirl, saved: s.saved }; at.forEach(function (d) { o.wood[d] = { h: 2 }; }); while (walkOver(o)); w = o.saved < CREW ? way(o, true) : { cost: 0 };
+        v = (o.saved - s.saved) * 30 - (w ? w.cost : 9) * 10 - at.length + o.wood.reduce(function (t, d) { return t + (d ? d.h : 0); }, 0) * .4; if (v > top) { top = v; best = [h, r, c]; }
+      }); }); });
+      if (!best) return null; lay1(s, best[0], best[1], best[2]); used.push(best); n++; while (walkOver(s));
+    }
+    return s.saved < CREW ? null : used;
+  }
+  /* spare: the pieces on top of what the robot needs */
+  function bridge(first, spare) {
+    for (;;) {
+      var all = shuffle(range(WIDE * TALL)), rock = all.slice(0, 3), whirl = all.slice(3, 7), s = { team: true, wood: range(WIDE * TALL).map(function () { return null; }), rock: rock, whirl: whirl, saved: 0, count: 0, turn: first, last: null, over: false, won: false, left: 40, hand: [], bag: [] };
+      [0, 1].forEach(function (p) { var b = []; while (b.length < 20) b = b.concat(shuffle(BAGS[p].slice())); s.hand[p] = b.slice(0, 3); s.bag[p] = b.slice(3); });
+      /* no free way over the rocks, and no row of whirlpools across */
+      var w = way(s, true); if (!w || w.cost < 4) continue;
+      var run = robot(s); if (!run || run.length > 14) continue; s.left = s.all = run.length + spare;
+      [0, 1].forEach(function (p) { var mine = Math.ceil((s.left - (p === first ? 0 : 1)) / 2); s.hand[p] = s.hand[p].slice(0, mine); s.bag[p] = s.bag[p].slice(0, Math.max(0, mine - 3)); });
+      /* and once more with these pieces only */
+      run = robot(s); if (run && run.length <= s.left) return s;
+    }
+  }
 
   /* ---- sprouts: on a sheet of 1000 by 1000. A line joins two dots, or a dot to itself, and touches nothing. A dot takes 3 lines, and each line
      gets a new dot. The last who can draw wins. DISC: around a dot its lines are straight, so there is always a way out between two of them ---- */
@@ -295,5 +342,5 @@
     s.dots[a].n++; s.dots[b].n++; s.dots.push({ x: x, y: y, n: 2, p: s.turn }); s.last = s.dots.length - 1; if (anyLine(s)) s.turn = 1 - s.turn; else s.over = true; return true;
   }
 
-  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, DOORS: DOORS, HOME: HOME, hidden: hidden, haunt: haunt, on: on, floats: floats, caught: caught, drift: drift, atDoor: atDoor, leave: leave, DISC: DISC, sprouts: sprouts, lives: lives, trace: trace, route: route, grow: grow, touches: touches, anyLine: anyLine, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, WIDE: WIDE, TALL: TALL, CREW: CREW, spun: spun, under: under, lies: lies, way: way, walkOver: walkOver, lay1: lay1, settle: settle, robot: robot, bridge: bridge, DISC: DISC, sprouts: sprouts, lives: lives, trace: trace, route: route, grow: grow, touches: touches, anyLine: anyLine, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);

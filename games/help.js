@@ -14,7 +14,8 @@ window.Help = function (K) {
   function ring(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + G + '" stroke-width="3"/>'; }
   function guy(p, x, y, w, mood) { return set(K.guy(p, mood), x, y, w, w * 1.1); }
   function disc(p, x, y, w, won) { return set(K.disc(p, won ? "line" : "", "", ""), x, y, w); }
-  function boo(p, k, x, y, w) { return set(K.ghost(p, k), x, y, w, w * 1.16); }
+  function wood(x, y, w, p) { return set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, p) + "</svg>", x, y, w); }
+  function slabs() { return '<path d="M0 0H20V90H0ZM100 0H120V90H100Z" fill="#4f705d"/>'; }
   function dot(n, p, x, y, w) { return set(K.germ({ n: n, p: p }), x, y, w, w * 1.25); }
   function ship(i, n, p, x, y, w, v, down) { return set(K.hull({ n: n, v: v }, p, down, i), x, y, v ? w / n : w, v ? w : w / n); }
   function floes(f) { return grid(21, 6, 24, 3, 3, function (i, j, x, y) { return f(i, j) ? sq(x, y, 24, ICE) : ""; }); }
@@ -59,12 +60,12 @@ window.Help = function (K) {
       [pic(dot(0, 1, 2, 26, 34) + dot(1, 1, 31, 26, 34) + dot(2, 1, 60, 26, 34) + dot(3, 1, 88, 26, 34)), "A dot takes 3 lines. Each leaf is one it can still take, then it sleeps."],
       [pic(guy(0, 14, 26, 38, "won") + guy(1, 68, 26, 38, "lost")), "The last player who can draw a line wins."]
     ],
-    ghosts: [
-      [pic(boo(0, 1, 12, 20, 42) + boo(0, 0, 66, 20, 42)), "You have 4 kind ghosts, with a halo, and 4 mean ones, with horns. Hold the button to see yours."],
-      [pic(sq(41, 26, 38, "#33436a") + boo(0, -1, 45, 26, 30) + arrow(60, 18, 60, 6) + arrow(60, 72, 60, 84) + arrow(33, 45, 19, 45) + arrow(87, 45, 101, 45)), "Move one ghost by one square. Go onto a ghost of the other player to catch it."],
-      [pic(sq(66, 4, 44, "#33436a") + '<rect x="67" y="5" width="42" height="42" rx="8" fill="none" stroke="' + O + '" stroke-width="3"/>' + arrow(78, 36, 98, 16, O) + boo(0, 1, 22, 38, 38)), "Win 1: a kind ghost of yours leaves by a corner of your colour."],
-      [pic([0, 1, 2, 3].map(function (i) { return boo(1, 1, 4 + i * 28, 28, 27); }).join("")), "Win 2: you catch the 4 kind ghosts of the other player."],
-      [pic([0, 1, 2, 3].map(function (i) { return boo(0, 0, 4 + i * 28, 28, 27); }).join("")), "Win 3: the other player catches your 4 mean ones. So bluff!"]
+    "the-bridge": [
+      [pic(slabs() + [0, 1, 2, 3].map(function (i) { return wood(20 + i * 20, 34, 20, i % 2); }).join("") + set(K.bud(2), 24, 12, 24)), "One team. Link the two banks, and the 6 friends walk over by themselves."],
+      [pic(wood(12, 18, 22, 0) + wood(34, 18, 22, 0) + wood(56, 18, 22, 0) + wood(64, 48, 22, 1) + wood(86, 48, 22, 1) + wood(86, 26, 22, 1)), "One turn each, place one of your own pieces. Tap it to turn it."],
+      [pic(wood(14, 26, 38, 0) + arrow(58, 45, 68, 45) + set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, 0) + K.SPLIT + "</svg>", 74, 26, 38)), "Wood holds 2 friends, then it sinks. You can fill the hole again."],
+      [pic(set(K.STONE, 14, 25, 40) + set(K.EDDY, 68, 27, 36)), "A rock holds all of them, so use it. A whirlpool holds no wood."],
+      [pic(guy(0, 14, 24, 40, "won") + guy(1, 66, 24, 40, "won")), "Bring all 6 over before your pieces run out. You win or lose together."]
     ]
   };
 };

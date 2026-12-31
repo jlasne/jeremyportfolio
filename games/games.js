@@ -1,9 +1,9 @@
-/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, three more games for two in duo.js.
+/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, three more in duo.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", N = "#1f2c4a";
-  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle", "thin-ice": "Thin ice", sprouts: "Sprouts", ghosts: "Ghosts" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
+  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle", "thin-ice": "Thin ice", sprouts: "Sprouts", "the-bridge": "The bridge" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null, ghosts = [], swipe = null;
 
@@ -53,13 +53,13 @@
   function say(big, small) { put("say", '<p data-i="' + big + '">' + big + "</p><p>" + (small || "&nbsp;") + "</p>"); }
   function bar(v) { return '<em class="bar"><i style="--v:' + v.toFixed(3) + '"></i></em>'; }
   function winner(s) {
-    if (!s.over) return -1;
+    if (!s.over || s.team) return -1;
     return id === "power-of-4" && !s.line ? -1 : s.turn;
   }
   function players(s, now, line) {
     var w = winner(s);
     el.players.setAttribute("data-now", s.over ? "" : now);
-    put("players", [0, 1].map(function (p) { return '<div class="player' + (!s.over && now === p ? " now" : "") + '">' + guy(p, w < 0 ? "" : w === p ? "won" : "lost") + "<div><b>" + NAMES[p] + "</b><span>" + line(p) + "</span></div></div>"; }).join(""));
+    put("players", [0, 1].map(function (p) { return '<div class="player' + (!s.over && now === p ? " now" : "") + '">' + guy(p, s.over && s.team ? (s.won ? "won" : "lost") : w < 0 ? "" : w === p ? "won" : "lost") + "<div><b>" + NAMES[p] + "</b><span>" + line(p) + "</span></div></div>"; }).join(""));
   }
   function again(s, started, more) { put("tools", (more || "") + '<div class="keys">' + (s.over ? button("new", "Play again", "go") : started ? button("new", sure ? "Tap again to restart" : "New game") : "") + "</div>"); }
   function verdict(s, small) { var w = winner(s); say(w < 0 ? "A draw" : NAMES[w] + " wins!", small); }
@@ -183,7 +183,7 @@
     root.classList.toggle("covered", on); el.cover.hidden = !on; if (!on) return false;
     put("cover", guy(p) + "<p>" + big + "</p><p>" + small + "</p>" + button("open", "I am " + NAMES[p], "go")); ["board", "tools", "players", "say"].forEach(function (n) { put(n, ""); }); return true;
   }
-  var KIT = { el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save,
+  var KIT = { bud: bud, el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save,
     id: function () { return id; }, state: function () { return mem.on[id]; }, fresh: function () { fresh(); }, render: function () { render(); }, moved: function () { moved(); }, mid: function (n) { return mid(n); }, box: function (k) { return box(k); },
     blocked: function () { return !!air; }, wait: function (f, ms) { air = setTimeout(function () { air = 0; f(); }, ms); } }, DUO = window.Duo(KIT);
   Object.keys(DUO).forEach(function (n) { draw[n] = DUO[n].draw; });
@@ -458,7 +458,7 @@
   /* ---- the rules, behind the "?". It hops until the rules of this game have been read once ---- */
   var help = q(".help"), ask = q(".ask"), RULES = null;
   ask.addEventListener("click", function () {
-    if (!RULES) { KIT.disc = disc; KIT.hull = hull; KIT.bud = bud; KIT.FLAG = FLAG; RULES = window.Help(KIT); }
+    if (!RULES) { KIT.disc = disc; KIT.hull = hull; KIT.FLAG = FLAG; RULES = window.Help(KIT); }
     help.innerHTML = '<div><h2>' + TITLE[id] + "</h2><ul>" + RULES[id].map(function (r) { return "<li>" + r[0] + "<p>" + r[1] + "</p></li>"; }).join("") + '</ul><div class="keys">' + button("ok", "Got it", "go") + "</div></div>";
     help.showModal(); help.scrollTop = 0; mem.read = mem.read || {}; mem.read[id] = 1; save(); ask.classList.remove("new");
   });
@@ -498,8 +498,8 @@
     id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = ask.hidden = !id; if (help.open) help.close(); ask.classList.toggle("new", !(mem.read && mem.read[id])); el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
-    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (s.phase === "place") s.cover = true; /* a reload never shows the ships, or the ghosts */
-    render();
+    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (s.phase === "place") s.cover = true; /* a reload never shows the ships */
+    render(); if (DUO[id] && DUO[id].enter) DUO[id].enter(mem.on[id]);
   }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
   /* the eyes follow the pointer, or the last tap */

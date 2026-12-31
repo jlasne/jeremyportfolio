@@ -1,6 +1,6 @@
-/* /games: three more games for two on one screen: thin ice, sprouts and ghosts. rules.js holds the rules, games.js the page around them.
+/* /games: three more games for two on one screen: thin ice and sprouts, one against the other, and the bridge, together. rules.js holds the rules, games.js the page around them.
    window.Duo gets the tools of games.js (K) and gives back one object for each game:
-   fresh starts it, draw writes it, press takes a tap, go an arrow key, stop puts away what was under way */
+   fresh starts it, draw writes it, press takes a tap, go an arrow key, enter goes on after a reload, stop puts away what was under way */
 window.Duo = function (K) {
   var R = window.Rules, FX = window.FX, el = K.el, NAMES = K.NAMES, COL = K.COL, I = "#131312", G = "#f3cd8c", P = "#f3f2ee";
   function at(x, y) { return "--x:" + x + ";--y:" + y; }
@@ -152,86 +152,97 @@ window.Duo = function (K) {
   }
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
 
-  /* ================ ghosts ================ */
-  var pick = -1, peek = false, WHYS = { out: "A kind ghost got out", kind: "4 kind ghosts caught" };
-  var SHEET = "M-64 80V-4A64 64 0 0 1 64-4V80Q53 94 43 80Q32 62 21 80Q11 94 0 80Q-11 62-21 80Q-32 94-43 80Q-53 62-64 80Z";
-  /* know: 1 kind, 0 mean, -1 hidden */
-  function ghost(p, know, mood) {
-    return '<svg class="boo" viewBox="-86 -112 172 200" aria-hidden="true"><path d="' + SHEET + '" fill="' + COL[p] + '"/>' +
-      (know === 1 ? '<ellipse cy="-90" rx="36" ry="11" fill="none" stroke="' + G + '" stroke-width="9"/><path d="M0 60C-30 40-24 20-10 22Q-3 23 0 30Q3 23 10 22C24 20 30 40 0 60Z" fill="' + P + '"/>' : know === 0 ? '<path d="M-52-44Q-66-74-50-100Q-40-72-22-62ZM52-44Q66-74 50-100Q40-72 22-62Z" fill="' + I + '"/><path d="M-30 34H30L20 52L10 36L0 52L-10 36L-20 52Z" fill="' + I + '" stroke="' + I + '" stroke-width="5" stroke-linejoin="round"/>' : "") +
-      '<g transform="translate(0 -10) scale(.94)">' + K.eyes(p, mood || "") + (know === 0 ? '<path d="M-66-36L-20-22M66-36L20-22" stroke="' + I + '" stroke-width="9" stroke-linecap="round"/>' : "") + "</g></svg>";
+  /* ================ the bridge: one team ================ */
+  var hold = -1, spin = 0, plan = -1, tug = null, SPARE = { Calm: 4, Swift: 2, Wild: 0 }, W = R.WIDE, FULL = [2, 4, 8, 16, 32, 64], WOOD = ["#e98f58", "#a9c4b1"], EDGE = ["#b95f2c", "#6f9480"];
+  function many() { return (K.mem.crews || 0) ? K.count(K.mem.crews, "crossing") + " together" : "One team"; }
+  /* a piece as a small drawing, in a square */
+  function shape(k, r, p) {
+    var a = R.spun(k, r), w = Math.max.apply(0, a.map(function (c) { return c[0]; })) + 1, h = Math.max.apply(0, a.map(function (c) { return c[1]; })) + 1;
+    var z = Math.max(74, Math.max(w, h) * 24 + 2); return '<svg class="bit" viewBox="' + (w * 24 - z) / 2 + " " + (h * 24 - z) / 2 + " " + z + " " + z + '" aria-hidden="true">' + a.map(function (c) { return plank(c[0] * 24, c[1] * 24, 24, p); }).join("") + "</svg>";
   }
-  function bag(s, p) { return s.g.filter(function (o) { return o.p !== p && o.c === -1; }).sort(function (a, b) { return b.k - a.k; }).map(function (o) { return ghost(o.p, o.k); }).join(""); }
-  function told(s) { var l = s.last; if (!l) return "Get one kind ghost out by a far corner. Or make " + NAMES[1 - s.turn] + " catch your 4 mean ones."; return l.prey < 0 ? NAMES[l.who] + " moved. Your doors are the 2 corners with your colour." : NAMES[l.who] + " caught a " + (s.g[l.prey].k ? "kind" : "mean") + " ghost."; }
-  var ghosts = {
-    fresh: function (f) { pick = -1; peek = false; return R.haunt(f); },
+  function plank(x, y, w, p) { return '<g transform="translate(' + x + " " + y + ") scale(" + w / 100 + ')"><rect x="3" y="6" width="94" height="91" rx="16" fill="' + EDGE[p] + '"/><rect x="3" y="3" width="94" height="84" rx="16" fill="' + WOOD[p] + '"/><path d="M16 31H84M16 59H84" stroke="' + EDGE[p] + '" stroke-width="5" stroke-linecap="round" opacity=".6"/><g fill="#1f2c4a" opacity=".55"><circle cx="17" cy="17" r="4"/><circle cx="83" cy="17" r="4"/><circle cx="17" cy="73" r="4"/><circle cx="83" cy="73" r="4"/></g></g>'; }
+  var SPLIT = '<path d="M52 2L42 26L60 40L36 62L50 90M60 40L82 34M36 62L14 56" fill="none" stroke="#1f2c4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  var STONE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 60C6 30 26 10 52 10S96 32 92 62S72 94 48 94S14 88 10 60Z" fill="#7d8aa8"/><path d="M12 52C10 28 28 10 52 10S94 30 91 54S70 80 48 80S15 76 12 52Z" fill="#b4bdd0"/><path d="M30 34Q40 22 54 24" fill="none" stroke="#dfe4ee" stroke-width="7" stroke-linecap="round"/></svg>';
+  var EDDY = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 0C6-8 18-2 14 10S-12 24-20 8S-10-28 10-28S42-6 34 18S-6 46-28 32" fill="none" stroke="#8794b5" stroke-width="7" stroke-linecap="round"/></svg>';
+  function pal(i) { return K.bud(FULL[i], true); }
+  /* where friend i stands: on the left while waiting, on the right once over */
+  function stand(s, i) { return i < s.saved ? [W + 1, i] : [0, i]; }
+  function plans(s) { return hold < 0 || plan < 0 ? null : R.under(s.hand[s.turn][hold], spin, plan); }
+  var bridge = {
+    fresh: function (f) { hold = plan = -1; spin = 0; return R.bridge(f, SPARE[K.mem.river] === undefined ? 4 : SPARE[K.mem.river]); },
     draw: function (s) {
-      var place = s.phase === "place", me = place ? s.placing : s.turn, h, c, can = pick >= 0 && !place ? R.floats(s, pick) : [];
-      if (K.cover(place && s.cover, me, NAMES[me] + " hides 8 ghosts", NAMES[1 - me] + ", look away.")) return;
-      if (place) { K.players(s, me, function (p) { return p === me ? "Hides the ghosts" : p === s.first ? "Ready" : "Looks away"; }); K.say(NAMES[me] + ", hide your ghosts", "4 are kind, with a halo. 4 are mean, with horns. Tap two to swap them."); }
-      else {
-        K.players(s, me, function (p) { return wins(p) + '<i class="bag" role="img" aria-label="Caught ' + R.caught(s, 1 - p, 1) + " kind, " + R.caught(s, 1 - p, 0) + ' mean">' + bag(s, p) + "</i>"; });
-        if (s.over) K.verdict(s, s.why === "mean" ? NAMES[1 - s.turn] + " caught the 4 mean ghosts" : WHYS[s.why]); else K.say(NAMES[me] + (pick < 0 ? ", move a ghost" : ", where to?"), told(s));
+      var me = s.turn, h, c, at = s.over ? null : plans(s), ok = at && R.lies(s, at), walks = K.blocked() && !!R.way(s) && s.saved < R.CREW, left = [0, 1].map(function (p) { return s.hand[p].length + s.bag[p].length; });
+      K.players(s, me, function (p) { return K.count(left[p], "piece") + " left"; });
+      if (s.over) K.say(s.won ? "All 6 are over!" : "Out of pieces", s.won ? "You did it together, with " + K.count(s.left, "piece") + " to spare. " + many() + "." : s.saved + " of 6 got over. Try another river together.");
+      else if (walks) K.say("Here they go!", "Wood holds 2 friends, then it sinks. A rock holds them all.");
+      else K.say(NAMES[me] + (hold < 0 ? ", pick a piece" : at ? ok ? ", place it here?" : ", not here" : ", where to?"), hold < 0 ? s.saved + " of 6 are over. " + (s.count ? "Plan the next piece together." : "Link the two banks, so the friends can walk.") : at ? ok ? "Tap the piece on the river to place it." : "It has to lie on free water." : "Tap the river, or drag the piece there. Tap the piece to turn it.");
+      h = '<div class="river' + (s.over ? s.won ? " won" : " over" : "") + '"><b class="swell"></b><i class="bank"></i><i class="bank east"></i><div class="in">';
+      for (c = 0; c < W * R.TALL; c++) {
+        var d = s.wood[c], rock = s.rock.indexOf(c) >= 0, eddy = s.whirl.indexOf(c) >= 0, on = at && at.indexOf(c) >= 0;
+        h += '<button type="button" class="wet1' + (rock ? " rock" : eddy ? " eddy" : d ? " wood" : "") + (on ? ok ? " plan" : " plan no" : "") + '" data-k="c' + c + '" style="grid-column:' + (c % W + 2) + ";grid-row:" + (Math.floor(c / W) + 1) + '" aria-label="Row ' + (Math.floor(c / W) + 1) + ", column " + (c % W + 1) + ", " + (rock ? "rock" : eddy ? "whirlpool" : d ? "wood, holds " + d.h : "water") + (on ? ", your piece" : "") + '">' + (rock ? STONE : eddy ? EDDY : d ? '<svg viewBox="0 0 100 100" aria-hidden="true">' + plank(0, 0, 100, d.p) + (d.h < 2 ? SPLIT : "") + "</svg>" : "") + (on ? '<span><svg viewBox="0 0 100 100" aria-hidden="true">' + plank(0, 0, 100, me) + "</svg></span>" : "") + "</button>";
       }
-      h = '<div class="manor' + (s.over ? " over" : "") + '" style="--n:6"><div class="in">';
-      for (c = 0; c < 36; c++) {
-        var n = R.on(s, c), o = s.g[n], door = R.DOORS[0].indexOf(c) >= 0 ? 0 : R.DOORS[1].indexOf(c) >= 0 ? 1 : -1, seen = o && (s.over || (o.p === me && (place || peek))), name = !o || (place && o.p !== me) ? "empty" : NAMES[o.p] + (seen ? o.k ? ", kind" : ", mean" : "") + " ghost";
-        h += '<button type="button" class="room' + ((c + Math.floor(c / 6)) % 2 ? " odd" : "") + (door >= 0 ? " door d" + door : "") + (can.indexOf(c) >= 0 ? o ? " can prey" : " can" : "") + (pick >= 0 && s.g[pick].c === c ? " sel" : "") + (s.last && !place && (s.last.from === c || s.last.to === c) ? " was" : "") + '" data-k="c' + c + '" aria-label="Row ' + (Math.floor(c / 6) + 1) + ", column " + (c % 6 + 1) + (door >= 0 ? ", door of " + NAMES[door] : "") + ", " + name + '">' + (door >= 0 ? '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 76V28M30 46L50 26L70 46" fill="none" stroke="' + COL[door] + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="rotate(' + [-45, 45, 225, 135][[0, 5, 30, 35].indexOf(c)] + ' 50 50)"/></svg>' : "") + "</button>";
-      }
-      s.g.forEach(function (o, i) {
-        if (o.c < 0 || (place && o.p !== me)) return; var know = s.over || (o.p === me && (place || peek)) ? o.k : -1;
-        h += '<div class="pawn' + (i === pick ? " sel" : "") + (know >= 0 && !s.over ? " open" : "") + '" data-i="b' + i + '" style="' + at(o.c % 6, Math.floor(o.c / 6)) + ";--d:" + -(i * .61 % 3).toFixed(2) + 's">' + ghost(o.p, know, s.over ? s.turn === o.p ? "won" : "lost" : "") + "</div>";
-      });
+      for (c = 0; c < R.CREW; c++) { var o = stand(s, c); h += '<div class="pal' + (c < s.saved ? " safe1" : "") + '" data-i="f' + c + '" style="' + at2(o) + ";--d:" + -(c * .47).toFixed(2) + 's">' + pal(c) + "</div>"; }
       K.put("board", h + "</div></div>");
-      if (place) return K.put("tools", '<div class="keys">' + K.button("ready", "Ready", "go") + K.button("mix", "Shuffle") + "</div>");
-      K.again(s, !!s.last, s.over ? "" : '<div class="pad mode peek">' + (R.atDoor(s, pick) ? K.button("leave", "Leave the house") : "") + '<button type="button" data-k="peek" aria-pressed="' + peek + '">Hold to see your ghosts</button></div>');
+      var mate = 1 - me, tools = "";
+      if (!s.over) tools = '<div class="hand" role="group" aria-label="Pieces of ' + NAMES[me] + '">' + s.hand[me].map(function (k, n) { return '<button type="button" data-k="h' + n + '" aria-pressed="' + (n === hold) + '" aria-label="Piece ' + (n + 1) + ", " + R.spun(k, 0).length + ' squares">' + shape(k, n === hold ? spin : 0, me) + "</button>"; }).join("") + '</div><div class="mate"><span>' + NAMES[mate] + " has</span>" + s.hand[mate].map(function (k) { return shape(k, 0, mate); }).join("") + "</div>";
+      if (hold >= 0 && !s.over) K.put("tools", tools + '<div class="keys">' + K.button("turn", "Turn it") + (ok ? K.button("lay", "Place it", "go") : "") + "</div>");
+      else K.again(s, !!s.last, tools + (!s.last || s.over ? K.choose(SPARE, K.mem.river || "Calm") : ""));
     },
     press: function (k, s, n) {
-      if (k === "open") { s.cover = false; K.save(); K.render(); return rise(s); }
-      if (k === "mix") { var kin = R.hidden(); s.g.filter(function (o) { return o.p === s.placing; }).forEach(function (o, i) { o.k = kin[i]; }); pick = -1; K.save(); K.render(); return rise(s); }
-      if (k === "ready") { pick = -1; if (s.placing === s.first) { s.placing = 1 - s.first; s.cover = true; } else s.phase = "play"; K.save(); K.render(); scrollTo(0, 0); return; }
-      if (k === "leave") return leave(s);
-      if (k[0] !== "c" || s.over) return;
-      var i = R.on(s, n), o = s.g[i], me = s.phase === "place" ? s.placing : s.turn;
-      if (s.phase === "place") {
-        if (!o || o.p !== me) return; if (pick < 0 || pick === i) { pick = pick === i ? -1 : i; return K.render(); }
-        var a = pick, A = K.mid(piece("b" + a)), B = K.mid(piece("b" + i)); pick = -1; var c = s.g[a].c; s.g[a].c = o.c; o.c = c; K.save(); K.render(); jump(piece("b" + a), A, 24, 380); jump(piece("b" + i), B, -10, 380); return;
-      }
-      if (o && o.p === me) { pick = pick === i ? -1 : i; K.render(); if (pick >= 0) FX.move(piece("b" + i).firstChild, [{ transform: "none" }, { transform: "translateY(-14%) scale(1.08)" }, { transform: "none" }], 320); return; }
-      if (pick < 0) return FX.shake(K.box(k), 3); drift(s, n);
+      if (Date.now() < swallow) return;
+      if (k[0] === "l" && k !== "lay") { K.mem.river = k.slice(1); if (!s.over) K.fresh(); K.save(); K.render(); return; }
+      if (s.over || K.blocked()) return;
+      if (k === "turn" || (k[0] === "h" && n === hold)) { spin = (spin + 1) % 4; K.render(); var b = K.q('[data-k="h' + hold + '"] .bit'); return FX.move(b, [{ transform: "rotate(-90deg)" }, { transform: "rotate(8deg)", offset: .7 }, { transform: "none" }], 280); }
+      if (k[0] === "h") { hold = n; spin = 0; plan = -1; K.render(); return FX.move(K.q('[data-k="' + k + '"] .bit'), [{ transform: "none" }, { transform: "translateY(-12%) scale(1.15)" }, { transform: "none" }], 280); }
+      if (k === "lay") return lay(s);
+      if (k[0] !== "c") return; if (hold < 0) return el.tools.querySelectorAll(".hand .bit").forEach(function (b) { FX.shake(b, 4); });
+      var at = plans(s); if (at && at.indexOf(n) >= 0) { if (R.lies(s, at)) return lay(s); return FX.shake(el.board.querySelector(".in"), 3); }
+      plan = n; K.render(); el.board.querySelectorAll(".plan span").forEach(function (b) { FX.move(b, [{ transform: "scale(.6)" }, { transform: "scale(1.06)" }, { transform: "none" }], 240); });
     },
-    go: function (d, k, n) { if (k[0] === "c") focus("c" + ((n % 6 + d[0] + 6) % 6 + 6 * ((Math.floor(n / 6) + d[1] + 6) % 6))); },
-    stop: function () { pick = -1; peek = false; }
+    go: function (d, k, n) { if (k[0] === "c") focus("c" + ((n % W + d[0] + W) % W + W * ((Math.floor(n / W) + d[1] + R.TALL) % R.TALL))); },
+    /* friends who were on their way when the page closed go on */
+    enter: function (s) { if (!s.over && R.way(s)) parade(s); },
+    stop: function () { hold = plan = -1; spin = 0; if (tug && tug.n) tug.n.remove(); tug = null; }
   };
-  function rise(s) { s.g.forEach(function (o, i) { var n = piece("b" + i); if (n) FX.move(n.firstChild, [{ transform: "translateY(40%) scale(.4)", opacity: 0 }, { transform: "translateY(-10%) scale(1.08)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }], 460, { delay: (i % 8) * 35, fill: "backwards" }); }); }
-  function drift(s, c) {
-    var i = pick, n = piece("b" + i), from = K.mid(n), i2 = R.on(s, c), prey = i2 >= 0 ? piece("b" + i2) : null, spot = K.mid(K.box("c" + c)), u = spot[2], who = s.turn;
-    if (R.floats(s, i).indexOf(c) < 0) return FX.shake(K.box("c" + c), 3); peek = false;
-    /* caught: it shows its true face, and floats to the one who has it */
-    if (prey && !FX.still) { prey.innerHTML = ghost(s.g[i2].p, s.g[i2].k, "lost"); var to = K.mid(K.q(".player:nth-child(" + (who + 1) + ")")); copy(prey, [{ transform: "none", opacity: 1 }, { transform: "translateY(" + -u * .7 + "px) scale(1.7)", opacity: 1, offset: .3, easing: "ease-out" }, { transform: "translateY(" + -u * .7 + "px) scale(1.7)", opacity: 1, offset: .62 }, { transform: "translate(" + (to[0] - spot[0]) + "px, " + (to[1] - spot[1]) + "px) scale(.4)", opacity: 0 }], 1500, { easing: "ease-in-out" }); }
-    pick = -1; R.drift(s, i, c); K.moved(); n = piece("b" + i); var x = from[0] - K.mid(n)[0], y = from[1] - K.mid(n)[1];
-    FX.move(n, [{ transform: "translate(" + x + "px, " + y + "px)", zIndex: 3 }, { transform: "translate(" + x * .4 + "px, " + (y * .4 - u * .18) + "px) rotate(" + (x > 0 ? 9 : x < 0 ? -9 : 0) + "deg)", zIndex: 3, offset: .5 }, { transform: "none", zIndex: 3 }], 420, { easing: "ease-in-out" });
-    FX.burst(from[0], from[1], { n: 7, v: 70, g: -60, c: [COL[who], "#46567c"], s: u * .07 });
-    if (prey) { buzz([20, 30, 20]); FX.ring(spot[0], spot[1], u, G, .2); FX.burst(spot[0], spot[1], { n: 20, v: 260, g: -40, c: [COL[1 - who], G, P], s: u * .1, wait: .2 }); }
-    if (s.over) party(s);
+  function at2(o) { return "--x:" + o[0] + ";--y:" + (o[1] + .5); }
+  function lay(s) {
+    var at = R.lay1(s, hold, spin, plan); if (!at) return; hold = plan = -1; spin = 0; K.save(); buzz(15);
+    if (!R.way(s)) { R.settle(s); done(s); } else parade(s);
+    /* it drops on the water, and the water jumps */
+    at.forEach(function (c, i) { var b = K.box("c" + c), p = K.mid(b); FX.move(b.firstChild, [{ transform: "translateY(-45%) scale(1.2)", opacity: .6 }, { transform: "translateY(6%) scale(.96)", opacity: 1, offset: .6 }, { transform: "none" }], 380, { delay: i * 40, fill: "backwards" }); FX.ring(p[0], p[1], p[2] * .75, "#8794b5", .2 + i * .04); FX.burst(p[0], p[1], { n: 5, v: 130, up: true, c: ["#8fa3d1", "#f3f2ee"], s: p[2] * .07, wait: .2 + i * .04 }); });
   }
-  function party(s) { setTimeout(function () { if (K.id() === "ghosts" && s.over) FX.confetti([COL[s.turn], G, P]); }, FX.still ? 0 : 700); }
-  function leave(s) {
-    var i = pick, o = s.g[i], n = piece("b" + i); if (!R.atDoor(s, i)) return; if (!o.k) { K.say("The door stays shut", "Only a kind ghost can leave the house."); return FX.shake(n, 6); }
-    var c = o.c, u = K.mid(n)[2], dx = c % 6 ? 1 : -1, dy = c < 6 ? -1 : 1; n.innerHTML = ghost(o.p, 1, "won"); peek = false;
-    copy(n, [{ transform: "none", opacity: 1 }, { transform: "translate(" + -dx * u * .2 + "px, " + -dy * u * .2 + "px) scale(1.1, .9)", opacity: 1, offset: .2 }, { transform: "translate(" + dx * u * 1.1 + "px, " + dy * u * 1.1 + "px) scale(1.5) rotate(" + dx * 14 + "deg)", opacity: 1, offset: .7 }, { transform: "translate(" + dx * u * 2 + "px, " + dy * u * 2.2 + "px) scale(1.7)", opacity: 0 }], 1300, { easing: "ease-in-out" });
-    pick = -1; if (R.leave(s, i)) { K.moved(); buzz([30, 40, 60]); party(s); }
+  function done(s) {
+    if (s.won) K.mem.crews = (K.mem.crews || 0) + 1; K.moved(); if (!s.over) return;
+    if (s.won) { buzz([30, 40, 60]); FX.confetti(); } else FX.shake(el.board.firstChild, 5);
   }
-  /* the faces show only while the button is held */
-  function see(v) { if (peek === v || K.id() !== "ghosts") return; peek = v; K.render(); if (v) el.board.querySelectorAll(".pawn.open .boo").forEach(function (n) { FX.move(n, [{ transform: "scaleX(.1)" }, { transform: "none" }], 240); }); }
-  function held(e) { var b = e.target.closest && e.target.closest('[data-k="peek"]'); return !!b; }
-  el.tools.addEventListener("pointerdown", function (e) { if (held(e) && !e.button) see(true); });
-  el.tools.addEventListener("contextmenu", function (e) { if (held(e)) e.preventDefault(); });
-  el.tools.addEventListener("keydown", function (e) { if (held(e) && (e.key === " " || e.key === "Enter")) { e.preventDefault(); if (!e.repeat) see(true); } });
-  ["pointerup", "pointercancel", "blur", "keyup"].forEach(function (t) { addEventListener(t, function () { if (peek) see(false); }); });
-  document.addEventListener("visibilitychange", function () { if (peek) see(false); });
+  /* one friend after the other, square by square, until the way is cut */
+  function parade(s) {
+    if (FX.still) { while (R.walkOver(s)); R.settle(s); return done(s); }
+    var w = s.saved < R.CREW && R.way(s); if (!w) { R.settle(s); return done(s); }
+    var i = s.saved, n, T = 190, a, z = [W + 1, i + .5], stops = [[0, i + .5]].concat([[0, Math.floor(w.path[0] / W)]], w.path.map(function (c) { return [c % W + 1, Math.floor(c / W)]; })), u, total; stops.push([W + 1, stops[stops.length - 1][1]], z); total = (stops.length - 1) * T;
+    K.wait(function () { a.cancel(); R.walkOver(s); K.save(); K.wait(function () { parade(s); }, 260); K.render(); FX.move(piece("f" + i).firstChild, [{ transform: "none" }, { transform: "translateY(-30%) rotate(8deg)" }, { transform: "none" }], 380); }, total + 30); K.render();
+    n = piece("f" + i); u = K.mid(K.box("c0"))[2]; var g = el.board.querySelector(".in").getBoundingClientRect(), X = g.width / (W + 2), Y = g.height / R.TALL, frames = [];
+    stops.forEach(function (p, k) { var x = p[0] * X, y = (p[1] - i - .5) * Y, t = k / (stops.length - 1); frames.push({ transform: "translate(" + x + "px, " + y + "px) scale(1.06, .92)", offset: t }); if (k < stops.length - 1) { var q = stops[k + 1]; frames.push({ transform: "translate(" + (x + q[0] * X) / 2 + "px, " + ((y + (q[1] - i - .5) * Y) / 2 - u * .32) + "px) scale(.95, 1.08) rotate(" + (k % 2 ? 6 : -6) + "deg)", offset: t + .5 / (stops.length - 1) }); } });
+    a = n.animate(frames, { duration: total, easing: "linear", fill: "forwards" }); n.style.zIndex = 3;
+    w.path.forEach(function (c, k) {
+      var d = s.wood[c], b = K.box("c" + c), t = (k + 2) * T; if (!d) return FX.move(b.firstChild, [{ transform: "none" }, { transform: "scale(1.05, .94)" }, { transform: "none" }], 200, { delay: t });
+      if (d.h > 1) { FX.move(b.firstChild, [{ transform: "none" }, { transform: "translateY(7%) rotate(3deg)" }, { transform: "none" }], 260, { delay: t }); setTimeout(function () { var v = b.isConnected && b.querySelector("svg"); if (v) v.insertAdjacentHTML("beforeend", SPLIT); }, t + 60); return; }
+      /* the second one is over: the wood breaks behind them */
+      crack(b.firstChild, t + T); FX.move(b.firstChild, [{ opacity: 0 }, { opacity: 0 }], total - t - T + 400, { delay: t + T }); var p = K.mid(b); splash(p, u * .8, (t + T) / 1000 + .1);
+    });
+  }
+  /* a piece is dragged from the hand. Under a finger it shows a little higher, so it stays in sight */
+  el.tools.addEventListener("pointerdown", function (e) { var b = e.target.closest(".hand button"); if (!b || e.button || K.id() !== "the-bridge" || K.blocked()) return; tug = { p: e.pointerId, k: +b.getAttribute("data-k").slice(1), x: e.clientX, y: e.clientY, up: e.pointerType === "touch" ? 46 : 0, n: null }; });
+  addEventListener("pointermove", function (e) {
+    if (!tug || e.pointerId !== tug.p || K.id() !== "the-bridge") return; if (!tug.n && Math.hypot(e.clientX - tug.x, e.clientY - tug.y) < 9) return; var s = K.state();
+    if (!tug.n) { if (hold !== tug.k) { hold = tug.k; spin = 0; } plan = -1; K.render(); tug.n = document.createElement("div"); tug.n.className = "carry"; tug.n.innerHTML = shape(s.hand[s.turn][hold], spin, s.turn); K.game.appendChild(tug.n); }
+    var x = e.clientX, y = e.clientY - tug.up, g = el.board.querySelector(".in").getBoundingClientRect(), cx = Math.floor((x - g.left) / (g.width / (W + 2))) - 1, cy = Math.floor((y - g.top) / (g.height / R.TALL)), c = cx >= -1 && cx <= W && cy >= 0 && cy < R.TALL ? cy * W + Math.max(0, Math.min(W - 1, cx)) : -1;
+    tug.n.style.transform = "translate(" + x + "px, " + y + "px)"; tug.n.style.opacity = c < 0 ? 1 : 0; if (c !== plan) { plan = c; K.render(); }
+  });
+  function drop(e) { if (!tug || e.pointerId !== tug.p) return; if (tug.n) { tug.n.remove(); swallow = Date.now() + 350; } tug = null; }
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
 
-  /* the rules in help.js draw with these two */
-  K.ghost = ghost; K.germ = function (d) { return sprout({ n: d.n, p: d.p, x: 0, y: 0 }, -2).replace(/^<div[^>]*>|<\/div>$/g, ""); };
-  return { "thin-ice": ice, sprouts: germs, ghosts: ghosts };
+  /* the rules in help.js draw with these */
+  K.plank = plank; K.STONE = STONE; K.EDDY = EDDY; K.SPLIT = SPLIT; K.germ = function (d) { return sprout({ n: d.n, p: d.p, x: 0, y: 0 }, -2).replace(/^<div[^>]*>|<\/div>$/g, ""); };
+  return { "thin-ice": ice, sprouts: germs, "the-bridge": bridge };
 };
