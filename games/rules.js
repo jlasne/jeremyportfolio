@@ -219,7 +219,7 @@
     return a.map(function (p) { return (y + p[1]) * WIDE + x + p[0]; });
   }
   /* ground: 0 wood can lie there, 1 a rock, 2 takes no wood, 3 land, 4 land that nobody crosses, 5 nothing, 6 the camp, 7 the flag */
-  function dry(g) { return g === 1 || g === 3 || g === 6 || g === 7; }
+  function firm(g) { return g === 1 || g === 3 || g === 6 || g === 7; }
   function dry(s, c) { return !s.wood[c] && !s.ground[c] && !s.crocs.some(function (o) { return o.c === c; }); }
   function lies(s, at) { return at.every(function (c) { return dry(s, c); }); }
   /* the square next to c, d away (1, -1, WIDE or -WIDE), or -1 */
@@ -228,7 +228,7 @@
   /* the way over that uses the least wood. need: count the empty squares still to fill instead. Returns { cost, path } or null */
   function way(s, need) {
     var cost = [], back = [], open = [], done = [], best = -1, c, i, j, k, d, v, size = WIDE * TALL, load = s.kin[s.saved] || 1;
-    function price(c) { var w = s.wood[c], g = s.ground[c]; return dry(g) ? 0 : w ? need ? .01 : w.h >= load ? 10 + w.h : Infinity : need && !g ? 1 : Infinity; }
+    function price(c) { var w = s.wood[c], g = s.ground[c]; return firm(g) ? 0 : w ? need ? .01 : w.h >= load ? 10 + w.h : Infinity : need && !g ? 1 : Infinity; }
     for (c = 0; c < size; c++) { cost[c] = Infinity; back[c] = -1; if (s.ground[c] === 6) { cost[c] = 0; open.push(c); } }
     while (open.length) {
       for (j = 0, k = 1; k < open.length; k++) if (cost[open[k]] < cost[open[j]]) j = k;
