@@ -128,24 +128,12 @@ svg { display: block; }
 .cover .guy { width: min(48vw, 34svh); margin-bottom: 14px; overflow: visible; } .cover p { font: 400 clamp(36px, 7vw, 60px)/1.05 var(--brush); letter-spacing: 0; } .cover p + p { font: 500 19px/1.3 var(--sans); } .cover .go { margin-top: 18px; background: var(--orange); color: var(--ink); box-shadow: none; }
 .covered { overflow: hidden; }
 
-/* ---- thin ice, the bridge. A pawn is a piece on a board of --n squares, at --x and --y ---- */
-.in { position: absolute; inset: 8px; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); }
-.ice { position: relative; aspect-ratio: 1; border-radius: var(--r); background: var(--navy); box-shadow: 0 6px 0 #141d35; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.ice { overflow: hidden; overflow: clip; }
-.pawn { position: absolute; z-index: 1; width: calc(100% / var(--n)); height: calc(100% / var(--n)); left: calc(var(--x) * 100% / var(--n)); top: calc(var(--y) * 100% / var(--n)); display: grid; place-items: center; pointer-events: none; }
-.pawn .guy { width: 74%; overflow: visible; transform-origin: 50% 100%; margin-top: -14%; }
-.copy { position: fixed !important; z-index: 5; margin: 0 !important; pointer-events: none; }
-.floe { position: relative; min-width: 0; min-height: 0; margin: 3%; border-radius: 24%; background: #dbe6ec; box-shadow: inset 0 -5px 0 #a9bccb, inset 0 3px 0 #f6fafb; }
-.floe::before { content: ""; position: absolute; left: 20%; top: 20%; width: 26%; height: 9%; border-radius: 9px; background: #fff; opacity: .8; transform: rotate(-24deg); }
-.floe.gone { background: none; box-shadow: none; cursor: default; } .floe.gone::before { display: none; } .floe[aria-disabled] { cursor: default; }
-.floe.can { box-shadow: inset 0 -5px 0 #a9bccb, inset 0 0 0 4px var(--gold); } .floe.can::after { content: ""; position: absolute; inset: 37%; border-radius: 50%; background: var(--orange); }
-.floe svg { position: absolute; inset: 24% 12%; width: 76%; overflow: visible; }
-@media (hover: hover) { .floe { transition: translate .2s var(--out); } .floe:not([aria-disabled]):hover { translate: 0 -3px; } .smash .floe:not([aria-disabled]):hover { background: #c3d3de; } }
-.wet { overflow: hidden; } .wet .guy { transform: translateY(24%); } .rings { position: absolute; left: 0; bottom: 0; width: 100%; }
-/* ---- the bridge: the world fills the page, the words and the pieces float above it ---- */
+/* ---- thin ice and the bridge: the world fills the page, the words and the pieces float above it ---- */
 .world { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; touch-action: none; background: linear-gradient(var(--sky), var(--bg) 88%); }
 [data-world="River"] { --sky: #c3e6f2; } [data-world="Canyon"] { --sky: #ffdcb5; } [data-world="Swamp"] { --sky: #cddcb4; } [data-world="Volcano"] { --sky: #f0b79b; } [data-world="Storm"] { --sky: #a9b5d6; }
 [data-theme="dark"][data-world="River"] { --sky: #17324b; } [data-theme="dark"][data-world="Canyon"] { --sky: #40261f; } [data-theme="dark"][data-world="Swamp"] { --sky: #1f2e22; } [data-theme="dark"][data-world="Volcano"] { --sky: #43191a; } [data-theme="dark"][data-world="Storm"] { --sky: #252c47; }
+[data-floe="Floe"] { --sky: #b9dcf0; } [data-floe="Ring"] { --sky: #d6d0f2; } [data-floe="Strait"] { --sky: #ffc9b3; } [data-floe="Peaks"] { --sky: #b5dcdf; } [data-floe="Star"] { --sky: #b3bff0; }
+[data-theme="dark"][data-floe="Floe"] { --sky: #13294a; } [data-theme="dark"][data-floe="Ring"] { --sky: #251e48; } [data-theme="dark"][data-floe="Strait"] { --sky: #3f2240; } [data-theme="dark"][data-floe="Peaks"] { --sky: #10333c; } [data-theme="dark"][data-floe="Star"] { --sky: #181d4c; }
 [data-world] { --card: var(--bg); } [data-theme="dark"][data-world] { --card: #262a3a; }
 [data-world] .page { position: relative; z-index: 1; height: 100svh; min-height: 0; } [data-world] body { overflow: hidden; overscroll-behavior: none; }
 [data-world] .game { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; } [data-world] .board { flex: 1; width: 100vw; min-height: 0; touch-action: none; outline: 0; cursor: grab; } [data-world] .board:focus-visible { box-shadow: inset 0 0 0 3px var(--acc); }
@@ -157,6 +145,8 @@ svg { display: block; }
 .carry { position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none; } .carry .bit { width: 120px; margin: -60px; }
 .lands { display: flex; gap: 12px; } .lands button { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(var(--a) 50%, var(--b) 50%); box-shadow: 0 4px 0 rgba(0, 0, 0, .14); } .lands [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--acc); } .lands svg { width: 24px; }
 .w-River { --a: #a9d08e; --b: #62b3d4; } .w-Canyon { --a: #f2bd85; --b: #43aeb6; } .w-Swamp { --a: #93a85c; --b: #5d8268; } .w-Volcano { --a: #54434f; --b: #f2642a; } .w-Storm { --a: #93a5a6; --b: #4a526d; }
+.lands.floes { gap: 8px; } .lands.floes button { width: 58px; height: 68px; border-radius: 20px; background: var(--card); } .floes svg { width: 40px; height: 52px; } .ic { fill: #8fc3dc; } .pk { fill: #3f6f94; } .mate i { display: block; }
+.mate .score { gap: 6px; opacity: 1; } .score b { display: grid; place-items: center; min-width: 40px; height: 36px; padding: 0 10px; border-radius: 18px; font-size: 17px; color: var(--ink); background: var(--orange); } .score .p1 { background: var(--sage); } .score .now { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--gold); }
 @media (max-height: 560px) { [data-world] .game .say p:first-child { font-size: 30px; } .hand button { min-height: 62px; } .hand .bit { width: 54px; } }
 
 /* a phone: what is left and the button share one line, so a game fits the screen */
@@ -216,9 +206,6 @@ svg { display: block; }
 /* ---- what moves ---- */
 @media (prefers-reduced-motion: no-preference) {
   .ask.new { animation: hop 2.4s infinite both; } .help[open] { animation: rules .4s var(--out); } .help[open]::backdrop { animation: rise .3s; } .help li { animation: rise .45s var(--out) both; } .help li + li { animation-delay: .07s; } .help li + li + li { animation-delay: .14s; } .help li + li + li + li { animation-delay: .21s; }
-  .pawn.on .guy { animation: hop 2.4s infinite both; } .wet .guy { animation: float 2.6s ease-in-out infinite; } .floe:not(.gone) { animation: drift 4s ease-in-out var(--d) infinite; } .floe svg { animation: fish 6s var(--d) infinite; }
-  .pawn .eye { animation-delay: var(--d); }
-  .can::after { animation: aim 1.6s ease-in-out infinite; }
   .tile .a-walk { animation: walk 4.8s ease-in-out infinite both; } .tile .a-crack { animation: num 3.2s infinite both; transform-box: fill-box; transform-origin: center; } .tile .a-line { stroke-dasharray: 1; animation: ink 4s ease-in-out infinite both; }
   .now .guy { animation: hop 2.4s infinite both; } .guy.won { animation: joy .7s infinite both; } .guy.lost { transform: scale(1.06, .9); }
   .pair svg { transform-origin: 50% 100%; animation: hop 3.2s infinite both; } .pair svg + svg { animation-delay: 1.6s; }
@@ -253,8 +240,6 @@ svg { display: block; }
 @keyframes hop { 0%, 34%, 100% { transform: none; } 6%, 26% { transform: scale(1.08, .88); } 16% { transform: translateY(-14%) rotate(-5deg) scale(.96, 1.05); } }
 @keyframes rules { from { transform: translateY(40px) scale(.94); opacity: 0; } }
 @keyframes float { 0%, 100% { translate: 0 3%; } 50% { translate: 0 -5%; } }
-@keyframes drift { 0%, 100% { rotate: -.8deg; } 50% { rotate: .9deg; } }
-@keyframes fish { 0%, 62%, 100% { transform: translateY(60%) scale(.2) rotate(-50deg); opacity: 0; } 70% { transform: translateY(-20%) rotate(-24deg); opacity: 1; } 80% { transform: translateY(-20%) rotate(24deg); opacity: 1; } 90% { transform: translateY(60%) scale(.4) rotate(60deg); opacity: 0; } }
 @keyframes walk { 0%, 8% { transform: none; } 14% { transform: translate(38px, -26px) rotate(-5deg); } 20% { transform: translate(76px, 0); } 26% { transform: translate(114px, -26px) rotate(5deg); } 32% { transform: translate(152px, 0); } 38% { transform: translate(190px, -26px) rotate(-5deg); } 44%, 90% { transform: translate(228px, 0); opacity: 1; } 96% { transform: translate(228px, 0); opacity: 0; } 97% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes ink { 0%, 10% { stroke-dashoffset: 1; } 45%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes joy { 0%, 100% { transform: scale(1.1, .86); } 50% { transform: translateY(-26%) rotate(6deg) scale(.95, 1.06); } }

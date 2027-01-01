@@ -1,4 +1,5 @@
-/* /games/#the-bridge: the 3D worlds. Each one is a floating piece of land cut from the map in rules.js (1 square = 2 by 2).
+/* /games: the 3D stage and the character (Stage, Friend, pour), shared with floe.js, then the worlds of The bridge.
+   /games/#the-bridge: the 3D worlds. Each one is a floating piece of land cut from the map in rules.js (1 square = 2 by 2).
    It shows a state and plays what happens; bridge.js holds the game. The shapes and the 3D library are those of the city (/projects/city) */
 import * as T from "/projects/city/three.js";
 import { box, ball, cyl, ring, disc, pill, cut, Bag, bagged, paint, canvas } from "/projects/city/kit.js";
@@ -16,13 +17,14 @@ const WOOD = [["#e98f58", "#f2ab7c", "#b95f2c"], ["#b4d0bd", "#d0e2d5", "#6f9480
 const SKIN = [["#f3f2ee", "#e98f58"], ["#f3cd8c", "#1f2c4a"], ["#a9c4b1", "#c04a1c"], ["#e98f58", "#1f2c4a"], ["#5d7f6b", "#f3cd8c"], ["#c9562a", "#f3f2ee"], ["#f2b8a2", "#c04a1c"], ["#5a70ad", "#e98f58"]];
 
 /* ---- a friend: the character of the home page, a rounded square with two legs and round glasses ---- */
-class Friend {
-  constructor(i, load) {
+export class Friend {
+  /* wear: a function that adds clothes to the bag */
+  constructor(i, load, wear) {
     const [skin, rim] = SKIN[i % SKIN.length], g = this.g = new T.Group(), up = this.up = new T.Group(), b = new Bag(); g.add(up); this.t = noise(i) * 9; this.big = load > 1;
     b.add(box(1.6, 1.6, 1.15, .44), skin, 0, 1.08, 0); for (const s of [-1, 1]) { b.add(ring(.33, .07), rim, s * .455, 1.2, .61); b.add(disc(.33), "#fdf6e6", s * .455, 1.2, .6); b.add(box(.06, .08, .8, .02), rim, s * .81, 1.24, .22); } b.add(box(.2, .08, .08, .03), rim, 0, 1.26, .62);
     /* a big friend wears a helmet and a heavy bag */
     if (this.big) { b.add(box(1.2, 1.25, .55, .2), "#1f2c4a", 0, 1.05, -.78); b.add(box(1.24, .18, .6, .06), "#f3cd8c", 0, 1.2, -.79); b.add(cyl(.62, .78, .34, 20), "#f3cd8c", 0, 1.98, 0); b.add(cyl(1, 1, .1, 22), "#e0b268", 0, 1.84, .06); }
-    up.add(b.mesh()); this.eyes = bagged([-1, 1].map(s => [disc(.13), "#131312", s * .455, 0, 0])); this.eyes.position.set(0, 1.2, .63); this.eyes.castShadow = false; up.add(this.eyes);
+    if (wear) wear(b); up.add(b.mesh()); this.eyes = bagged([-1, 1].map(s => [disc(.13), "#131312", s * .455, 0, 0])); this.eyes.position.set(0, 1.2, .63); this.eyes.castShadow = false; up.add(this.eyes);
     this.legs = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .34, .4, 0); p.add(bagged([[pill(.125, .22), skin, 0, -.11, 0]])); return p; }); g.add(...this.legs); this.size = this.big ? .9 : .58; g.scale.setScalar(this.size); this.walk = 0; this.glad = 0; this.face = 0;
   }
   step(dt, yaw) {
@@ -67,6 +69,21 @@ function waves(look, falls) {
   c.tex.wrapS = c.tex.wrapT = 1000; return c.tex;
 }
 
+/* water that fills the squares c of a grid and falls off its edges. me: who owns root, moves and look. way: where it flows */
+export function pour(me, { size, X, Z, near, all, solid, hot, way, y = SEA }) {
+  const L = me.look, geo = [], falls = [], foam = new Bag(), tex = waves(L), down = waves(L, true);
+  for (let c = 0; c < size; c++) { if (!all(c) || solid(c)) continue; const x = X(c), z = Z(c), p = new T.PlaneGeometry(2, 2), u = p.attributes.uv, v = p.attributes.position; for (let i = 0; i < 4; i++) u.setXY(i, (x + v.getX(i)) / 8, (z - v.getY(i)) / -8); p.rotateX(-PI / 2); p.translate(x, y, z); geo.push(p);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = near(c, dx, dz); if (n >= 0 && solid(n)) foam.add(box(dx ? .2 : 2.1, .07, dz ? .2 : 2.1, .03), L.foam, x + dx * .9, y + .02, z + dz * .9); if (n >= 0 && all(n)) continue;
+      /* the water leaves the world here */
+      const h = 7.5, q = new T.PlaneGeometry(2.02, h, 1, 4), w = q.attributes.uv, a = []; for (let i = 0; i < q.attributes.position.count; i++) { const k = (q.attributes.position.getY(i) + h / 2) / h; w.setXY(i, w.getX(i) * .5 + c * .37, k * 1.4); a.push(1, 1, 1, Math.pow(k, 1.3)); } q.setAttribute("color", new T.Float32BufferAttribute(a, 4)); q.rotateY(dx ? dx * PI / 2 : dz > 0 ? 0 : PI); q.translate(x + dx * 1.03, y - h / 2 + .02, z + dz * 1.03); falls.push(q); foam.add(box(dx ? .24 : 2, .12, dz ? .24 : 2, .05), L.foam, x + dx * 1, y + .01, z + dz * 1); } }
+  const m = new T.Mesh(T.mergeGeometries(geo), hot ? new T.MeshBasicMaterial({ map: tex }) : new T.MeshLambertMaterial({ map: tex })); m.receiveShadow = true; me.root.add(m); const f = foam.mesh(hot ? glowing : paint, false); me.root.add(f); me.moves.push(t => { f.position.y = Math.sin(t * 1.7) * .03; });
+  if (falls.length) { const all1 = T.mergeGeometries(falls), back = new T.Mesh(all1, new T.MeshBasicMaterial({ color: L.water, vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false, opacity: .8 })), fr = new T.Mesh(all1, new T.MeshBasicMaterial({ map: down, vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false })); fr.renderOrder = 1; me.root.add(back, fr); }
+  me.moves.push(t => { tex.offset.set(t * way[0], t * way[1]); down.offset.y = t * (hot ? .22 : .75); });
+}
+
+/* clouds that cross the sky under a world */
+export function clouds(me) { const L = me.look, N = 11, a = W + 14, air = me.air = new T.Group(); me.root.add(air); me.moves.push(...Array.from({ length: N }, (_, i) => { const s = .8 + noise(i) * 1.1, m = bagged([[box(6 * s, 1.5 * s, 3 * s, .72 * s), L.cloud], [box(3 * s, 1.8 * s, 2.5 * s, .85 * s), L.cloud, -.6 * s, .9 * s, 0], [box(2.1 * s, 1.2 * s, 2.1 * s, .58 * s), L.cloud, 1.5 * s, .6 * s, .2 * s], [box(2.4 * s, .9 * s, 1.9 * s, .44 * s), L.cloud, -2.6 * s, -.1 * s, .5 * s]]); m.castShadow = m.receiveShadow = false; air.add(m); const z = -H - 6 + (H * 2 + 12) * ((i + .5) / N), y = -9 - noise(i + 60) * 5, v = .6 + noise(i + 80) * .7, p = noise(i + 40); return t => { const k = (p + t * .009 * v) % 1; m.position.set(-a - 6 + k * (a * 2 + 12), y + Math.sin(t * .3 + p * 9) * .5, z); m.scale.setScalar(Math.max(.01, Math.min(1, k * 8, (1 - k) * 8))); }; })); }
+
 /* ---- one world ---- */
 class Land {
   constructor(s) {
@@ -86,7 +103,7 @@ class Land {
       if (G[c] === 1) { b.add(cyl(.86, 1, 1.5, 9), s.land === "Volcano" ? "#54434f" : "#a9b0bd", x, -.8, z, 0, c); b.add(cyl(.78, .86, .16, 9), s.land === "Volcano" ? "#6d5965" : s.land === "Canyon" ? "#f2bd85" : "#c6ccd6", x, -.07, z, 0, c); if (!wet) b.add(cyl(.9, .1, 1.9, 8), L.rock, x, -2.3, z); if (s.land !== "Volcano") b.add(box(.5, .08, .4, .04), "#8fb774", x + .3, .03, z - .35, 0, c); }
       if (G[c] === 2) { const q = new T.Group(); q.position.set(x, 0, z); g.add(q); const f = STOP[s.land](q); if (f) this.moves.push(f); }
     }
-    if (wet) this.sea(G, near, all, solid);
+    if (wet) pour(this, { size: W * H, X, Z, near, all, solid, hot: this.land === "Volcano", way: { River: [-.045, .012], Canyon: [0, .11], Swamp: [.01, .006], Volcano: [.016, .012] }[this.land] });
     /* the camp and the flag */
     const S = [], F = []; G.forEach((t, c) => { if (t === 6) S.push(c); if (t === 7) F.push(c); }); const far = a => a.slice().sort((p, q) => Math.hypot(X(q), Z(q)) - Math.hypot(X(p), Z(p)));
     this.camp = this.spots(S, s.kin); this.goal = this.spots(F, s.kin); const t = far(S)[0], f = far(F)[0], ty = X(t) > 0 ? -.5 : .5; b.add(cyl(.05, .95, 1.3, 4), "#e98f58", X(t), .65, Z(t) + .1, 0, PI / 4 + ty); b.add(cut([[-.34, 0], [.34, 0], [0, .86]], .08), "#1f2c4a", X(t), 0, Z(t) + .76, -.3); b.add(ball(.09, 1), "#f3cd8c", X(t), 1.34, Z(t) + .1);
@@ -99,27 +116,16 @@ class Land {
     if (s.land === "Storm") this.rain();
     this.friends = s.kin.map((load, i) => { const f = new Friend(i, load); this.put(f, i < s.saved ? this.goal[i] : this.camp[i]); g.add(f.g); return f; });
     /* the free squares, shown while a piece is in hand */
-    this.net = new T.Mesh(new T.BufferGeometry(), flat("#ffffff", 0)); this.net.renderOrder = 2; g.add(this.net); this.sky(L); this.ghosts = new T.Group(); g.add(this.ghosts);
+    this.net = new T.Mesh(new T.BufferGeometry(), flat("#ffffff", 0)); this.net.renderOrder = 2; g.add(this.net); clouds(this); this.ghosts = new T.Group(); g.add(this.ghosts);
   }
   /* a free place for each friend: the big ones take a square alone */
   spots(cells, kin) { const a = cells.slice().sort((p, q) => Math.hypot(X(p), Z(p)) - Math.hypot(X(q), Z(q))), out = []; let at = 0, half = -1; kin.forEach((load, i) => { if (load > 1) { const c = a[at++ % a.length]; out[i] = [X(c), Z(c)]; } }); kin.forEach((load, i) => { if (load > 1) return; if (half < 0) { half = a[at++ % a.length]; out[i] = [X(half) - .48, Z(half) + .1]; } else { out[i] = [X(half) + .48, Z(half) - .1]; half = -1; } }); return out; }
   put(f, [x, z]) { f.g.position.set(x, 0, z); }
-  sea(G, near, all, solid) {
-    const L = this.look, geo = [], falls = [], foam = new Bag(), tex = waves(L), down = waves(L, true), hot = this.land === "Volcano";
-    for (let c = 0; c < W * H; c++) { if (!all(c) || solid(c)) continue; const x = X(c), z = Z(c), p = new T.PlaneGeometry(2, 2), u = p.attributes.uv, v = p.attributes.position; for (let i = 0; i < 4; i++) u.setXY(i, (x + v.getX(i)) / 8, (z - v.getY(i)) / -8); p.rotateX(-PI / 2); p.translate(x, SEA, z); geo.push(p);
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = near(c, dx, dz); if (n >= 0 && solid(n)) foam.add(box(dx ? .2 : 2.1, .07, dz ? .2 : 2.1, .03), L.foam, x + dx * .9, SEA + .02, z + dz * .9); if (n >= 0 && all(n)) continue;
-        /* the water leaves the world here */
-        const h = 7.5, q = new T.PlaneGeometry(2.02, h, 1, 4), w = q.attributes.uv, a = []; for (let i = 0; i < q.attributes.position.count; i++) { const k = (q.attributes.position.getY(i) + h / 2) / h; w.setXY(i, w.getX(i) * .5 + c * .37, k * 1.4); a.push(1, 1, 1, Math.pow(k, 1.3)); } q.setAttribute("color", new T.Float32BufferAttribute(a, 4)); q.rotateY(dx ? dx * PI / 2 : dz > 0 ? 0 : PI); q.translate(x + dx * 1.03, SEA - h / 2 + .02, z + dz * 1.03); falls.push(q); foam.add(box(dx ? .24 : 2, .12, dz ? .24 : 2, .05), L.foam, x + dx * 1, SEA + .01, z + dz * 1); } }
-    const m = new T.Mesh(T.mergeGeometries(geo), hot ? new T.MeshBasicMaterial({ map: tex }) : new T.MeshLambertMaterial({ map: tex })); m.receiveShadow = true; this.root.add(m); const f = foam.mesh(hot ? glowing : paint, false); this.root.add(f); this.moves.push(t => { f.position.y = Math.sin(t * 1.7) * .03; });
-    if (falls.length) { const all1 = T.mergeGeometries(falls), back = new T.Mesh(all1, new T.MeshBasicMaterial({ color: L.water, vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false, opacity: .8 })), fr = new T.Mesh(all1, new T.MeshBasicMaterial({ map: down, vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false })); fr.renderOrder = 1; this.root.add(back, fr); }
-    const way = { River: [-.045, .012], Canyon: [0, .11], Swamp: [.01, .006], Volcano: [.016, .012] }[this.land]; this.moves.push(t => { tex.offset.set(t * way[0], t * way[1]); down.offset.y = t * (hot ? .22 : .75); });
-  }
-  sky(L) { const N = 11, a = W + 14, air = this.air = new T.Group(); this.root.add(air); this.moves.push(...Array.from({ length: N }, (_, i) => { const s = .8 + noise(i) * 1.1, m = bagged([[box(6 * s, 1.5 * s, 3 * s, .72 * s), L.cloud], [box(3 * s, 1.8 * s, 2.5 * s, .85 * s), L.cloud, -.6 * s, .9 * s, 0], [box(2.1 * s, 1.2 * s, 2.1 * s, .58 * s), L.cloud, 1.5 * s, .6 * s, .2 * s], [box(2.4 * s, .9 * s, 1.9 * s, .44 * s), L.cloud, -2.6 * s, -.1 * s, .5 * s]]); m.castShadow = m.receiveShadow = false; air.add(m); const z = -H - 6 + (H * 2 + 12) * ((i + .5) / N), y = -9 - noise(i + 60) * 5, v = .6 + noise(i + 80) * .7, p = noise(i + 40); return t => { const k = (p + t * .009 * v) % 1; m.position.set(-a - 6 + k * (a * 2 + 12), y + Math.sin(t * .3 + p * 9) * .5, z); m.scale.setScalar(Math.max(.01, Math.min(1, k * 8, (1 - k) * 8))); }; })); }
   rain() { const n = 150, m = new T.Mesh(T.mergeGeometries(Array.from({ length: n }, (_, i) => box(.035, 1.1, .035, .01).clone().translate((noise(i) - .5) * 24, noise(i + 300) * 20, (noise(i + 600) - .5) * 28))), flat("#dbe3ff", .3)), o = m.clone(); this.root.add(m, o); this.moves.push(t => { const k = t * 14 % 20; m.position.set(-k * .1, -k, 0); o.position.set(-k * .1 + 2, 20 - k, 0); }); }
 }
 
 /* ---- the stage: the camera, the light, and what plays over time ---- */
-export class World {
+export class Stage {
   constructor(cv) {
     this.cv = cv; this.gl = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "high-performance" }); this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.setClearColor(0, 0); this.scene = new T.Scene(); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 300);
     this.hemi = new T.HemisphereLight("#fff", "#ead9c0", 2); const s = this.sun = new T.DirectionalLight("#fff0d6", 2); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.normalBias = .05; s.shadow.bias = -.0004; s.shadow.radius = 3; const q = s.shadow.camera; q.left = q.bottom = -19; q.right = q.top = 19; q.near = 1; q.far = 120; q.updateProjectionMatrix(); this.scene.add(this.hemi, s, s.target);
@@ -128,13 +134,32 @@ export class World {
   /* something that plays: f gets 0 to 1, then end */
   act(ms, f, wait = 0, end) { if (calm) { f(1); if (end) end(); return; } this.acts.push({ t: -wait / 1000, d: ms / 1000, f, end }); if (wait) f(0); }
   show(v) { if (v === this.on) return; this.on = v; if (v) { this.last = 0; requestAnimationFrame(this.tick); } }
+  drop(r) { this.scene.remove(r); r.traverse(o => { if (o.geometry && !o.isSprite && o.geometry.attributes.color) o.geometry.dispose(); }); }
+  /* ---- what the screen shows ---- */
+  fit(top, bottom, left = 0, right = 0) { if (top !== undefined) this.view = { top, bottom, left, right }; if (!this.view) return; const v = this.view, w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.thrift); this.gl.setSize(w, h, false); const free = w - v.left - v.right, tall = (v.bottom - v.top) > free * .95, a = this.aim; a.yaw = tall ? .3 : PI / 2 - .34; a.tilt = tall ? .98 : .86;
+    let l = 1e9, r = -1e9, t = -1e9, b = 1e9; const cy = Math.cos(a.yaw), sy = Math.sin(a.yaw); for (const [x, y, z] of this.points()) { const u = x * cy - z * sy, e = y * Math.cos(a.tilt) - (x * sy + z * cy) * Math.sin(a.tilt); l = Math.min(l, u); r = Math.max(r, u); t = Math.max(t, e); b = Math.min(b, e); }
+    a.size = Math.max((r - l) / (free - 20), (t - b) / (v.bottom - v.top)); a.u = (l + r) / 2; a.v = (t + b) / 2; if (!this.seen) { this.seen = true; Object.assign(this.now, a); if (!calm) { this.now.size *= 1.5; this.now.yaw -= .9; } } if (calm) Object.assign(this.now, a); }
+  lens(now) { const { yaw, tilt, size, u, v } = now, c = this.cam, d = 120, w = innerWidth, h = innerHeight, q = this.view, ox = ((q.left + w - q.right) / 2 - w / 2) * size, oy = ((q.top + q.bottom) / 2 - h / 2) * size; c.position.set(Math.sin(yaw) * Math.cos(tilt) * d, Math.sin(tilt) * d, Math.cos(yaw) * Math.cos(tilt) * d); c.lookAt(0, 0, 0); c.left = u - ox - w / 2 * size; c.right = u - ox + w / 2 * size; c.top = v + oy + h / 2 * size; c.bottom = v + oy - h / 2 * size; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  /* the place on the ground (height y) under a point of the screen, and the point of the screen of a place */
+  ground(px, py, y = 0) { const v = new T.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, -1).unproject(this.cam), d = this.cam.getWorldDirection(new T.Vector3()); v.addScaledVector(d, (y - v.y) / d.y); return [v.x, v.z]; }
+  screen(x, y, z) { const v = new T.Vector3(x, y, z).project(this.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, 2 / this.now.size]; }
+  tick(ms) { if (!this.on) return; requestAnimationFrame(this.tick); const real = this.last ? ms - this.last : 16; this.last = ms; this.draw(Math.min(.05, real / 1000)); if (real < 200) { this.slow = this.slow * .96 + real * .04; /* a slow device draws fewer points */ if (this.slow > 27 && this.thrift > .5 && this.time > 3) { this.thrift = Math.max(.5, this.thrift - .2); this.slow = 16; this.fit(); } } }
+  draw(dt) {
+    const L = this.land; if (!L) return; this.time += calm ? 0 : dt; const t = this.time; for (const a of this.acts.slice()) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.f(k); if (k === 1) { const i = this.acts.indexOf(a); if (i >= 0) this.acts.splice(i, 1); if (a.end) a.end(); } }
+    const want = document.documentElement.dataset.theme === "dark" ? 1 : 0; this.dark += (want - this.dark) * Math.min(1, dt * 3.2); const n = this.dark, d = this.day, f = this.flash = Math.max(0, (this.flash || 0) - dt * 4); this.hemi.intensity = (2.1 - n * .45) * d + f * 2.5; this.hemi.color.set("#ffffff").lerp(C1.set("#a9b4e8"), n * .8); this.hemi.groundColor.set("#ead9c0").lerp(C1.set("#2b3358"), n); this.sun.intensity = (2 - n * .95) * d; this.sun.color.set("#fff0d6").lerp(C1.set("#cdd6ff"), n); this.sun.position.set(-16, 34, 15);
+    const k = 1 - Math.exp(-dt * 3.6), w = this.now, a = this.aim; w.yaw += (a.yaw + this.turn - w.yaw) * k; for (const q of ["tilt", "size", "u", "v"]) w[q] += ((a[q] || 0) - (w[q] || 0)) * k; if (!this.held) this.turn *= 1 - Math.min(1, dt * 2.5); const sway = calm ? 0 : Math.sin(t * .35) * .035; this.lens({ ...w, yaw: w.yaw + sway, v: w.v - (calm ? 0 : Math.sin(t * .8) * .16) });
+    for (const m of L.moves) m(t); /* the clouds always cross the screen from left to right */ L.air.rotation.y = a.yaw - .2; this.play(calm ? 0 : dt, t, w); this.gl.render(this.scene, this.cam);
+  }
+}
+
+/* ---- The bridge ---- */
+export class World extends Stage {
   /* the world of this state. intro: it comes up from the clouds */
   load(s, intro) {
     const old = this.land; this.acts = []; this.land = new Land(s); this.scene.add(this.land.root); if (old) { const r = old.root; if (intro && !calm && old.land !== this.land.land) this.act(420, k => { r.position.y = -26 * k * k; }, 0, () => this.drop(r)); else this.drop(r); }
     this.sync(s, true); const g = this.land.root; if (intro && !calm) { const other = !old || old.land !== s.land; if (other) { this.act(950, k => { const e = ease(k); g.position.y = (1 - e) * -24 + Math.sin(k * PI) * .9; }, old ? 200 : 0); this.now.yaw = this.aim.yaw - .9; } this.land.friends.forEach((f, i) => { const z = f.size; this.act(380, k => { f.g.scale.setScalar(Math.max(.001, z * (1 + Math.sin(k * PI) * .25) * Math.min(1, k * 1.6))); }, (other ? 600 : 80) + i * 70); }); }
     const d = this.land.look.day; this.day = d; this.fit();
   }
-  drop(r) { this.scene.remove(r); r.traverse(o => { if (o.geometry && !o.isSprite && o.geometry.attributes.color) o.geometry.dispose(); }); }
   /* wood, creatures and signs follow the state */
   sync(s, quiet) {
     const L = this.land, n = W * H; for (let c = 0; c < n; c++) {
@@ -166,22 +191,12 @@ export class World {
   bite(c, at) { const k = this.land.crocs.find(o => o.c === at); if (!k) return; const x = (X(c) - X(at)) * .5, z = (Z(c) - Z(at)) * .5; k.g.rotation.y = Math.atan2(x, z); this.act(460, e => { const u = Math.sin(e * PI); k.g.position.set(X(at) + x * u, SEA + .12 + u * .5, Z(at) + z * u); k.m.rotation.x = -u * .5; }); }
   strike(c) { const g = new T.Group(), b = new Bag(); let x = 0, z = 0; for (let y = 0; y < 14; y += 1.4) { const nx = (Math.random() - .5) * 1.1, nz = (Math.random() - .5) * .6, l = Math.hypot(nx - x, 1.4); b.add(box(.17, l, .17, .03), "#fff6d6", (x + nx) / 2, y + .7, z, 0, 0, Math.atan2(x - nx, 1.4)); x = nx; } g.add(b.mesh(glowing, false)); g.position.set(X(c), 0, Z(c)); this.land.root.add(g); this.flash = 1; this.act(260, k => { g.visible = k < .35 || (k > .5 && k < .75); }, 0, () => g.removeFromParent()); }
   cheer(v) { this.party = v; for (const f of this.land.friends) f.glad = v ? 1 : 0; }
-
-  /* ---- what the screen shows ---- */
-  fit(top, bottom, left = 0, right = 0) { if (top !== undefined) this.view = { top, bottom, left, right }; if (!this.view) return; const v = this.view, w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.thrift); this.gl.setSize(w, h, false); const free = w - v.left - v.right, tall = (v.bottom - v.top) > free * .95, a = this.aim; a.yaw = tall ? .3 : PI / 2 - .34; a.tilt = tall ? .98 : .86;
-    let l = 1e9, r = -1e9, t = -1e9, b = 1e9; const cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), M = R.MAPS[this.land ? this.land.land : "River"]; M.forEach((row, j) => row.split("").forEach((q, i) => { if (q === " ") return; for (const dx of [-1, 1]) for (const dz of [-1, 1]) for (const y of [q === "M" || q === "G" ? 2.4 : .4, -1.4]) { const x = X(i) + dx, z = (j - (H - 1) / 2) * 2 + dz, u = x * cy - z * sy, e = y * Math.cos(a.tilt) - (x * sy + z * cy) * Math.sin(a.tilt); l = Math.min(l, u); r = Math.max(r, u); t = Math.max(t, e); b = Math.min(b, e); } }));
-    a.size = Math.max((r - l) / (free - 20), (t - b) / (v.bottom - v.top)); a.u = (l + r) / 2; a.v = (t + b) / 2; if (!this.seen) { this.seen = true; Object.assign(this.now, a); if (!calm) { this.now.size *= 1.5; this.now.yaw -= .9; } } if (calm) Object.assign(this.now, a); }
-  lens(now) { const { yaw, tilt, size, u, v } = now, c = this.cam, d = 120, w = innerWidth, h = innerHeight, q = this.view, ox = ((q.left + w - q.right) / 2 - w / 2) * size, oy = ((q.top + q.bottom) / 2 - h / 2) * size; c.position.set(Math.sin(yaw) * Math.cos(tilt) * d, Math.sin(tilt) * d, Math.cos(yaw) * Math.cos(tilt) * d); c.lookAt(0, 0, 0); c.left = u - ox - w / 2 * size; c.right = u - ox + w / 2 * size; c.top = v + oy + h / 2 * size; c.bottom = v + oy - h / 2 * size; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
-  /* the square under a point of the screen, or -1 */
-  cell(px, py) { const v = new T.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, -1).unproject(this.cam), d = this.cam.getWorldDirection(new T.Vector3()); v.addScaledVector(d, -v.y / d.y); const x = Math.round(v.x / 2 + (W - 1) / 2), z = Math.round(v.z / 2 + (H - 1) / 2); return x < 0 || z < 0 || x >= W || z >= H ? -1 : z * W + x; }
-  /* where a square is on the screen, and how wide */
-  px(c, y = 0) { const v = new T.Vector3(X(c), y, Z(c)).project(this.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, 2 / this.now.size]; }
-  tick(ms) { if (!this.on) return; requestAnimationFrame(this.tick); const real = this.last ? ms - this.last : 16; this.last = ms; this.draw(Math.min(.05, real / 1000)); if (real < 200) { this.slow = this.slow * .96 + real * .04; /* a slow device draws fewer points */ if (this.slow > 27 && this.thrift > .5 && this.time > 3) { this.thrift = Math.max(.5, this.thrift - .2); this.slow = 16; this.fit(); } } }
-  draw(dt) {
-    const L = this.land; if (!L) return; this.time += calm ? 0 : dt; const t = this.time; for (const a of this.acts.slice()) { a.t += dt; if (a.t < 0) continue; const k = Math.min(1, a.t / a.d); a.f(k); if (k === 1) { const i = this.acts.indexOf(a); if (i >= 0) this.acts.splice(i, 1); if (a.end) a.end(); } }
-    const want = document.documentElement.dataset.theme === "dark" ? 1 : 0; this.dark += (want - this.dark) * Math.min(1, dt * 3.2); const n = this.dark, d = this.day, f = this.flash = Math.max(0, (this.flash || 0) - dt * 4); this.hemi.intensity = (2.1 - n * .45) * d + f * 2.5; this.hemi.color.set("#ffffff").lerp(C1.set("#a9b4e8"), n * .8); this.hemi.groundColor.set("#ead9c0").lerp(C1.set("#2b3358"), n); this.sun.intensity = (2 - n * .95) * d; this.sun.color.set("#fff0d6").lerp(C1.set("#cdd6ff"), n); this.sun.position.set(-16, 34, 15);
-    const k = 1 - Math.exp(-dt * 3.6), w = this.now, a = this.aim; w.yaw += (a.yaw + this.turn - w.yaw) * k; for (const q of ["tilt", "size", "u", "v"]) w[q] += ((a[q] || 0) - (w[q] || 0)) * k; if (!this.held) this.turn *= 1 - Math.min(1, dt * 2.5); const sway = calm ? 0 : Math.sin(t * .35) * .035; this.lens({ ...w, yaw: w.yaw + sway, v: w.v - (calm ? 0 : Math.sin(t * .8) * .16) });
-    for (const m of L.moves) m(t); /* the clouds always cross the screen from left to right */ L.air.rotation.y = a.yaw - .2; for (const o of L.friends) o.step(calm ? 0 : dt, w.yaw); const net = L.net.material, to = L.net.userData.to || 0; net.opacity += (to - net.opacity) * Math.min(1, dt * 9); L.net.visible = net.opacity > .01; L.ghosts.position.y = Math.sin(t * 4) * .08; for (const g of L.signs) { g.userData.m.rotation.y = w.yaw; g.userData.m.position.y = 1.15 + Math.sin(t * 4) * .14; g.userData.r.scale.setScalar(1 + Math.sin(t * 5) * .07); } this.gl.render(this.scene, this.cam);
-  }
+  /* the corners the camera must show */
+  points() { const out = []; R.MAPS[this.land ? this.land.land : "River"].forEach((row, j) => row.split("").forEach((q, i) => { if (q !== " ") for (const dx of [-1, 1]) for (const dz of [-1, 1]) for (const y of [q === "M" || q === "G" ? 2.4 : .4, -1.4]) out.push([X(i) + dx, y, (j - (H - 1) / 2) * 2 + dz]); })); return out; }
+  /* the square under a point of the screen, or -1, and where a square is on the screen, and how wide */
+  cell(px, py) { const v = this.ground(px, py), x = Math.round(v[0] / 2 + (W - 1) / 2), z = Math.round(v[1] / 2 + (H - 1) / 2); return x < 0 || z < 0 || x >= W || z >= H ? -1 : z * W + x; }
+  px(c, y = 0) { return this.screen(X(c), y, Z(c)); }
+  play(dt, t, w) { const L = this.land; for (const o of L.friends) o.step(dt, w.yaw); const net = L.net.material, to = L.net.userData.to || 0; net.opacity += (to - net.opacity) * Math.min(1, dt * 9); L.net.visible = net.opacity > .01; L.ghosts.position.y = Math.sin(t * 4) * .08; for (const g of L.signs) { g.userData.m.rotation.y = w.yaw; g.userData.m.position.y = 1.15 + Math.sin(t * 4) * .14; g.userData.r.scale.setScalar(1 + Math.sin(t * 5) * .07); } }
 }
 const C1 = new T.Color();
+export { clamp, ease, calm, flat, glowing, noise };

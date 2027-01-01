@@ -44,7 +44,7 @@ window.Bridge = function (K) {
   /* the world takes the room between the words and the buttons */
   function fit() { if (!world || K.id() !== "the-bridge") return; var a = el.say.getBoundingClientRect(), b = el.tools.getBoundingClientRect(), w = el.board.getBoundingClientRect(); if (w.left > 60) world.fit(w.top, w.bottom - 30, w.left, 20); else world.fit(a.bottom + 4, b.top - 8); }
   function wake() {
-    if (world || loading) return; loading = import("/games/world.js?v=1").then(function (m) {
+    if (world || loading) return; loading = import("/games/world.js?v=2").then(function (m) {
       var cv = document.createElement("canvas"); cv.className = "world"; cv.setAttribute("aria-hidden", "true"); document.body.insertBefore(cv, document.body.firstChild); world = new m.World(cv); window.bridge = { world: world, busy: function () { return busy; } };
     }).catch(function (e) { world = false; if (window.console) console.warn(e); }).then(function () { loading = null; if (K.id() !== "the-bridge") return; K.render(); var s = K.state(); if (world) game.enter(s); });
   }

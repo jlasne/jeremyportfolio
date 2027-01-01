@@ -1,5 +1,5 @@
 /* /games: the rules of each game, behind the "?" button. A short sentence and a small drawing for each point.
-   K: the drawings of games.js, duo.js and bridge.js, so the pieces look like the ones on the board */
+   K: the drawings of games.js and bridge.js, so the pieces look like the ones on the board */
 window.Help = function (K) {
   var O = "#e98f58", S = "#a9c4b1", G = "#f3cd8c", P = "#f3f2ee", I = "#131312", LID = "#46567c", LIT = "#5d6f9a", ICE = "#dbe6ec";
   /* a drawing is 120 by 90 */
@@ -50,7 +50,7 @@ window.Help = function (K) {
     ],
     "thin-ice": [
       [pic(floes(ANY) + guy(0, 48, 32, 23) + [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(function (d) { return '<circle cx="' + (59 + d[0] * 26) + '" cy="' + (44 + d[1] * 26) + '" r="4.5" fill="' + O + '"/>'; }).join("")), "Move one step, in any direction."],
-      [pic(floes(function (i, j) { return !(i === 2 && !j); }) + guy(0, 22, 58, 23) + line("M42 56Q52 22 78 18", P, 4, 'stroke-dasharray="1 8"') + line("M76 10l8 8M92 8l-3 8M94 26l-8-3", ICE, 4)), "Then break one square, wherever nobody stands."],
+      [pic(floes(function (i, j) { return !(i === 2 && !j); }) + guy(0, 22, 58, 23) + line("M42 56Q52 22 78 18", P, 4, 'stroke-dasharray="1 8"') + line("M76 10l8 8M92 8l-3 8M94 26l-8-3", ICE, 4)), "Then break one square, wherever nobody stands. Peaks of ice stay: nobody crosses or breaks them."],
       [pic(guy(1, 40, 14, 40, "lost") + '<path d="M0 54Q15 44 30 54T60 54T90 54T120 54V90H0Z" fill="' + LID + '"/>' + line("M0 54Q15 44 30 54T60 54T90 54T120 54", "#8794b5")), "No square left around you? You fall in, and the other wins."]
     ],
     "the-bridge": [

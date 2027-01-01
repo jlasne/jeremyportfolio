@@ -172,13 +172,20 @@
   function more(s) { if (!s.hold) return false; s.hold = false; s.over = stuck(s); return true; }
 
 
-  /* ---- thin ice: 7 by 7. On each turn a player moves one step, in any of the 8 ways, then breaks one square of ice.
-     The first who cannot move falls in ---- */
-  function thin(first) { return { ice: range(49).map(function () { return 1; }), at: [45, 3], turn: first, step: "move", last: null, over: false }; }
-  function steps(s, p) { var a = s.at[p]; return range(49).filter(function (c) { return s.ice[c] && c !== s.at[0] && c !== s.at[1] && Math.abs(c % 7 - a % 7) < 2 && Math.abs(Math.floor(c / 7) - Math.floor(a / 7)) < 2; }); }
+  /* ---- thin ice: 7 wide, 9 tall, in 5 shapes that look the same from both ends. On each turn a player moves one step, in any of the 8 ways, then breaks one square of ice.
+     The first who cannot move falls in. ice: 1 ice, 0 water, 2 a peak that nobody crosses or breaks ---- */
+  var FLOES = {
+    Floe: ["  #B#  ", " ##### ", "#######", "#######", "#######", "#######", "#######", " ##### ", "  #A#  "],
+    Ring: ["  #B#  ", " ##### ", "### ###", "##   ##", "##   ##", "##   ##", "### ###", " ##### ", "  #A#  "],
+    Strait: ["###B###", "#######", "#######", " ##### ", "  ###  ", " ##### ", "#######", "#######", "###A###"],
+    Peaks: ["###B###", "#^###^#", "#######", "#^##^##", "#######", "##^##^#", "#######", "#^###^#", "###A###"],
+    Star: ["#  #  #", "## # ##", "###B###", "  ###  ", "#######", "  ###  ", "###A###", "## # ##", "#  #  #"]
+  };
+  function thin(first, floe) { var m = FLOES[floe] ? floe : "Floe", a = FLOES[m].join(""); return { floe: m, ice: a.split("").map(function (t) { return t === " " ? 0 : t === "^" ? 2 : 1; }), at: [a.indexOf("A"), a.indexOf("B")], turn: first, step: "move", last: null, over: false }; }
+  function steps(s, p) { var a = s.at[p]; return range(63).filter(function (c) { return s.ice[c] === 1 && c !== s.at[0] && c !== s.at[1] && Math.abs(c % 7 - a % 7) < 2 && Math.abs(Math.floor(c / 7) - Math.floor(a / 7)) < 2; }); }
   function step(s, c) { if (s.over || s.step !== "move" || steps(s, s.turn).indexOf(c) < 0) return false; s.last = { who: s.turn, from: s.at[s.turn], to: c, hole: -1 }; s.at[s.turn] = c; s.step = "break"; return true; }
   function smash(s, c) {
-    if (s.over || s.step !== "break" || !s.ice[c] || c === s.at[0] || c === s.at[1]) return false;
+    if (s.over || s.step !== "break" || s.ice[c] !== 1 || c === s.at[0] || c === s.at[1]) return false;
     s.ice[c] = 0; s.last.hole = c; s.step = "move"; if (steps(s, 1 - s.turn).length) s.turn = 1 - s.turn; else s.over = true; /* the turn stays with the winner */
     return true;
   }
@@ -285,5 +292,5 @@
     return s;
   }
 
-  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, WIDE: WIDE, TALL: TALL, LANDS: LANDS, MAPS: MAPS, STEEP: STEEP, spun: spun, under: under, lies: lies, way: way, walkOver: walkOver, lay1: lay1, nature: nature, settle: settle, bridge: bridge, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  out.Rules = { thin: thin, FLOES: FLOES, steps: steps, step: step, smash: smash, WIDE: WIDE, TALL: TALL, LANDS: LANDS, MAPS: MAPS, STEEP: STEEP, spun: spun, under: under, lies: lies, way: way, walkOver: walkOver, lay1: lay1, nature: nature, settle: settle, bridge: bridge, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);
