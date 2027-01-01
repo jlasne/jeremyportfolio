@@ -16,7 +16,6 @@ window.Help = function (K) {
   function disc(p, x, y, w, won) { return set(K.disc(p, won ? "line" : "", "", ""), x, y, w); }
   function wood(x, y, w, p) { return set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, p) + "</svg>", x, y, w); }
   function slabs() { return '<path d="M0 0H20V90H0ZM100 0H120V90H100Z" fill="#4f705d"/>'; }
-  function dot(n, p, x, y, w) { return set(K.germ({ n: n, p: p }), x, y, w, w * 1.25); }
   function ship(i, n, p, x, y, w, v, down) { return set(K.hull({ n: n, v: v }, p, down, i), x, y, v ? w / n : w, v ? w : w / n); }
   function floes(f) { return grid(21, 6, 24, 3, 3, function (i, j, x, y) { return f(i, j) ? sq(x, y, 24, ICE) : ""; }); }
   var ANY = function () { return true; };
@@ -54,18 +53,13 @@ window.Help = function (K) {
       [pic(floes(function (i, j) { return !(i === 2 && !j); }) + guy(0, 22, 58, 23) + line("M42 56Q52 22 78 18", P, 4, 'stroke-dasharray="1 8"') + line("M76 10l8 8M92 8l-3 8M94 26l-8-3", ICE, 4)), "Then break one square, wherever nobody stands."],
       [pic(guy(1, 40, 14, 40, "lost") + '<path d="M0 54Q15 44 30 54T60 54T90 54T120 54V90H0Z" fill="' + LID + '"/>' + line("M0 54Q15 44 30 54T60 54T90 54T120 54", "#8794b5")), "No square left around you? You fall in, and the other wins."]
     ],
-    sprouts: [
-      [pic(line("M24 60Q60 10 96 52", O, 5) + dot(1, -1, 10, 42, 28) + dot(1, -1, 82, 34, 28) + dot(2, 0, 47, 14, 26)), "Draw a line from one dot to another, or back to the same dot. A new dot grows on it."],
-      [pic(line("M18 24L102 66", S, 5) + line("M24 70L52 52", O, 5) + line("M62 34l14 14M76 34l-14 14", "#ef7d6b", 5)), "A line has to stay clear of all the others."],
-      [pic(dot(0, 1, 2, 26, 34) + dot(1, 1, 31, 26, 34) + dot(2, 1, 60, 26, 34) + dot(3, 1, 88, 26, 34)), "A dot takes 3 lines. Each leaf is one it can still take, then it sleeps."],
-      [pic(guy(0, 14, 26, 38, "won") + guy(1, 68, 26, 38, "lost")), "The last player who can draw a line wins."]
-    ],
     "the-bridge": [
-      [pic(slabs() + [0, 1, 2, 3].map(function (i) { return wood(20 + i * 20, 34, 20, i % 2); }).join("") + set(K.bud(2), 24, 12, 24)), "One team. Link the two banks, and the 6 friends walk over by themselves."],
-      [pic(wood(12, 18, 22, 0) + wood(34, 18, 22, 0) + wood(56, 18, 22, 0) + wood(64, 48, 22, 1) + wood(86, 48, 22, 1) + wood(86, 26, 22, 1)), "One turn each, place one of your own pieces. Tap it to turn it."],
-      [pic(wood(14, 26, 38, 0) + arrow(58, 45, 68, 45) + set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, 0) + K.SPLIT + "</svg>", 74, 26, 38)), "Wood holds 2 friends, then it sinks. You can fill the hole again."],
-      [pic(set(K.STONE, 14, 25, 40) + set(K.EDDY, 68, 27, 36)), "A rock holds all of them, so use it. A whirlpool holds no wood."],
-      [pic(guy(0, 14, 24, 40, "won") + guy(1, 66, 24, 40, "won")), "Bring all 6 over before your pieces run out. You win or lose together."]
+      [pic(slabs() + [0, 1, 2, 3].map(function (i) { return wood(20 + i * 20, 34, 20, i % 2); }).join("") + set(K.bud(2, true), 24, 12, 24)), "Link the two banks, and the friends walk over by themselves."],
+      [pic(wood(12, 18, 22, 0) + wood(34, 18, 22, 0) + wood(56, 18, 22, 0) + wood(64, 48, 22, 1) + wood(86, 48, 22, 1) + wood(86, 26, 22, 1)), "Each turn, place one piece. Tap it to turn it. Together, it is one turn each."],
+      [pic(wood(14, 26, 38, 0) + arrow(58, 45, 68, 45) + set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, 0) + K.SPLIT + "</svg>", 74, 26, 38)), "Wood holds 2 friends, then it sinks. A rock holds all of them."],
+      [pic(set(K.bud(4, true), 14, 40, 26) + set(K.bud(16, true), 62, 18, 50)), "A big friend weighs 2. They need wood that nobody walked on."],
+      [pic(set(K.CROC, 6, 8, 34) + set(K.LAVA, 46, 8, 32) + set(K.BOLT, 82, 6, 36) + set(K.EDDY, 22, 50, 30) + line("M78 50v26M68 67l10 10 10-10", "#8fa3d1", 5)), "Each landscape has its own danger, in one line above the board before you play."],
+      [pic(guy(0, 14, 24, 40, "won") + guy(1, 66, 24, 40, "won")), "Everyone over before the pieces run out, and you win. Each river can be won."]
     ]
   };
 };

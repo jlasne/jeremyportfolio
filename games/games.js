@@ -1,9 +1,9 @@
-/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, three more in duo.js.
+/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, two more in duo.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var NAMES = ["Orange", "Green"], COL = ["#e98f58", "#a9c4b1"], RIM = ["#1f2c4a", "#e98f58"], I = "#131312", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", N = "#1f2c4a";
-  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle", "thin-ice": "Thin ice", sprouts: "Sprouts", "the-bridge": "The bridge" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
+  var TITLE = { sudoku: "Sudoku", minesweeper: "Minesweeper", "2048": "2048", "power-of-4": "Power of 4", "naval-battle": "Naval battle", "thin-ice": "Thin ice", "the-bridge": "The bridge" }, BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 };
   var list = q(".list"), game = q(".game"), el = { players: q(".players"), say: q(".say"), board: q(".board"), tools: q(".tools"), cover: q(".cover") };
   var id = null, sel = -1, col = 3, busy = 0, air = 0, sure = 0, drag = null, flags = false, press1 = null, ghosts = [], swipe = null;
 
@@ -183,7 +183,7 @@
     root.classList.toggle("covered", on); el.cover.hidden = !on; if (!on) return false;
     put("cover", guy(p) + "<p>" + big + "</p><p>" + small + "</p>" + button("open", "I am " + NAMES[p], "go")); ["board", "tools", "players", "say"].forEach(function (n) { put(n, ""); }); return true;
   }
-  var KIT = { bud: bud, el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save,
+  var KIT = { bud: bud, el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save, hush: function () { clearTimeout(air); air = 0; },
     id: function () { return id; }, state: function () { return mem.on[id]; }, fresh: function () { fresh(); }, render: function () { render(); }, moved: function () { moved(); }, mid: function (n) { return mid(n); }, box: function (k) { return box(k); },
     blocked: function () { return !!air; }, wait: function (f, ms) { air = setTimeout(function () { air = 0; f(); }, ms); } }, DUO = window.Duo(KIT);
   Object.keys(DUO).forEach(function (n) { draw[n] = DUO[n].draw; });
@@ -498,7 +498,7 @@
     id = next; list.hidden = !!id; game.hidden = !id; q(".all").hidden = ask.hidden = !id; if (help.open) help.close(); ask.classList.toggle("new", !(mem.read && mem.read[id])); el.cover.hidden = true; root.classList.remove("covered");
     document.title = (id ? TITLE[id] + " · " : "") + "Games · Jeremy Lasne"; scrollTo(0, 0); if (!id) return;
     q(".game h1").textContent = TITLE[id]; game.setAttribute("data-g", id);
-    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level])) fresh(); /* no level: a grid from before the hard ones */ else if (s.phase === "place") s.cover = true; /* a reload never shows the ships */
+    var s = mem.on[id]; if (!s || (id === "sudoku" && !BLANKS[s.level]) || (DUO[id] && DUO[id].old && DUO[id].old(s))) fresh(); /* no level: a grid from before the hard ones */ else if (s.phase === "place") s.cover = true; /* a reload never shows the ships */
     render(); if (DUO[id] && DUO[id].enter) DUO[id].enter(mem.on[id]);
   }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
