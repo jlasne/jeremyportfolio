@@ -1,4 +1,4 @@
-/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, two more in duo.js.
+/* /games: the list, sudoku, minesweeper and 2048 for one, and two games for two players who share one screen. The rules are in rules.js, thin ice in duo.js, the bridge in bridge.js.
    Each game is a plain object kept in this browser, so a reload goes on where it stopped */
 (function () {
   var R = window.Rules, FX = window.FX, root = document.documentElement, q = function (s) { return document.querySelector(s); };
@@ -185,7 +185,7 @@
   }
   var KIT = { bud: bud, el: el, q: q, game: game, mem: mem, NAMES: NAMES, COL: COL, guy: guy, eyes: eyes, players: players, say: say, again: again, verdict: verdict, put: put, button: button, count: count, choose: choose, cover: cover, wins: wins, save: save, hush: function () { clearTimeout(air); air = 0; },
     id: function () { return id; }, state: function () { return mem.on[id]; }, fresh: function () { fresh(); }, render: function () { render(); }, moved: function () { moved(); }, mid: function (n) { return mid(n); }, box: function (k) { return box(k); },
-    blocked: function () { return !!air; }, wait: function (f, ms) { air = setTimeout(function () { air = 0; f(); }, ms); } }, DUO = window.Duo(KIT);
+    blocked: function () { return !!air; }, wait: function (f, ms) { air = setTimeout(function () { air = 0; f(); }, ms); } }, DUO = Object.assign(window.Duo(KIT), window.Bridge(KIT));
   Object.keys(DUO).forEach(function (n) { draw[n] = DUO[n].draw; });
   function pips(s, p) { var down = R.sunk(s, p); return s.ships[p].map(function (o) { return '<u class="' + (down.indexOf(o) >= 0 ? "down" : "") + '" style="--n:' + o.n + ";--c:" + COL[p] + '"></u>'; }).join(""); }
   function spot(o) { return "--x:" + o.x + ";--y:" + o.y + ";--w:" + (o.v ? 1 : o.n) + ";--h:" + (o.v ? o.n : 1); }

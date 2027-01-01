@@ -1,5 +1,5 @@
 /* /games: the rules of each game, behind the "?" button. A short sentence and a small drawing for each point.
-   K: the drawings of games.js and duo.js, so the pieces look like the ones on the board */
+   K: the drawings of games.js, duo.js and bridge.js, so the pieces look like the ones on the board */
 window.Help = function (K) {
   var O = "#e98f58", S = "#a9c4b1", G = "#f3cd8c", P = "#f3f2ee", I = "#131312", LID = "#46567c", LIT = "#5d6f9a", ICE = "#dbe6ec";
   /* a drawing is 120 by 90 */
@@ -15,7 +15,7 @@ window.Help = function (K) {
   function guy(p, x, y, w, mood) { return set(K.guy(p, mood), x, y, w, w * 1.1); }
   function disc(p, x, y, w, won) { return set(K.disc(p, won ? "line" : "", "", ""), x, y, w); }
   function wood(x, y, w, p) { return set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, p) + "</svg>", x, y, w); }
-  function slabs() { return '<path d="M0 0H20V90H0ZM100 0H120V90H100Z" fill="#4f705d"/>'; }
+  function isle(x, y, w) { return '<rect x="' + x + '" y="' + (y + 5) + '" width="' + w + '" height="24" rx="7" fill="#a46d45"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="6" fill="#a9d08e"/>'; }
   function ship(i, n, p, x, y, w, v, down) { return set(K.hull({ n: n, v: v }, p, down, i), x, y, v ? w / n : w, v ? w : w / n); }
   function floes(f) { return grid(21, 6, 24, 3, 3, function (i, j, x, y) { return f(i, j) ? sq(x, y, 24, ICE) : ""; }); }
   var ANY = function () { return true; };
@@ -54,12 +54,12 @@ window.Help = function (K) {
       [pic(guy(1, 40, 14, 40, "lost") + '<path d="M0 54Q15 44 30 54T60 54T90 54T120 54V90H0Z" fill="' + LID + '"/>' + line("M0 54Q15 44 30 54T60 54T90 54T120 54", "#8794b5")), "No square left around you? You fall in, and the other wins."]
     ],
     "the-bridge": [
-      [pic(slabs() + [0, 1, 2, 3].map(function (i) { return wood(20 + i * 20, 34, 20, i % 2); }).join("") + set(K.bud(2, true), 24, 12, 24)), "Link the two banks, and the friends walk over by themselves."],
-      [pic(wood(12, 18, 22, 0) + wood(34, 18, 22, 0) + wood(56, 18, 22, 0) + wood(64, 48, 22, 1) + wood(86, 48, 22, 1) + wood(86, 26, 22, 1)), "Each turn, place one piece. Tap it to turn it. Together, it is one turn each."],
-      [pic(wood(14, 26, 38, 0) + arrow(58, 45, 68, 45) + set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, 0) + K.SPLIT + "</svg>", 74, 26, 38)), "Wood holds 2 friends, then it sinks. A rock holds all of them."],
-      [pic(set(K.bud(4, true), 14, 40, 26) + set(K.bud(16, true), 62, 18, 50)), "A big friend weighs 2. They need wood that nobody walked on."],
-      [pic(set(K.CROC, 6, 8, 34) + set(K.LAVA, 46, 8, 32) + set(K.BOLT, 82, 6, 36) + set(K.EDDY, 22, 50, 30) + line("M78 50v26M68 67l10 10 10-10", "#8fa3d1", 5)), "Each landscape has its own danger, in one line above the board before you play."],
-      [pic(guy(0, 14, 24, 40, "won") + guy(1, 66, 24, 40, "won")), "Everyone over before the pieces run out, and you win. Each river can be won."]
+      [pic(isle(2, 50, 34) + isle(84, 26, 34) + wood(36, 48, 16, 0) + wood(52, 48, 16, 0) + wood(52, 32, 16, 1) + wood(68, 32, 16, 1) + '<path d="M8 50L18 32L28 50Z" fill="' + O + '"/>' + line("M102 26V6", P, 3) + '<path d="M102 5H118L113 11L118 17H102Z" fill="#e2574f"/>'), "Link the tent to the flag, and the friends walk over by themselves."],
+      [pic(wood(12, 18, 22, 0) + wood(34, 18, 22, 0) + wood(56, 18, 22, 0) + wood(64, 48, 22, 1) + wood(86, 48, 22, 1) + wood(86, 26, 22, 1)), "Each turn, place one piece: drag it to the map. Tap it to turn it. Together, it is one turn each."],
+      [pic(wood(14, 26, 38, 0) + arrow(58, 45, 68, 45) + set('<svg viewBox="0 0 100 100">' + K.plank(0, 0, 100, 0) + K.SPLIT + "</svg>", 74, 26, 38)), "Wood holds 2 friends, then it sinks. Islands and rocks hold all of them, so use them."],
+      [pic(set(K.bud(4, true), 14, 40, 26) + set(K.bud(16, true), 62, 22, 46) + '<path d="M56 26H114L104 20Q102 4 85 4Q68 4 66 20Z" fill="' + G + '"/>'), "A friend with a hat is heavy and weighs 2. They need wood that nobody walked on."],
+      [pic(set(K.CROC, 6, 10, 34) + set(K.BOLT, 78, 6, 36) + '<circle cx="59" cy="28" r="14" fill="#ff7a2f"/><text x="59" y="35" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">1</text>' + line("M38 54v24M28 69l10 10 10-10", "#62b3d4", 5) + line("M74 66a10 10 0 1 1 10 10", "#62b3d4", 5)), "Each of the 5 worlds has its own danger. It is written under its name before you play."],
+      [pic(guy(0, 14, 24, 40, "won") + guy(1, 66, 24, 40, "won")), "Everyone at the flag before the pieces run out, and you win. Each game can be won."]
     ]
   };
 };

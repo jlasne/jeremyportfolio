@@ -5,7 +5,7 @@
    A careful player keeps the best positions at each turn and looks for the fewest pieces. The river then gives that number, plus SPARE.
    A hasty player only looks at the piece in hand: how often they fail tells how hard a river is. */
 const fs = require("fs"), path = require("path"), R = require("../games/rules.js").Rules, OUT = path.join(__dirname, "../games/rivers.js");
-const SPARE = { Hard: 1, Expert: 0, Master: 0 }, LONG = { Hard: [8, 13], Expert: [10, 15], Master: [12, 18] }, CELLS = R.WIDE * R.TALL;
+const SPARE = { Hard: 1, Expert: 0, Master: 0 }, /* the fewest and the most pieces */ LONG = { Hard: [8, 13], Expert: [10, 15], Master: [12, 18] }, CELLS = R.WIDE * R.TALL;
 const copy = s => ({ ...s, wood: s.wood.map(w => w && { ...w }), crocs: s.crocs.map(o => ({ ...o })), sky: s.sky.slice(), hand: s.hand.map(h => h.slice()), bag: s.bag.map(h => h.slice()) });
 function flow(s) { while (R.walkOver(s)); R.nature(s); while (R.walkOver(s)); R.settle(s); return s; }
 function worth(s, n) { if (s.won) return 1e6; const w = R.way(s, true); let hold = 0; for (const d of s.wood) if (d) hold += d.h * (d.t ? Math.min(1, d.t / 4) : 1); return s.saved * 30 - (w ? w.cost : 12) * 10 + hold * 1.1; }
@@ -26,7 +26,7 @@ function find(land, level, side, want, from) {
     const a = R.bridge(land, level, seed, 30, alone), w = R.way(a, true); if (!w || w.cost < 4) continue;
     const best = solve(a, W); if (!best || best.length < LONG[level][0] || best.length > LONG[level][1]) continue;
     /* the count changes what each one holds, so look again with these pieces only */
-    for (let n = best.length + SPARE[level]; n < best.length + 4; n++) { const b = R.bridge(land, level, seed, n, alone); if (!solve(b, W)) continue; if (!solve(b, 1)) out.push([seed, n]); break; }
+    for (let n = best.length + SPARE[level]; n < best.length + 4; n++) { const b = R.bridge(land, level, seed, n, alone); const m = solve(b, W); if (!m) continue; /* at most 1 piece more than needed */ if (n - m.length < 2 && !solve(b, 1)) out.push([seed, n]); break; }
   }
   return out;
 }

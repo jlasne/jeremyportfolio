@@ -183,15 +183,22 @@
     return true;
   }
 
-  /* ---- the bridge: alone, or two players in one team. 6 columns and 7 rows between two banks, and 7 or 8 friends to bring from the left to the right.
-     Together it is one turn each, with pieces of their own. Alone, one player has all the pieces. As soon as wood and rocks link the banks, the friends walk. Wood holds 2 of them, or 1 big one, and a rock holds all.
-     Then the landscape moves (nature). wood[c]: { p: who laid it, i: the piece, h: how many it can still hold, t: the turns before it burns }.
-     A river is made from its seed alone. rivers.js keeps the seeds and the number of pieces; scripts/rivers.cjs finds them, and plays each one to the end first ---- */
-  var WIDE = 6, TALL = 7, SHAPES = { i2: [[0, 0], [1, 0]], i3: [[0, 0], [1, 0], [2, 0]], i4: [[0, 0], [1, 0], [2, 0], [3, 0]], v3: [[0, 0], [1, 0], [1, 1]], l4: [[0, 0], [1, 0], [2, 0], [2, 1]], j4: [[0, 0], [1, 0], [2, 0], [0, 1]], z4: [[0, 0], [1, 0], [1, 1], [2, 1]], t4: [[0, 0], [1, 0], [2, 0], [1, 1]] };
-  var LANDS = ["River", "Rapids", "Swamp", "Volcano", "Storm"], STEEP = {
-    Hard: { crew: 7, big: 1, rock: 3, whirl: 6, crocs: 1, burn: 6, bolts: 2, bags: [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]] },
-    Expert: { crew: 8, big: 2, rock: 2, whirl: 7, crocs: 2, burn: 5, bolts: 3, bags: [["i2", "i3", "i3", "i4"], ["v3", "l4", "j4", "z4", "t4"]] },
-    Master: { crew: 8, big: 4, rock: 2, whirl: 8, crocs: 3, burn: 5, bolts: 4, bags: [["i2", "i3", "i3", "i2"], ["v3", "l4", "j4", "z4", "t4"]] }
+  /* ---- the bridge: alone, or two players in one team. 5 worlds of 9 by 12 squares, each with a shape of its own, and 5 to 8 friends to bring from the camp to the flag.
+     Together it is one turn each, with pieces of their own. Alone, one player has all the pieces. As soon as land and wood link the camp to the flag, the friends walk.
+     Wood holds 2 of them, or 1 big one; land and rocks hold all. Then the world moves (nature). wood[c]: { p: who laid it, i: the piece, h: how many it can still hold, t: the turns before it burns }.
+     A game is made from its seed alone. rivers.js keeps the seeds and the number of pieces; scripts/rivers.cjs finds them, and plays each one to the end first ---- */
+  /* S the camp, G the flag, # land, M land with something on it, . where wood goes, a space: nothing at all */
+  var MAPS = {
+    River: ["  GGG### ", " ##GG####", "M###.....", "M#.......", ".........", ".........", "...######", "....####.", "##.......", "###......", "M###SSS##", "  ##SSS# "],
+    Canyon: [" M#...#M ", "M##....#M", "SS.....##", "SS.......", "S....#...", "S....#...", "##...#..G", "M#...#..G", "##.....GG", "#......GG", "M##...###", "  #...#  "],
+    Swamp: ["  ...GGG ", " ....GGG.", "...#...#.", ".#.......", ".....#...", "..#....M.", "......#..", ".#.......", "....#....", ".......#.", ".SSS.....", " SSS...  "],
+    Volcano: ["  #GGG#  ", " ##GGG## ", "##.....##", "#.......#", "M.......M", "..##M##..", "..##M##..", "M.......M", "#.......#", "##.....##", " ##SSS## ", "  #SSS#  "],
+    Storm: ["GGM...   ", "GGG...#..", "GG...##..", ".........", "..##.....", "..##...#.", "......##.", ".........", ".##......", ".#...SSS ", ".....SSS ", "   ..SMS "]
+  };
+  var WIDE = 9, TALL = 12, LANDS = Object.keys(MAPS), SHAPES = { i2: [[0, 0], [1, 0]], i3: [[0, 0], [1, 0], [2, 0]], i4: [[0, 0], [1, 0], [2, 0], [3, 0]], v3: [[0, 0], [1, 0], [1, 1]], l4: [[0, 0], [1, 0], [2, 0], [2, 1]], j4: [[0, 0], [1, 0], [2, 0], [0, 1]], z4: [[0, 0], [1, 0], [1, 1], [2, 1]], t4: [[0, 0], [1, 0], [2, 0], [1, 1]] }, STEEP = {
+    Hard: { crew: 5, big: 1, rock: 1, block: 4, crocs: 2, burn: 7, bolts: 3, bags: [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]] },
+    Expert: { crew: 6, big: 2, rock: 1, block: 6, crocs: 3, burn: 6, bolts: 4, bags: [["i2", "i3", "i3", "i4"], ["v3", "l4", "j4", "z4", "t4"]] },
+    Master: { crew: 7, big: 3, rock: 0, block: 8, crocs: 4, burn: 6, bolts: 6, bags: [["i2", "i3", "i3", "i4"], ["v3", "l4", "j4", "z4", "t4"]] }
   };
   /* a piece after r quarter turns, from its top left corner */
   var TURNED = {};
@@ -204,20 +211,24 @@
     var a = spun(k, r), w = Math.max.apply(0, a.map(function (p) { return p[0]; })), h = Math.max.apply(0, a.map(function (p) { return p[1]; })), x = Math.max(0, Math.min(WIDE - 1 - w, c % WIDE - Math.floor(w / 2))), y = Math.max(0, Math.min(TALL - 1 - h, Math.floor(c / WIDE) - Math.floor(h / 2)));
     return a.map(function (p) { return (y + p[1]) * WIDE + x + p[0]; });
   }
-  /* ground: 1 a rock, 2 a square that takes no wood */
+  /* ground: 0 wood can lie there, 1 a rock, 2 takes no wood, 3 land, 4 land that nobody crosses, 5 nothing, 6 the camp, 7 the flag */
+  function free(g) { return g === 1 || g === 3 || g === 6 || g === 7; }
   function dry(s, c) { return !s.wood[c] && !s.ground[c] && !s.crocs.some(function (o) { return o.c === c; }); }
   function lies(s, at) { return at.every(function (c) { return dry(s, c); }); }
+  /* the square next to c, d away (1, -1, WIDE or -WIDE), or -1 */
+  function beside(c, d) { var e = c + d; return e < 0 || e >= WIDE * TALL || (Math.abs(d) === 1 && Math.floor(e / WIDE) !== Math.floor(c / WIDE)) ? -1 : e; }
+  var SIDES = [-WIDE, WIDE, -1, 1];
   /* the way over that uses the least wood. need: count the empty squares still to fill instead. Returns { cost, path } or null */
   function way(s, need) {
-    var cost = [], back = [], done = [], best = -1, c, i, k, d, v, size = WIDE * TALL, load = s.kin[s.saved] || 1;
-    function price(c) { var w = s.wood[c]; return s.ground[c] === 1 ? 0 : w ? need ? .01 : w.h >= load ? 10 + w.h : Infinity : need && !s.ground[c] ? 1 : Infinity; }
-    for (c = 0; c < size; c++) { cost[c] = c % WIDE ? Infinity : price(c); back[c] = -1; }
-    for (;;) {
-      for (i = -1, c = 0; c < size; c++) if (!done[c] && cost[c] < Infinity && (i < 0 || cost[c] < cost[i])) i = c;
-      if (i < 0) return null; done[i] = 1; if (i % WIDE === WIDE - 1) { best = i; break; }
-      for (k = 0; k < 4; k++) { d = k === 0 ? i - WIDE : k === 1 ? i + WIDE : k === 2 ? i % WIDE ? i - 1 : -1 : i + 1; if (d < 0 || d >= size || done[d]) continue; v = cost[i] + price(d) + .001; if (v < cost[d]) { cost[d] = v; back[d] = i; } }
+    var cost = [], back = [], open = [], done = [], best = -1, c, i, j, k, d, v, size = WIDE * TALL, load = s.kin[s.saved] || 1;
+    function price(c) { var w = s.wood[c], g = s.ground[c]; return free(g) ? 0 : w ? need ? .01 : w.h >= load ? 10 + w.h : Infinity : need && !g ? 1 : Infinity; }
+    for (c = 0; c < size; c++) { cost[c] = Infinity; back[c] = -1; if (s.ground[c] === 6) { cost[c] = 0; open.push(c); } }
+    while (open.length) {
+      for (j = 0, k = 1; k < open.length; k++) if (cost[open[k]] < cost[open[j]]) j = k;
+      i = open[j]; open[j] = open[open.length - 1]; open.pop(); if (done[i]) continue; done[i] = 1; if (s.ground[i] === 7) { best = i; break; }
+      for (k = 0; k < 4; k++) { d = beside(i, SIDES[k]); if (d < 0 || done[d]) continue; v = cost[i] + price(d) + .001; if (v < cost[d]) { cost[d] = v; back[d] = i; open.push(d); } }
     }
-    for (var path = [], n = best; n >= 0; n = back[n]) path.unshift(n);
+    if (best < 0) return null; for (var path = [], n = best; n >= 0; n = back[n]) path.unshift(n);
     return { cost: cost[best], path: path };
   }
   /* one friend walks over. The wood under them wears, and sinks at the second one, or at once under a big one */
@@ -227,28 +238,28 @@
     var k = s.hand[s.turn][n], at; if (s.over || s.due || !k || !lies(s, at = under(k, r, c))) return null; var p = s.turn, hue = s.alone ? k[0] === "i" ? 0 : 1 : p;
     at.forEach(function (c) { s.wood[c] = { p: hue, i: s.count, h: 2 }; if (s.burn) s.wood[c].t = s.burn; }); s.count++; s.left--; s.hand[p].splice(n, 1); if (s.bag[p].length) s.hand[p].splice(n, 0, s.bag[p].shift()); s.last = at; s.turn = s.alone ? 0 : 1 - p; s.due = true; return at;
   }
-  /* after each piece the landscape moves once. Returns what happened, for the drawing:
-     Rapids: wood tied to no bank and no rock drifts one square down. Swamp: each crocodile swims one square up or down, and bites the wood in its way.
+  /* after each piece the world moves once. Returns what happened, for the drawing:
+     Canyon: wood tied to no land and no rock drifts one square down the river. Swamp: each crocodile swims one square, and bites the wood in its way.
      Volcano: wood burns away after some turns. Storm: lightning takes the wood on the marked squares */
   function nature(s) {
     var out = { drift: [], lost: [], bite: [], burnt: [], bolt: [] }, c; s.due = false; if (s.saved >= s.kin.length) return out;
-    if (s.land === "Rapids") {
+    if (s.land === "Canyon") {
       var seen = {}, loose = [];
       for (c = 0; c < s.wood.length; c++) if (s.wood[c] && !seen[c]) {
         var todo = [c], raft = [], tied = false; seen[c] = 1;
-        while (todo.length) { var e = todo.pop(); raft.push(e); if (e % WIDE === 0 || e % WIDE === WIDE - 1) tied = true; [e - WIDE, e + WIDE, e % WIDE ? e - 1 : -1, e % WIDE < WIDE - 1 ? e + 1 : -1].forEach(function (d) { if (d < 0 || d >= s.wood.length) return; if (s.ground[d] === 1) tied = true; if (s.wood[d] && !seen[d]) { seen[d] = 1; todo.push(d); } }); }
+        while (todo.length) { var e = todo.pop(); raft.push(e); SIDES.forEach(function (q) { var d = beside(e, q); if (d < 0) return; if (s.ground[d] && s.ground[d] !== 2 && s.ground[d] !== 5) tied = true; if (s.wood[d] && !seen[d]) { seen[d] = 1; todo.push(d); } }); }
         if (!tied) loose.push(raft);
       }
       loose.sort(function (a, b) { return Math.max.apply(0, b) - Math.max.apply(0, a); }).forEach(function (raft) {
-        /* a raft stops against what is below it */
-        if (raft.some(function (c) { var d = c + WIDE; return d < s.wood.length && (s.ground[d] || (s.wood[d] && raft.indexOf(d) < 0)); })) return;
-        var was = raft.map(function (c) { var w = s.wood[c]; s.wood[c] = null; return w; }); raft.forEach(function (c, i) { if (c + WIDE < s.wood.length) { s.wood[c + WIDE] = was[i]; out.drift.push(c + WIDE); } else out.lost.push({ c: c, p: was[i].p }); });
+        /* a raft stops against what is below it. Past the edge it falls */
+        if (raft.some(function (c) { var d = beside(c, WIDE); return d >= 0 && s.ground[d] !== 5 && (s.ground[d] || (s.wood[d] && raft.indexOf(d) < 0)); })) return;
+        var was = raft.map(function (c) { var w = s.wood[c]; s.wood[c] = null; return w; }); raft.forEach(function (c, i) { var d = beside(c, WIDE); if (d >= 0 && !s.ground[d]) { s.wood[d] = was[i]; out.drift.push(d); } else out.lost.push({ c: c, p: was[i].p }); });
       });
     }
     s.crocs.forEach(function (o) {
       for (var k = 0; k < 2; k++) {
-        var d = o.c + o.d * WIDE; if (d >= 0 && d < s.wood.length && s.wood[d]) { out.bite.push({ c: d, p: s.wood[d].p, gone: s.wood[d].h < 2 }); if (--s.wood[d].h < 1) s.wood[d] = null; o.d = -o.d; return; }
-        if (d < 0 || d >= s.wood.length || s.ground[d]) { o.d = -o.d; continue; } o.c = d; return;
+        var d = beside(o.c, o.d); if (d >= 0 && s.wood[d]) { out.bite.push({ c: d, p: s.wood[d].p, gone: s.wood[d].h < 2 }); if (--s.wood[d].h < 1) s.wood[d] = null; o.d = -o.d; return; }
+        if (d < 0 || s.ground[d] || s.crocs.some(function (q) { return q.c === d; })) { o.d = -o.d; continue; } o.c = d; return;
       }
     });
     if (s.burn) s.wood.forEach(function (w, c) { if (w && --w.t < 1) { out.burnt.push({ c: c, p: w.p }); s.wood[c] = null; } });
@@ -260,17 +271,19 @@
   /* the same numbers each time, from a seed */
   function dice(a) { return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function bridge(land, level, seed, left, alone) {
-    var L = STEEP[level], roll = dice(seed * 31 + LANDS.indexOf(land) * 7 + L.crew), size = WIDE * TALL, all, s;
+    var L = STEEP[level], crew = L.crew + (land === "River" || land === "Canyon" || (land === "Volcano" && level === "Hard") ? 1 : 0), roll = dice(seed * 31 + LANDS.indexOf(land) * 7 + L.crew), size = WIDE * TALL, all, s;
     function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(roll() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    all = mix(range(size)); s = { team: true, land: land, level: level, seed: seed, wood: range(size).map(function () { return null; }), ground: range(size).map(function () { return 0; }), crocs: [], sky: [], burn: land === "Volcano" ? L.burn : 0, kin: range(L.crew).map(function () { return 1; }), saved: 0, count: 0, alone: !!alone, turn: alone ? 0 : seed % 2, last: null, due: false, over: false, won: false, left: left, all: left, hand: [], bag: [] };
-    all.slice(0, L.rock).forEach(function (c) { s.ground[c] = 1; }); all.slice(L.rock, L.rock + L.whirl).forEach(function (c) { s.ground[c] = 2; });
+    var ground = MAPS[land].join("").split("").map(function (t) { return { ".": 0, "#": 3, M: 4, " ": 5, S: 6, G: 7 }[t]; }), gaps = range(size).filter(function (c) { return !ground[c]; });
+    s = { team: true, land: land, level: level, seed: seed, wood: range(size).map(function () { return null; }), ground: ground, crocs: [], sky: [], burn: land === "Volcano" ? L.burn : 0, kin: range(crew).map(function () { return 1; }), saved: 0, count: 0, alone: !!alone, turn: alone ? 0 : seed % 2, last: null, due: false, over: false, won: false, left: left, all: left, hand: [], bag: [] };
+    all = mix(gaps.slice()); all.slice(0, L.rock).forEach(function (c) { ground[c] = 1; }); all.slice(L.rock, L.rock + L.block).forEach(function (c) { ground[c] = 2; });
     /* the big friends are never the first two */
-    mix(range(L.crew - 2)).slice(0, L.big).forEach(function (i) { s.kin[i + 2] = 2; });
-    if (land === "Swamp") mix([1, 2, 3, 4]).slice(0, L.crocs).forEach(function (x) { var free = mix(range(TALL)).filter(function (y) { return !s.ground[y * WIDE + x]; }); if (free.length) s.crocs.push({ c: free[0] * WIDE + x, d: roll() < .5 ? 1 : -1 }); });
-    if (land === "Storm") s.sky = range(40).map(function () { return mix(range(size).filter(function (c) { return !s.ground[c]; })).slice(0, L.bolts); });
+    mix(range(crew - 2)).slice(0, L.big).forEach(function (i) { s.kin[i + 2] = 2; });
+    gaps = gaps.filter(function (c) { return !ground[c]; });
+    if (land === "Swamp") mix(gaps.slice()).slice(0, L.crocs).forEach(function (c) { s.crocs.push({ c: c, d: SIDES[Math.floor(roll() * 4)] }); });
+    if (land === "Storm") s.sky = range(40).map(function () { return mix(gaps.slice()).slice(0, L.bolts); });
     [0, 1].forEach(function (p) { var b = [], mine = alone ? p ? 0 : left : Math.ceil((left - (p === s.turn ? 0 : 1)) / 2); while (b.length < mine) b = b.concat(mix(alone ? L.bags[0].concat(L.bags[1]) : L.bags[p].slice())); b = b.slice(0, mine); s.hand[p] = b.slice(0, 3); s.bag[p] = b.slice(3); });
     return s;
   }
 
-  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, WIDE: WIDE, TALL: TALL, LANDS: LANDS, STEEP: STEEP, spun: spun, under: under, lies: lies, way: way, walkOver: walkOver, lay1: lay1, nature: nature, settle: settle, bridge: bridge, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
+  out.Rules = { thin: thin, steps: steps, step: step, smash: smash, WIDE: WIDE, TALL: TALL, LANDS: LANDS, MAPS: MAPS, STEEP: STEEP, spun: spun, under: under, lies: lies, way: way, walkOver: walkOver, lay1: lay1, nature: nature, settle: settle, bridge: bridge, twos: twos, slide: slide, stuck: stuck, more: more, OF: OF, solve: solve, sudoku: sudoku, simple: simple, digit: digit, mines: mines, near: near, logic: logic, dig: dig, mark: mark, AROUND: AROUND, four: four, drop: drop, FLEET: FLEET, cells: cells, fits: fits, fleet: fleet, turned: turned, naval: naval, sunk: sunk, fire: fire };
 })(typeof window === "undefined" ? module.exports : window);
