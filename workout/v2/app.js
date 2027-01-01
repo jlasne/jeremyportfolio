@@ -2,9 +2,8 @@
 
    A fixed week. Lifting on Monday, Wednesday and Saturday turns full body 2
    (bench, deadlift, overhead press), legs (squat, the iso holds, hip thrust),
-   full body 1 (pull-up, dips, barbell row). A, jump and react, on Sunday and
-   B, elastic and rotate, on Thursday, 60 minutes each. Tuesday and Friday are
-   left for runs.
+   full body 1 (pull-up, dips, barbell row). A, jump, on Sunday, B, elastic, on
+   Tuesday and C, power, on Thursday, 45 minutes each. Friday is left for runs.
    Stretching every day, 15 minutes, in 3 routines that rotate. The days
    done show what I logged; the days to come, what fits next. A block counts
    the sessions done, not the calendar: a missed day moves the plan.
@@ -25,7 +24,7 @@
    The iso holds, the barbell row, the overhead press and the hip thrust ask
    the same easy, right or hard: easy adds 2 % to the weight, right keeps it,
    hard takes 2 % off (with no weight, the seconds or reps move instead).
-   A and B adapt the same way: each move asks how it felt, and the
+   A, B and C adapt the same way: each move asks how it felt, and the
    next session moves one step (reps, seconds or kettlebell): easy up, right
    the same, hard down. */
 
@@ -52,38 +51,21 @@ const SESSION = {
   legs: { name: 'Legs', list: [[WRIST, T], ['Squat', M], ['Pull-up, iso hold', T], ['Dips, iso hold', T], ['Bench, iso hold', T], ['Hip thrust', T], [CORE, T]] },
 };
 const LIFT_SES = { 'pull-up': 'fb1', dip: 'fb1', bench: 'fb2', deadlift: 'fb2', squat: 'legs' };
-/* the moves of the athletic sessions A and B: where they start and how they step */
+/* the moves of the athletic sessions A, B and C: where they start and how they step */
 const KB = [8, 10, 12, 14, 16, 20, 24, 28, 32];   /* kettlebells */
 const MOVES = {
-  'World\'s greatest stretch': { id: 'wgs', label: 'World\'s greatest stretch', base: 5, step: 1, min: 3, max: 10, txt: v => `2 × ${v} per side, slow` },
-  '90/90 hip switches': { id: '9090', label: '90/90 hip switches', base: 10, step: 2, min: 6, max: 20, txt: v => `2 × ${v}` },
-  'Cossack squat, 16 kg kettlebell': { id: 'cossack', label: 'Cossack squat, kettlebell', base: 16, kb: true, txt: v => `${v} kg, 2 × 6 per side` },
-  'Pogo jumps': { id: 'pogo', label: 'Pogo jumps', base: 20, step: 5, min: 10, max: 40, txt: v => `3 × ${v} s` },
-  'Side line hops': { id: 'line-hops', label: 'Side line hops', base: 15, step: 5, min: 10, max: 30, txt: v => `3 × ${v} s` },
-  'Ball drop and catch': { id: 'ball-drop', label: 'Ball drop and catch', base: 8, step: 1, min: 5, max: 12, txt: v => `3 × ${v}` },
   'Box jump': { id: 'box-jump', label: 'Box jump', base: 3, step: 1, min: 2, max: 6, txt: v => `5 × ${v}` },
-  'Broad jump': { id: 'broad-jump', label: 'Broad jump', base: 3, step: 1, min: 2, max: 6, txt: v => `4 × ${v}` },
-  'Skater jump': { id: 'skater', label: 'Skater jump', base: 6, step: 1, min: 4, max: 10, txt: v => `3 × ${v} per side` },
-  'Ball slam': { id: 'slam', label: 'Ball slam', base: 6, step: 1, min: 4, max: 10, txt: v => `4 × ${v}` },
-  'Clap push-up': { id: 'clap-push-up', label: 'Clap push-up', base: 5, step: 1, min: 2, max: 10, txt: v => `4 × ${v}` },
-  'Landmine rotation, 20 kg': { id: 'landmine', label: 'Landmine rotation', base: 20, step: 2.5, min: 10, max: 60, txt: v => `${v} kg, 4 × 8 per side` },
-  'Kettlebell windmill, 12 kg': { id: 'windmill', label: 'Kettlebell windmill', base: 12, kb: true, txt: v => `${v} kg, 3 × 5 per side, slow` },
-  'Shuttle run': { id: 'shuttle', label: 'Shuttle run', base: 5, step: 1, min: 3, max: 10, txt: v => `${v} rounds, 30 s on, 30 s off` },
-  'Jump rope intervals': { id: 'rope-int', label: 'Jump rope intervals', base: 5, step: 1, min: 3, max: 10, txt: v => `${v} rounds, 30 s on, 30 s off` },
-  'Jump rope': { id: 'rope', label: 'Jump rope', base: 5, step: 1, min: 3, max: 10, txt: v => `${v} × 1 min` },
-  'Bear crawl': { id: 'bear-crawl', label: 'Bear crawl', base: 10, step: 5, min: 5, max: 30, txt: v => `3 × ${v} m` },
-  'Jefferson curl, 12 kg': { id: 'jefferson', label: 'Jefferson curl', base: 12, kb: true, txt: v => `${v} kg, 3 × 6, slow` },
-  'Deep squat to hamstring stretch': { id: 'squat-ham', label: 'Deep squat to hamstring stretch', base: 8, step: 1, min: 5, max: 12, txt: v => `3 × ${v}` },
-  'Stick shoulder pass-through': { id: 'pass-through', label: 'Stick shoulder pass-through', base: 10, step: 2, min: 6, max: 20, txt: v => `3 × ${v}` },
-  'Couch stretch': { id: 'couch', label: 'Couch stretch', base: 60, step: 10, min: 30, max: 120, txt: v => `2 × ${v} s per side` },
-  'Rotational ball throw': { id: 'rot-throw', label: 'Rotational ball throw', base: 5, step: 1, min: 3, max: 10, txt: v => `4 × ${v} per side` },
-  'Ball chest pass': { id: 'chest-pass', label: 'Ball chest pass', base: 6, step: 1, min: 4, max: 10, txt: v => `4 × ${v}` },
-  'Turkish get-up, 12 kg kettlebell': { id: 'tgu', label: 'Turkish get-up, kettlebell', base: 12, kb: true, txt: v => `${v} kg, 4 × 3 per side` },
-  'Landmine clean and press, 20 kg': { id: 'clean-press', label: 'Landmine clean and press', base: 20, step: 2.5, min: 10, max: 60, txt: v => `${v} kg, 4 × 6 per side` },
-  'Windshield wipers': { id: 'wipers', label: 'Hanging windshield wipers', base: 6, step: 1, min: 3, max: 12, txt: v => `3 × ${v}` },
-  'Copenhagen plank': { id: 'copenhagen', label: 'Copenhagen plank', base: 20, step: 5, min: 10, max: 45, txt: v => `3 × ${v} s per side` },
-  'Sled push': { id: 'sled', label: 'Sled push', base: 20, step: 5, min: 10, max: 40, txt: v => `4 × ${v} m` },
-  'Battle rope': { id: 'battle-rope', label: 'Battle rope', base: 30, step: 5, min: 20, max: 60, txt: v => `4 × ${v} s` },
+  'Skater jump': { id: 'skater', label: 'Skater jump', base: 6, step: 1, min: 4, max: 10, txt: v => `5 × ${v} per side` },
+  'Cossack squat, 16 kg kettlebell': { id: 'cossack', label: 'Cossack squat, kettlebell', base: 16, kb: true, txt: v => `${v} kg, 5 × 6 per side` },
+  'Landmine rotation, 20 kg': { id: 'landmine', label: 'Landmine rotation', base: 20, step: 2.5, min: 10, max: 60, txt: v => `${v} kg, 5 × 8 per side` },
+  'Jump rope': { id: 'rope', label: 'Jump rope', base: 6, step: 1, min: 4, max: 10, txt: v => `${v} × 1 min` },
+  'Jefferson curl, 12 kg': { id: 'jefferson', label: 'Jefferson curl', base: 12, kb: true, txt: v => `${v} kg, 5 × 6, slow` },
+  'Kettlebell windmill, 12 kg': { id: 'windmill', label: 'Kettlebell windmill', base: 12, kb: true, txt: v => `${v} kg, 5 × 5 per side, slow` },
+  '90/90 hip switches': { id: '9090', label: '90/90 hip switches', base: 10, step: 2, min: 6, max: 20, txt: v => `5 × ${v}` },
+  'Clap push-up': { id: 'clap-push-up', label: 'Clap push-up', base: 5, step: 1, min: 2, max: 10, txt: v => `5 × ${v}` },
+  'Rotational ball throw': { id: 'rot-throw', label: 'Rotational ball throw', base: 5, step: 1, min: 3, max: 10, txt: v => `5 × ${v} per side` },
+  'Turkish get-up, 12 kg kettlebell': { id: 'tgu', label: 'Turkish get-up, kettlebell', base: 12, kb: true, txt: v => `${v} kg, 5 × 3 per side` },
+  'Shuttle run': { id: 'shuttle', label: 'Shuttle run', base: 10, step: 1, min: 6, max: 15, txt: v => `${v} × 30 s on, 30 s off` },
 };
 const MOVE = Object.fromEntries(Object.values(MOVES).map(m => [m.id, m]));
 const stepOf = (m, v, dir) => {
@@ -117,18 +99,18 @@ const round = v => Math.round(v / STEP) * STEP;
 const TODAY = keyOf(new Date());
 
 /* ── the plan: what fits next ─────────────────────────────────────── */
-const ROT = ['fb1', 'fb2', 'legs'], MOBS = ['mob-a', 'mob-b'];
-const MOB = { 'mob-a': EXTRA[0], 'mob-b': EXTRA[1] };
+const ROT = ['fb1', 'fb2', 'legs'], MOBS = ['mob-a', 'mob-b', 'mob-c'];
+const MOB = { 'mob-a': EXTRA[0], 'mob-b': EXTRA[1], 'mob-c': EXTRA[2] };
 const started = k => k >= START;
 const stretchOf = k => DAILY[((diff(START, k) % 3) + 3) % 3];
-const LABEL = { fb1: 'Full 1', fb2: 'Full 2', legs: 'Legs', 'mob-a': 'Jump', 'mob-b': 'Elastic', stretch: 'Stretch', run: 'Run' };
+const LABEL = { fb1: 'Full 1', fb2: 'Full 2', legs: 'Legs', 'mob-a': 'Jump', 'mob-b': 'Elastic', 'mob-c': 'Power', stretch: 'Stretch', run: 'Run' };
 const pick = {};   /* a day to come I set myself: a session, or 'rest' */
 /* the fixed week (Monday 0): lifting Monday, Wednesday and Saturday, A on
-   Sunday, B on Thursday, Tuesday and Friday left for runs. A and B start on
+   Sunday, B on Tuesday, C on Thursday, Friday left for runs. A, B and C start on
    FIRST, lifting on START. The first lift is full body 2, so that Saturday gets
    full body 1 and Wednesday the legs. The days done show what I logged. */
 const FIRST = '2027-01-03';
-const LIFT_DAYS = [0, 2, 5], MOB_DAYS = { 6: 'mob-a', 3: 'mob-b' };
+const LIFT_DAYS = [0, 2, 5], MOB_DAYS = { 6: 'mob-a', 1: 'mob-b', 3: 'mob-c' };
 function schedule(to) {
   const out = {}, all = entries();
   let nextLift = 'fb2';
@@ -155,7 +137,7 @@ const local = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'
 const keepLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(local)); } catch {} };
 function entries() {
   const mine = new Set(local.map(e => `${e.day}|${e.session}`));
-  return [...LOG.filter(e => !mine.has(`${e.day}|${e.session}`)), ...local].sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+  return [...LOG.filter(e => !mine.has(`${e.day}|${e.session}`)), ...local].filter(e => !e.move || MOVE[e.move]).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
 }
 const of = (k, s) => entries().filter(e => e.day === k && e.session === s);
 const doneOn = (k, s) => of(k, s).length > 0;
@@ -247,7 +229,7 @@ function impactOf(k) {
 const feelBtns = (f, label) => `<div class="feel" role="radiogroup" aria-label="How did ${esc(label)} feel?">${FEELS.map(([v, tx]) => `<button type="button" role="radio" aria-checked="${f.feel === v}" data-feel="${v}" class="f-${v}">${tx}</button>`).join('')}</div>`;
 
 /* the hero: the day picked, and what it holds */
-const FULL = { fb1: 'Full body 1', fb2: 'Full body 2', legs: 'Legs', 'mob-a': 'Jump and react', 'mob-b': 'Elastic and rotate', run: 'Run' };
+const FULL = { fb1: 'Full body 1', fb2: 'Full body 2', legs: 'Legs', 'mob-a': 'Jump', 'mob-b': 'Elastic', 'mob-c': 'Power', run: 'Run' };
 function drawHead() {
   const p = planOf(sel).filter(x => x !== 'stretch');
   $('dayT').textContent = sel === TODAY ? 'Today' : DOW[dow(sel)];
@@ -356,7 +338,7 @@ function drawMaxes() {
 
 /* the strip: the last 3 days, today and the next 6; done days solid, the
    days to come as suggestions */
-const COLOR = { fb1: 'apricot', fb2: 'sage', legs: 'sand', 'mob-a': 'navy', 'mob-b': 'navy' };
+const COLOR = { fb1: 'apricot', fb2: 'sage', legs: 'sand', 'mob-a': 'navy', 'mob-b': 'navy', 'mob-c': 'navy' };
 function drawWeek() {
   const w = where(add(TODAY, 1)), box = $('wkDays');
   $('wkT').textContent = TODAY < START ? `v2 starts ${short(START)}` : `Block ${w.block}, week ${w.week} of 6`;
