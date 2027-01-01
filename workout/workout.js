@@ -10,7 +10,7 @@ import { load, today, allSessions, esc, short } from '/wellness/data.js';
 import { exercises, daysBetween, shift } from '/wellness/spec.js';
 import { SCENE } from '/workout/scenes.js';
 import { RECORD, FINAL, WEEK } from '/workout/record.js';
-import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid } from '/workout/program.js';
+import { LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid } from '/workout/program.js';
 
 /* the Monday of week 1 */
 const START = '2026-10-19';
@@ -110,7 +110,7 @@ function drawDays() {
   }).join('')}</ol>`;
 }
 function drawExtras() {
-  const col = d => `<section><h3>${d.name}</h3><ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}<small>${kind === STR ? '' : `${kind}, `}${esc(note)}</small></span><span class="vids">${vid(n)}</span></li>`).join('')}</ol></section>`;
+  const col = d => `<section><h3>${d.name}${d.day ? `, ${d.day}` : ''}</h3><ol class="ex">${d.list.map(([n, kind, note]) => `<li><span class="ex-n">${esc(n)}<small>${kind === STR ? '' : `${kind}, `}${esc(note)}</small></span><span class="vids">${vid(n)}</span></li>`).join('')}</ol></section>`;
   $('extraGrid').innerHTML = EXTRA.map(col).join('');
   $('dailyGrid').innerHTML = DAILY.map(col).join('');
 }

@@ -30,21 +30,41 @@ const DAYS = [
 ];
 const DAY = new Map(DAYS.map(d => [d.id, d]));
 
-/* two sessions of 30 minutes, MMA style: 2 mobility moves, then 2 core moves.
-   A needs nothing but the floor, at home; B is loaded, at the gym (kettlebells, landmine).
-   Not tracked: no max. */
-const MOB = 'Mobility', COR = 'Core';
+/* two athletic sessions of 60 minutes, on the days without lifting. A, Sunday:
+   jumps and reactivity. B, Thursday, after the squat: elasticity and rotation,
+   no big jumps. Both at the gym, no resistance band. Not tracked: no max. */
 const EXTRA = [
-  { name: 'A, at home', time: '30 min', list: [
-    ['World\'s greatest stretch', MOB, '3 × 5 per side, slow'],
-    ['90/90 hip switches', MOB, '3 × 10'],
-    ['Dead bug', COR, '4 × 10 per side, slow'],
-    ['Side plank', COR, '4 × 45 s per side']] },
-  { name: 'B, at the gym', time: '30 min', list: [
-    ['Kettlebell windmill, 12 kg', MOB, '3 × 5 per side, slow'],
-    ['Cossack squat, 16 kg kettlebell', MOB, '3 × 6 per side'],
-    ['Landmine rotation, 20 kg', COR, '4 × 8 per side'],
-    ['Turkish get-up, 12 kg kettlebell', COR, '3 × 3 per side']] },
+  { name: 'A, jump and react', day: 'Sunday', time: '60 min', list: [
+    ['World\'s greatest stretch', 'Mobility', '2 × 5 per side, slow'],
+    ['90/90 hip switches', 'Mobility', '2 × 10'],
+    ['Cossack squat, 16 kg kettlebell', 'Mobility', '16 kg, 2 × 6 per side'],
+    ['Pogo jumps', 'Reactivity', '3 × 20 s'],
+    ['Side line hops', 'Reactivity', '3 × 15 s'],
+    ['Ball drop and catch', 'Reactivity', '3 × 8'],
+    ['Box jump', 'Explosivity', '5 × 3'],
+    ['Broad jump', 'Explosivity', '4 × 3'],
+    ['Skater jump', 'Explosivity', '3 × 6 per side'],
+    ['Ball slam', 'Explosivity', '4 × 6'],
+    ['Clap push-up', 'Explosivity', '4 × 5'],
+    ['Landmine rotation, 20 kg', 'Core', '20 kg, 4 × 8 per side'],
+    ['Kettlebell windmill, 12 kg', 'Core', '12 kg, 3 × 5 per side, slow'],
+    ['Shuttle run', 'Cardio', '5 rounds, 30 s on, 30 s off'],
+    ['Jump rope intervals', 'Cardio', '5 rounds, 30 s on, 30 s off']] },
+  { name: 'B, elastic and rotate', day: 'Thursday', time: '60 min', list: [
+    ['Jump rope', 'Cardio', '5 × 1 min'],
+    ['Bear crawl', 'Cardio', '3 × 10 m'],
+    ['Jefferson curl, 12 kg', 'Elasticity', '12 kg, 3 × 6, slow'],
+    ['Deep squat to hamstring stretch', 'Elasticity', '3 × 8'],
+    ['Stick shoulder pass-through', 'Elasticity', '3 × 10'],
+    ['Couch stretch', 'Elasticity', '2 × 60 s per side'],
+    ['Rotational ball throw', 'Power', '4 × 5 per side'],
+    ['Ball chest pass', 'Power', '4 × 6'],
+    ['Turkish get-up, 12 kg kettlebell', 'Core', '12 kg, 4 × 3 per side'],
+    ['Landmine clean and press, 20 kg', 'Core', '20 kg, 4 × 6 per side'],
+    ['Windshield wipers', 'Core', '3 × 6'],
+    ['Copenhagen plank', 'Core', '3 × 20 s per side'],
+    ['Sled push', 'Cardio', '4 × 20 m'],
+    ['Battle rope', 'Cardio', '4 × 30 s']] },
 ];
 
 /* every day, 15 minutes, three routines in turn: day 1, day 2, day 3, then again.
@@ -106,6 +126,29 @@ const VIDEO = {
   'Kettlebell windmill, 12 kg': 'kettlebell windmill proper form', 'Cossack squat, 16 kg kettlebell': 'kettlebell cossack squat',
   'Dead bug': 'dead bug exercise proper form', 'Side plank': 'side plank proper form',
   'Landmine rotation, 20 kg': 'landmine rotation core', 'Turkish get-up, 12 kg kettlebell': 'turkish get up proper form',
+  'Pogo jumps': 'pogo jumps tutorial',
+  'Side line hops': 'lateral line hops drill',
+  'Ball drop and catch': 'reaction ball drop catch drill',
+  'Box jump': 'box jump proper form',
+  'Broad jump': 'broad jump proper form',
+  'Skater jump': 'skater jumps proper form',
+  'Ball slam': 'medicine ball slam proper form',
+  'Clap push-up': 'clap push up tutorial',
+  'Shuttle run': 'shuttle run drill',
+  'Jump rope intervals': 'jump rope intervals',
+  'Jump rope': 'jump rope basics',
+  'Bear crawl': 'bear crawl proper form',
+  'Jefferson curl, 12 kg': 'jefferson curl tutorial',
+  'Deep squat to hamstring stretch': 'deep squat to hamstring stretch',
+  'Stick shoulder pass-through': 'broomstick shoulder pass through',
+  'Couch stretch': 'couch stretch hip flexor tutorial',
+  'Rotational ball throw': 'rotational medicine ball throw',
+  'Ball chest pass': 'explosive medicine ball chest pass',
+  'Landmine clean and press, 20 kg': 'landmine clean and press proper form',
+  'Windshield wipers': 'hanging windshield wipers tutorial',
+  'Copenhagen plank': 'copenhagen plank proper form',
+  'Sled push': 'sled push proper form',
+  'Battle rope': 'battle rope exercise',
 };
 const vid = n => {
   const q = VIDEO[n];
@@ -115,4 +158,4 @@ const vid = n => {
     + `<a class="vid" href="https://www.google.com/search?tbm=isch&q=${e}" target="_blank" rel="noopener" aria-label="Images: ${esc(n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm2 12h12l-4-5-3 4-2-2.5z"/></svg>Images</a>`;
 };
 
-export { esc, LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, MOB, COR, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid };
+export { esc, LIFTS, LIFT, liftOf, C, M, WRIST, CORE, DAYS, DAY, EXTRA, STR, DAILY, repsText, kgText, BW, factor, half, est, repMax, exact, VIDEO, vid };

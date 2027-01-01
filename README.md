@@ -26,7 +26,7 @@ with the theme switch. `site.css` holds the rules for every page.
   Management Intelligence."), four cells in two rows
 - **`/workout` · Workout.** My 12-week strength program, in the look of the home
   page: the total and the 3 sessions (pull, push, legs) as 4 colour tiles, the 5 maxes,
-  then 3 lines that unfold (the 12 weeks, mobility and core, stretching). The top sets
+  then 3 lines that unfold (the 12 weeks, athletic, stretching). The top sets
   I give in a Claude Code chat go into `workout/record.js`; each max is the best Epley
   estimate, weight x (1 + reps / 30), with my 85 kg body in the load of pull-ups and dips
 - **`/workout/v2` · the app after the 12 weeks.** The day first: one line per exercise,
