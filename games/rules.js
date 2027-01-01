@@ -183,7 +183,7 @@
     return true;
   }
 
-  /* ---- the bridge: alone, or two players in one team. 5 worlds of 9 by 12 squares, each with a shape of its own, and 5 to 8 friends to bring from the camp to the flag.
+  /* ---- the bridge: alone, or two players in one team. 5 worlds of 9 by 12 squares, each with a shape of its own, and 3 to 6 friends to bring from the camp to the flag.
      Together it is one turn each, with pieces of their own. Alone, one player has all the pieces. As soon as land and wood link the camp to the flag, the friends walk.
      Wood holds 2 of them, or 1 big one; land and rocks hold all. Then the world moves (nature). wood[c]: { p: who laid it, i: the piece, h: how many it can still hold, t: the turns before it burns }.
      A game is made from its seed alone. rivers.js keeps the seeds and the number of pieces; scripts/rivers.cjs finds them, and plays each one to the end first ---- */
@@ -196,9 +196,9 @@
     Storm: ["GGM...   ", "GGG...#..", "GG...##..", ".........", "..##.....", "..##...#.", "......##.", ".........", ".##......", ".#...SSS ", ".....SSS ", "   ..SMS "]
   };
   var WIDE = 9, TALL = 12, LANDS = Object.keys(MAPS), SHAPES = { i2: [[0, 0], [1, 0]], i3: [[0, 0], [1, 0], [2, 0]], i4: [[0, 0], [1, 0], [2, 0], [3, 0]], v3: [[0, 0], [1, 0], [1, 1]], l4: [[0, 0], [1, 0], [2, 0], [2, 1]], j4: [[0, 0], [1, 0], [2, 0], [0, 1]], z4: [[0, 0], [1, 0], [1, 1], [2, 1]], t4: [[0, 0], [1, 0], [2, 0], [1, 1]] }, STEEP = {
-    Hard: { crew: 5, big: 1, rock: 1, block: 4, crocs: 2, burn: 7, bolts: 3, bags: [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]] },
-    Expert: { crew: 6, big: 2, rock: 1, block: 6, crocs: 3, burn: 6, bolts: 4, bags: [["i2", "i3", "i3", "i4"], ["v3", "l4", "j4", "z4", "t4"]] },
-    Master: { crew: 7, big: 3, rock: 0, block: 8, crocs: 4, burn: 6, bolts: 6, bags: [["i2", "i3", "i3", "i4"], ["v3", "l4", "j4", "z4", "t4"]] }
+    Easy: { crew: 3, big: 0, rock: 3, block: 1, crocs: 1, burn: 9, bolts: 1, bags: [["i2", "i3", "i3", "i4"], ["v3", "i2", "i3", "l4"]] },
+    Medium: { crew: 4, big: 1, rock: 2, block: 3, crocs: 1, burn: 8, bolts: 2, bags: [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]] },
+    Hard: { crew: 5, big: 1, rock: 1, block: 4, crocs: 2, burn: 7, bolts: 3, bags: [["i2", "i3", "i3", "i4"], ["v3", "v3", "i2", "l4", "z4"]] }
   };
   /* a piece after r quarter turns, from its top left corner */
   var TURNED = {};
@@ -271,7 +271,7 @@
   /* the same numbers each time, from a seed */
   function dice(a) { return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function bridge(land, level, seed, left, alone) {
-    var L = STEEP[level], crew = L.crew + (land === "River" || land === "Canyon" || (land === "Volcano" && level === "Hard") ? 1 : 0), roll = dice(seed * 31 + LANDS.indexOf(land) * 7 + L.crew), size = WIDE * TALL, all, s;
+    var L = STEEP[level], crew = L.crew + (level === "Hard" && (land === "River" || land === "Canyon" || land === "Volcano") ? 1 : 0), roll = dice(seed * 31 + LANDS.indexOf(land) * 7 + L.crew), size = WIDE * TALL, all, s;
     function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(roll() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     var ground = MAPS[land].join("").split("").map(function (t) { return { ".": 0, "#": 3, M: 4, " ": 5, S: 6, G: 7 }[t]; }), gaps = range(size).filter(function (c) { return !ground[c]; });
     s = { team: true, land: land, level: level, seed: seed, wood: range(size).map(function () { return null; }), ground: ground, crocs: [], sky: [], burn: land === "Volcano" ? L.burn : 0, kin: range(crew).map(function () { return 1; }), saved: 0, count: 0, alone: !!alone, turn: alone ? 0 : seed % 2, last: null, due: false, over: false, won: false, left: left, all: left, hand: [], bag: [] };

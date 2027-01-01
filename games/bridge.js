@@ -7,8 +7,8 @@ window.Bridge = function (K) {
   /* what each world does, in one sentence */
   var DANGER = { River: "Wood holds 2 friends, then it sinks.", Canyon: "Loose wood drifts 1 square down the river each turn.", Swamp: "Crocodiles swim 1 square each turn, and bite the wood in their way.", Volcano: "The number on the wood counts down each turn. At 0 it burns.", Storm: "After each piece, lightning takes the wood on the marked squares." };
   function buzz(t) { if (navigator.vibrate) try { navigator.vibrate(t); } catch (e) {} }
-  /* side: who plays, level, land, n: how many games of each kind are behind, done: the worlds that were crossed */
-  function trip() { var t = K.mem.trip; if (!t || !R.STEEP[t.level] || SIDES.indexOf(t.side) < 0) t = K.mem.trip = { side: "Together", level: "Hard", land: "River", n: {}, done: {} }; if (R.LANDS.indexOf(t.land) < 0) t.land = "River"; return t; }
+  /* easy: a choice made since the level Easy exists. side: who plays, level, land, n: how many games of each kind are behind, done: the worlds that were crossed */
+  function trip() { var t = K.mem.trip; if (!t || !t.easy || !R.STEEP[t.level] || SIDES.indexOf(t.side) < 0) t = K.mem.trip = { easy: 1, side: t && SIDES.indexOf(t.side) >= 0 ? t.side : "Together", level: "Easy", land: "River", n: {}, done: {} }; if (R.LANDS.indexOf(t.land) < 0) t.land = "River"; return t; }
   function kind(t, land) { return t.side + " " + (land || t.land) + " " + t.level; }
   function fresh() { var t = trip(), all = window.Rivers[kind(t)], r = all[(t.n[kind(t)] || 0) % all.length]; hold = plan = -1; spin = 0; return R.bridge(t.land, t.level, r[0], r[1], t.side === "Alone"); }
   function hue(s, k) { return s.alone ? k[0] === "i" ? 0 : 1 : s.turn; }
@@ -50,7 +50,7 @@ window.Bridge = function (K) {
   }
 
   var game = {
-    fresh: fresh, old: function (s) { return !s.ground || !s.kin || !R.MAPS[s.land]; },
+    fresh: fresh, old: function (s) { return !s.ground || !s.kin || !R.MAPS[s.land] || s.level !== trip().level; },
     draw: function (s) { hud(s); if (!world) return; if (world.state !== s) { world.state = s; busy = false; world.load(s, true); world.cheer(s.won); } else if (!busy) world.sync(s); show(s); fit(); },
     press: function (k, s, n) {
       if (Date.now() < swallow) return; var t = trip();
