@@ -25,7 +25,7 @@ window.Duo = function (K) {
   }
   function fit() { if (!world || K.id() !== "thin-ice") return; var a = el.say.getBoundingClientRect(), b = el.tools.getBoundingClientRect(), w = el.board.getBoundingClientRect(); if (w.left > 60) world.fit(w.top, w.bottom - 30, w.left, 20); else world.fit(a.bottom + 4, b.top - 8); }
   function wake() {
-    if (world || loading) return; loading = import("/games/floe.js?v=1").then(function (m) {
+    if (world || loading) return; loading = import("/games/floe.js?v=2").then(function (m) {
       var cv = document.createElement("canvas"); cv.className = "world"; cv.setAttribute("aria-hidden", "true"); document.body.insertBefore(cv, document.body.firstChild); world = new m.Floe(cv); window.ice = { world: world, busy: function () { return busy; } };
     }).catch(function (e) { world = false; if (window.console) console.warn(e); }).then(function () { loading = null; if (K.id() !== "thin-ice") return; K.render(); if (world) game.enter(K.state()); });
   }

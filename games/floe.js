@@ -2,7 +2,7 @@
    The stage, the character, the water and the clouds come from world.js */
 import * as T from "/projects/city/three.js";
 import { box, ball, cyl, ring, cut, Bag, bagged } from "/projects/city/kit.js";
-import { Stage, Friend, pour, clouds, flat, glowing, noise, calm, ease } from "/games/world.js?v=2";
+import { Stage, Friend, pour, clouds, flat, glowing, noise, calm, ease } from "/games/world.js?v=3";
 
 const PI = Math.PI, R = window.Rules, W = 7, H = 9, X = c => (c % W - 3) * 2, Z = c => (Math.floor(c / W) - 4) * 2, SEA = -.62, AW = 9, AH = 11, AX = c => (c % AW - 4) * 2, AZ = c => (Math.floor(c / AW) - 5) * 2;
 /* the light and the sea of each shape */

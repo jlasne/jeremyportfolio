@@ -1,7 +1,7 @@
 /* /games: the rules of each game, behind the "?" button. A short sentence and a small drawing for each point.
    K: the drawings of games.js and bridge.js, so the pieces look like the ones on the board */
 window.Help = function (K) {
-  var O = "#e98f58", S = "#a9c4b1", G = "#f3cd8c", P = "#f3f2ee", I = "#131312", LID = "#46567c", LIT = "#5d6f9a", ICE = "#dbe6ec";
+  var O = "#e98f58", S = "#a9c4b1", G = "#f3cd8c", P = "#f3f2ee", I = "#131312", LID = "#46567c", BUSH = "#5f9f58", LIT = "#5d6f9a", ICE = "#dbe6ec";
   /* a drawing is 120 by 90 */
   function pic(s) { return '<svg viewBox="0 0 120 90" aria-hidden="true">' + s + "</svg>"; }
   /* an svg of the game, as a piece of the drawing */
@@ -23,17 +23,17 @@ window.Help = function (K) {
   return {
     sudoku: [
       [pic(grid(24, 9, 22, 3, 3, function (i, j, x, y) { var v = [5, 0, 9, 0, 4, 2, 7, 0, 1][j * 3 + i]; return i === 1 && !j ? sq(x, y, 22, G, 3) : sq(x, y, 22, v ? P : "#c9c6bb", v || ""); })), "Fill every empty square with a digit from 1 to 9."],
-      [pic(grid(10, 8, 9, 9, 7, function (i, j, x, y) { return i === 4 && j === 3 ? sq(x, y, 9, O, 6) : sq(x, y, 9, i === 4 || j === 3 || (i > 2 && i < 6 && j > 2 && j < 6) ? G : P); })), "Each digit appears once in a row, once in a column and once in a block of 9."],
+      [pic(grid(10, 8, 9, 9, 7, function (i, j, x, y) { return i === 4 && j === 3 ? sq(x, y, 9, O, 6) : sq(x, y, 9, i === 4 || j === 3 || (i > 2 && i < 6 && j > 2 && j < 6) ? G : P); })), "Each digit appears once in a row, once in a column and once on an island of 9."],
       [pic(sq(14, 25, 38, G) + arrow(80, 45, 60, 45) + sq(86, 33, 24, O, 8)), "Tap a square, then a digit. A wrong digit counts as a mistake."]
     ],
     minesweeper: [
-      [pic(grid(21, 6, 24, 3, 3, function (i, j, x, y) { return i === 1 && j === 1 ? sq(x, y, 24, P, 1, "#3f5da8") : sq(x, y, 24, LID); }) + ring(59, 44, 17)), "Tap a square to open it. Sleepers hide under some of them."],
-      [pic(grid(21, 6, 24, 3, 3, function (i, j, x, y) { return i === 1 && j === 1 ? sq(x, y, 24, P, 2, "#3d7452") : (i === 2 && !j) || (!i && j === 2) ? sq(x, y, 24, G) + set(K.guy(0, "lost"), x + 4, y + 4, 16) : sq(x, y, 24, LID); })), "A number counts the sleepers in the 8 squares around it."],
-      [pic(sq(36, 21, 48, LID) + set(K.FLAG, 40, 24, 40)), "Sure of a sleeper? Hold your finger on the square to set a flag."],
+      [pic(grid(21, 6, 24, 3, 3, function (i, j, x, y) { return i === 1 && j === 1 ? sq(x, y, 24, P, 1, "#3f5da8") : sq(x, y, 24, BUSH); }) + ring(59, 44, 17)), "Tap a square to open it. Sleepers hide under some of them."],
+      [pic(grid(21, 6, 24, 3, 3, function (i, j, x, y) { return i === 1 && j === 1 ? sq(x, y, 24, P, 2, "#3d7452") : (i === 2 && !j) || (!i && j === 2) ? sq(x, y, 24, G) + set(K.guy(0, "lost"), x + 4, y + 4, 16) : sq(x, y, 24, BUSH); })), "A number counts the sleepers in the 8 squares around it."],
+      [pic(sq(36, 21, 48, BUSH) + set(K.FLAG, 40, 24, 40)), "Sure of a sleeper? Hold your finger on it, or right click, to set a flag."],
       [pic(guy(0, 8, 24, 40, "won") + guy(1, 56, 24, 40, "lost") + line("M101 14h10l-10 12h10", P, 3)), "Open all the other squares to win. If you wake a sleeper, you lose."]
     ],
     "2048": [
-      [pic(set(K.bud(2), 8, 27, 36) + arrow(52, 45, 74, 45) + '<rect x="78" y="25" width="38" height="40" rx="9" fill="none" stroke="' + G + '" stroke-width="3" stroke-dasharray="5 6"/>'), "Swipe left, right, up or down. All the tiles slide to that side."],
+      [pic(set(K.bud(2), 8, 27, 36) + arrow(52, 45, 74, 45) + '<rect x="78" y="25" width="38" height="40" rx="9" fill="none" stroke="' + G + '" stroke-width="3" stroke-dasharray="5 6"/>'), "Swipe left, right, up or down. All the friends slide to that side."],
       [pic(set(K.bud(4), 2, 28, 32) + set(K.bud(4), 34, 28, 32) + arrow(70, 45, 80, 45) + set(K.bud(8), 82, 26, 36)), "Two alike that meet become one, worth double."],
       [pic(set(K.bud(2048), 30, 14, 60)), "Reach 2048 to win. When the board is full and nothing can slide, the game is over."]
     ],

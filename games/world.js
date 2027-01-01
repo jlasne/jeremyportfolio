@@ -135,8 +135,10 @@ export class Stage {
   act(ms, f, wait = 0, end) { if (calm) { f(1); if (end) end(); return; } this.acts.push({ t: -wait / 1000, d: ms / 1000, f, end }); if (wait) f(0); }
   show(v) { if (v === this.on) return; this.on = v; if (v) { this.last = 0; requestAnimationFrame(this.tick); } }
   drop(r) { this.scene.remove(r); r.traverse(o => { if (o.geometry && !o.isSprite && o.geometry.attributes.color) o.geometry.dispose(); }); }
+  /* the way the camera looks: around, and down */
+  pose(tall) { return tall ? [.3, .98] : [PI / 2 - .34, .86]; }
   /* ---- what the screen shows ---- */
-  fit(top, bottom, left = 0, right = 0) { if (top !== undefined) this.view = { top, bottom, left, right }; if (!this.view) return; const v = this.view, w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.thrift); this.gl.setSize(w, h, false); const free = w - v.left - v.right, tall = (v.bottom - v.top) > free * .95, a = this.aim; a.yaw = tall ? .3 : PI / 2 - .34; a.tilt = tall ? .98 : .86;
+  fit(top, bottom, left = 0, right = 0) { if (top !== undefined) this.view = { top, bottom, left, right }; if (!this.view) return; const v = this.view, w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.thrift); this.gl.setSize(w, h, false); const free = w - v.left - v.right, tall = (v.bottom - v.top) > free * .95, a = this.aim, g = this.pose(tall); a.yaw = g[0]; a.tilt = g[1];
     let l = 1e9, r = -1e9, t = -1e9, b = 1e9; const cy = Math.cos(a.yaw), sy = Math.sin(a.yaw); for (const [x, y, z] of this.points()) { const u = x * cy - z * sy, e = y * Math.cos(a.tilt) - (x * sy + z * cy) * Math.sin(a.tilt); l = Math.min(l, u); r = Math.max(r, u); t = Math.max(t, e); b = Math.min(b, e); }
     a.size = Math.max((r - l) / (free - 20), (t - b) / (v.bottom - v.top)); a.u = (l + r) / 2; a.v = (t + b) / 2; if (!this.seen) { this.seen = true; Object.assign(this.now, a); if (!calm) { this.now.size *= 1.5; this.now.yaw -= .9; } } if (calm) Object.assign(this.now, a); }
   lens(now) { const { yaw, tilt, size, u, v } = now, c = this.cam, d = 120, w = innerWidth, h = innerHeight, q = this.view, ox = ((q.left + w - q.right) / 2 - w / 2) * size, oy = ((q.top + q.bottom) / 2 - h / 2) * size; c.position.set(Math.sin(yaw) * Math.cos(tilt) * d, Math.sin(tilt) * d, Math.cos(yaw) * Math.cos(tilt) * d); c.lookAt(0, 0, 0); c.left = u - ox - w / 2 * size; c.right = u - ox + w / 2 * size; c.top = v + oy + h / 2 * size; c.bottom = v + oy - h / 2 * size; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
@@ -199,4 +201,4 @@ export class World extends Stage {
   play(dt, t, w) { const L = this.land; for (const o of L.friends) o.step(dt, w.yaw); const net = L.net.material, to = L.net.userData.to || 0; net.opacity += (to - net.opacity) * Math.min(1, dt * 9); L.net.visible = net.opacity > .01; L.ghosts.position.y = Math.sin(t * 4) * .08; for (const g of L.signs) { g.userData.m.rotation.y = w.yaw; g.userData.m.position.y = 1.15 + Math.sin(t * 4) * .14; g.userData.r.scale.setScalar(1 + Math.sin(t * 5) * .07); } }
 }
 const C1 = new T.Color();
-export { clamp, ease, calm, flat, glowing, noise };
+export { clamp, ease, calm, flat, glowing, noise, pine, tree, stone };
