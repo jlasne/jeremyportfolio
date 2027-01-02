@@ -1,8 +1,8 @@
 /* /games/#power-of-4: a tall frame on a floating funfair, 7 columns of 6. The player of the turn walks on top with the next disc.
    It shows a state and plays what happens; boards.js holds the game */
 import { box, ball, cyl, ring, disc, cut } from "/projects/city/kit.js";
-import { Friend, clouds, calm, noise, glowing, tree, flat } from "/games/world.js?v=3";
-import { Board, Place, Many, Bag, T } from "/games/grid.js?v=1";
+import { Friend, clouds, calm, noise, glowing, tree, flat } from "/games/world.js?v=4";
+import { Board, Place, Many, Bag, T } from "/games/grid.js?v=2";
 
 const PI = Math.PI, X = c => (c % 7 - 3) * 2, Y = c => (5 - Math.floor(c / 7)) * 2 + 1.35, TOP = 12.55, COL = ["#e98f58", "#a9c4b1"], DARK = ["#c9692f", "#7fa48b"], RIM = ["#1f2c4a", "#c04a1c"];
 const LOOK = { cloud: "#ffe9d8", grass: "#a9d08e", rim: "#86b56f", soil: "#c48a5c", rock: ["#a46d45", "#8d5c3b"], path: "#f0d9ae" };
@@ -39,7 +39,7 @@ class Fair extends Place {
 
 export class World extends Board {
   pose(tall) { return tall ? [.2, .2] : [.34, .2]; }
-  load(s, intro) { const same = !!this.land; if (!same) this.swap(new Fair(), intro, false); const L = this.land; this.acts = same ? [] : this.acts; L.now = -1; for (const c in L.discs) this.fall(L.discs[c], intro); L.discs = {}; s.cells.forEach((p, c) => { if (p >= 0) this.set(c, p); }); this.sync(s, 3); this.fit(); }
+  load(s, intro) { const same = !!this.land; if (!same) this.swap(new Fair(), intro, false); const L = this.land; if (same) this.still(); L.now = -1; for (const c in L.discs) this.fall(L.discs[c], intro); L.discs = {}; s.cells.forEach((p, c) => { if (p >= 0) this.set(c, p); }); this.sync(s, 3); this.fit(); }
   set(c, p) { const m = this.land.discs[c] = piece(p); m.position.set(X(c), Y(c), 0); this.land.root.add(m); return m; }
   /* the floor opens */
   fall(m, play) { const L = this.land, y = m.position.y, v = .2 + Math.random() * .3; if (!play || calm) return L.root.remove(m); this.act(700, k => { m.position.y = y - 26 * k * k; m.rotation.z = k * v * 9; }, Math.random() * 120, () => L.root.remove(m)); }

@@ -25,7 +25,7 @@ window.Duo = function (K) {
   }
   function fit() { if (!world || K.id() !== "thin-ice") return; var a = el.say.getBoundingClientRect(), b = el.tools.getBoundingClientRect(), w = el.board.getBoundingClientRect(); if (w.left > 60) world.fit(w.top, w.bottom - 30, w.left, 20); else world.fit(a.bottom + 4, b.top - 8); }
   function wake() {
-    if (world || loading) return; loading = import("/games/floe.js?v=2").then(function (m) {
+    if (world || loading) return; loading = import("/games/floe.js?v=3").then(function (m) {
       var cv = document.createElement("canvas"); cv.className = "world"; cv.setAttribute("aria-hidden", "true"); document.body.insertBefore(cv, document.body.firstChild); world = new m.Floe(cv); window.ice = { world: world, busy: function () { return busy; } };
     }).catch(function (e) { world = false; if (window.console) console.warn(e); }).then(function () { loading = null; if (K.id() !== "thin-ice") return; K.render(); if (world) game.enter(K.state()); });
   }
@@ -42,7 +42,7 @@ window.Duo = function (K) {
     },
     go: function () { el.board.focus({ preventScroll: true }); },
     enter: function () { el.board.tabIndex = 0; el.board.setAttribute("role", "application"); el.board.setAttribute("aria-label", "The ice. Arrows choose a square, Enter steps on it or breaks it."); if (!world) return wake(); world.cv.hidden = false; world.show(true); },
-    stop: function () { busy = false; turnOf++; pan = null; spot = -1; if (root.getAttribute("data-world") === "ice") root.removeAttribute("data-world"); root.removeAttribute("data-floe"); ["role", "aria-label", "tabindex"].forEach(function (a) { el.board.removeAttribute(a); }); if (world) { world.acts = []; world.state = null; world.show(false); world.cv.hidden = true; } }
+    stop: function () { busy = false; turnOf++; pan = null; spot = -1; if (root.getAttribute("data-world") === "ice") root.removeAttribute("data-world"); root.removeAttribute("data-floe"); ["role", "aria-label", "tabindex"].forEach(function (a) { el.board.removeAttribute(a); }); if (world) { world.still(); world.state = null; world.show(false); world.cv.hidden = true; } }
   };
 
   /* ---- a turn: a step, then the ice breaks ---- */
@@ -65,7 +65,7 @@ window.Duo = function (K) {
     if (e.pointerType === "mouse") { var c = e.target === el.board ? world.cell(e.clientX, e.clientY) : -1; if (c !== spot) { spot = c; show(s); el.board.style.cursor = kind(s, c) ? "pointer" : ""; } }
   });
   function up(e) { if (!pan || e.pointerId !== pan.p) return; var s = here(), a = pan; pan = null; if (!world) return; world.held = false; if (!s || e.type === "pointercancel" || a.far >= 10 || !s.on || s.over) { spot = -1; if (s) show(s); return; } var c = world.cell(a.x, a.y); if (e.pointerType !== "mouse") spot = -1; play(s, c); show(s); }
-  addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("resize", function () { if (here()) fit(); });
+  addEventListener("pointerup", up); addEventListener("pointercancel", up); ["resize", "room"].forEach(function (n) { addEventListener(n, function () { if (here()) fit(); }); });
   el.board.addEventListener("keydown", function (e) {
     var s = here(), side = world && world.aim.yaw > .8, d = (side ? { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, 1], ArrowRight: [0, -1] } : { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] })[e.key]; if (!s || !s.on || s.over || busy || (!d && e.key !== "Enter")) return; e.preventDefault(); e.stopPropagation();
     if (!d) { var c = spot; return c < 0 ? null : play(s, c); } var at = spot < 0 ? s.at[s.turn] : spot; spot = (at % W + d[0] + W) % W + W * ((Math.floor(at / W) + d[1] + H) % H); show(s);

@@ -1,8 +1,8 @@
 /* /games/#minesweeper: 100 squares on a floating piece of land, each under a bush, a heap of sand or a moon rock. Some hide a friend who sleeps.
    It shows a state and plays what happens; boards.js holds the game */
 import { box, ball, cyl, ring, pill, cut } from "/projects/city/kit.js";
-import { Friend, clouds, calm, noise, pine, tree, stone, glowing } from "/games/world.js?v=3";
-import { Board, Place, Tiles, Signs, Many, Bag, T, say } from "/games/grid.js?v=1";
+import { Friend, clouds, calm, noise, pine, tree, stone, glowing } from "/games/world.js?v=4";
+import { Board, Place, Tiles, Signs, Many, Bag, T, say } from "/games/grid.js?v=2";
 
 const PI = Math.PI, N = 10, X = c => (c % N - 4.5) * 2, Z = c => (Math.floor(c / N) - 4.5) * 2, BACK = -12;
 const LOOK = {

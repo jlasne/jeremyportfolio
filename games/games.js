@@ -184,6 +184,8 @@
     var s = mem.on[id]; if (!s || (DUO[id].old && DUO[id].old(s))) fresh(); else if (s.phase === "place") s.cover = true; /* a reload never shows the ships */
     render(); if (DUO[id] && DUO[id].enter) DUO[id].enter(mem.on[id]);
   }
+  /* the words or the buttons take more or less room (a translation, a longer name): the world goes back between them */
+  if (window.ResizeObserver) { var room = new ResizeObserver(function () { dispatchEvent(new Event("room")); }); room.observe(el.say); room.observe(el.tools); room.observe(game); }
   q(".theme").addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("theme", t); } catch (e) {} });
   /* the eyes follow the pointer, or the last tap */
   var look = null, watch = 0;

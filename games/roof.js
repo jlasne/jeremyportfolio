@@ -1,8 +1,8 @@
 /* /games/#2048: 16 squares on a floating roof. Each friend carries its number on its head; two alike jump into one.
    The friends already met watch from the steps behind, and the day goes by as the numbers grow. boards.js holds the game */
 import { box, ball, cyl, ring, disc, pill, canvas } from "/projects/city/kit.js";
-import { clouds, calm, noise, ease, glowing, tree } from "/games/world.js?v=3";
-import { Board, Place, Many, Bag, T } from "/games/grid.js?v=1";
+import { clouds, calm, noise, ease, glowing, tree } from "/games/world.js?v=4";
+import { Board, Place, Many, Bag, T } from "/games/grid.js?v=2";
 
 const PI = Math.PI, X = c => (c % 4 - 1.5) * 2.3, Z = c => (Math.floor(c / 4) - 1.5) * 2.3, N = "#1f2c4a", G = "#f3cd8c", P = "#f3f2ee", A = "#e98f58", I = "#131312";
 const LOOK = { cloud: "#ffffff", deck: ["#e9c79a", "#e2bc8b"], rim: "#c48a5c", wall: "#e98f58", brick: "#d27a45", rock: ["#8d93a3", "#767c90"] };

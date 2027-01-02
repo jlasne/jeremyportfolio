@@ -2,7 +2,7 @@
    The stage and the character come from world.js */
 import * as T from "/projects/city/three.js";
 import { box, ball, cyl, ring, Bag, canvas } from "/projects/city/kit.js";
-import { Stage, calm, noise, pour } from "/games/world.js?v=3";
+import { Stage, calm, noise, pour } from "/games/world.js?v=4";
 
 const PI = Math.PI, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
 
@@ -76,7 +76,7 @@ export class Board extends Stage {
   /* numbers have to be read: the camera stays in front */
   pose(tall) { return tall ? [.07, 1.08] : [.2, .98]; }
   /* one place leaves, the next one comes */
-  swap(place, intro, same) { const old = this.land; this.acts = []; this.land = place; this.scene.add(place.root); if (old) { const r = old.root; if (intro && !calm && !same) this.act(420, k => { r.position.y = -26 * k * k; }, 0, () => this.drop(r)); else this.drop(r); } if (intro && !calm && !same) { place.root.position.y = -24; this.act(900, k => { place.root.position.y = -24 * Math.pow(1 - k, 3) + Math.sin(k * PI) * .8; }, old ? 200 : 0); this.now.yaw = this.aim.yaw - .7; } }
+  swap(place, intro, same) { const old = this.land; this.still(); this.land = place; this.scene.add(place.root); if (old) { const r = old.root; if (intro && !calm && !same) this.travel(420, k => { r.position.y = -26 * k * k; }, 0, () => this.drop(r)); else this.drop(r); } if (intro && !calm && !same) { place.root.position.y = -24; this.travel(900, k => { place.root.position.y = -24 * Math.pow(1 - k, 3) + Math.sin(k * PI) * .8; }, old ? 200 : 0); this.now.yaw = this.aim.yaw - .7; } }
   corners(x0, x1, y0, y1, z0, z1) { const out = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) out.push([x, y, z]); return out; }
   /* a friend jumps to a place */
   leap(f, to, ms = 430, high = 1.4, end) { const g = f.g, a = g.position.clone(), n = f.trip = (f.trip || 0) + 1; f.path = true; f.face = Math.atan2(to[0] - a.x, to[2] - a.z); this.act(ms, k => { if (f.trip !== n) return; const e = k < .14 ? 0 : (k - .14) / .86; g.position.set(a.x + (to[0] - a.x) * e, a.y + (to[1] - a.y) * e + Math.sin(e * PI) * high, a.z + (to[2] - a.z) * e); g.scale.set(f.size, f.size * (k < .14 ? 1 - k * 1.7 : e > .93 ? .88 : 1.05), f.size); }, 0, () => { if (f.trip !== n) return; g.scale.setScalar(f.size); f.path = false; if (end) end(); }); }

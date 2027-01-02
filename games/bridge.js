@@ -44,7 +44,7 @@ window.Bridge = function (K) {
   /* the world takes the room between the words and the buttons */
   function fit() { if (!world || K.id() !== "the-bridge") return; var a = el.say.getBoundingClientRect(), b = el.tools.getBoundingClientRect(), w = el.board.getBoundingClientRect(); if (w.left > 60) world.fit(w.top, w.bottom - 30, w.left, 20); else world.fit(a.bottom + 4, b.top - 8); }
   function wake() {
-    if (world || loading) return; loading = import("/games/world.js?v=3").then(function (m) {
+    if (world || loading) return; loading = import("/games/world.js?v=4").then(function (m) {
       var cv = document.createElement("canvas"); cv.className = "world"; cv.setAttribute("aria-hidden", "true"); document.body.insertBefore(cv, document.body.firstChild); world = new m.World(cv); window.bridge = { world: world, busy: function () { return busy; } };
     }).catch(function (e) { world = false; if (window.console) console.warn(e); }).then(function () { loading = null; if (K.id() !== "the-bridge") return; K.render(); var s = K.state(); if (world) game.enter(s); });
   }
@@ -67,7 +67,7 @@ window.Bridge = function (K) {
     /* what was under way when the page closed goes on */
     enter: function (s) { el.board.tabIndex = 0; el.board.setAttribute("role", "application"); el.board.setAttribute("aria-label", "The map. Arrows move the piece, R turns it, Enter places it."); if (!world) return wake(); world.cv.hidden = false; world.show(true); if (s.on && !s.over && s.count) parade(s); },
     go: function () { el.board.focus({ preventScroll: true }); },
-    stop: function () { hold = plan = -1; spin = 0; busy = false; turnOf++; if (tug && tug.n) tug.n.remove(); tug = pan = null; root.removeAttribute("data-world"); el.board.removeAttribute("role"); el.board.removeAttribute("aria-label"); el.board.removeAttribute("tabindex"); if (world) { world.acts = []; world.state = null; world.show(false); world.cv.hidden = true; } }
+    stop: function () { hold = plan = -1; spin = 0; busy = false; turnOf++; if (tug && tug.n) tug.n.remove(); tug = pan = null; root.removeAttribute("data-world"); el.board.removeAttribute("role"); el.board.removeAttribute("aria-label"); el.board.removeAttribute("tabindex"); if (world) { world.still(); world.state = null; world.show(false); world.cv.hidden = true; } }
   };
   /* on: the same game from the start, without the choices */
   function again(on) { turnOf++; busy = false; K.fresh(); var s = K.state(); s.on = on; K.save(); K.render(); }
@@ -128,7 +128,7 @@ window.Bridge = function (K) {
     if (hold < 0) return el.tools.querySelectorAll(".hand .bit").forEach(function (b) { FX.shake(b, 4); });
     if (a.on >= 0) { if (R.lies(s, plans(s))) return lay(s); return FX.shake(world.cv, 4); } if (a.c >= 0) { plan = -1; move(s, a.x, a.y); }
   }
-  addEventListener("pointerup", drop); addEventListener("pointercancel", drop); addEventListener("resize", function () { if (here()) fit(); });
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop); ["resize", "room"].forEach(function (n) { addEventListener(n, function () { if (here()) fit(); }); });
   el.board.addEventListener("keydown", function (e) {
     var s = here(), side = world && world.aim.yaw > .8, d = (side ? { ArrowUp: -1, ArrowDown: 1, ArrowLeft: W, ArrowRight: -W } : { ArrowUp: -W, ArrowDown: W, ArrowLeft: -1, ArrowRight: 1 })[e.key]; if (!s || !s.on || s.over || busy || (!d && e.key !== "Enter" && e.key !== "r" && e.key !== "R")) return; e.preventDefault(); e.stopPropagation(); if (hold < 0) { hold = 0; spin = 0; }
     if (d) { var c = plan < 0 ? 58 : plan + d; if (c >= 0 && c < W * R.TALL) plan = c; } else if (e.key === "Enter") { var at = plans(s); if (at && R.lies(s, at)) return lay(s); } else spin = (spin + 1) % 4; hud(s); show(s);

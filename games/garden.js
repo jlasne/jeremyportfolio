@@ -1,8 +1,8 @@
 /* /games/#sudoku: nine small islands in a pond, one for each block of 9. A block that is full blooms. Each level has its season.
    It shows a state and plays what happens; boards.js holds the game */
 import { box, ball, cyl, ring, disc, pill, bagged } from "/projects/city/kit.js";
-import { Friend, clouds, calm, noise, pine, tree, stone, glowing } from "/games/world.js?v=3";
-import { Board, Place, Tiles, Signs, Many, Bag, T } from "/games/grid.js?v=1";
+import { Friend, clouds, calm, noise, pine, tree, stone, glowing } from "/games/world.js?v=4";
+import { Board, Place, Tiles, Signs, Many, Bag, T } from "/games/grid.js?v=2";
 
 const PI = Math.PI, X = c => (c % 9 - 4) * 2 + (Math.floor(c % 9 / 3) - 1) * .5, Z = c => (Math.floor(c / 9) - 4) * 2 + (Math.floor(c / 27) - 1) * .5, BACK = -12.1;
 const LOOK = {

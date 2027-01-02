@@ -2,7 +2,7 @@
    garden.js, meadow.js, roof.js, fair.js and fleet.js draw. window.Boards gets the tools of games.js (K) and gives back the 5 games, as Duo does in duo.js.
    Each game says what to write (hud), what a tap does (tap) and what a key does (key); board() does the rest: loading, pointer, camera */
 window.Boards = function (K) {
-  var R = window.Rules, FX = window.FX, el = K.el, NAMES = K.NAMES, mem = K.mem, count = K.count, root = document.documentElement, V = "?v=1";
+  var R = window.Rules, FX = window.FX, el = K.el, NAMES = K.NAMES, mem = K.mem, count = K.count, root = document.documentElement, V = "?v=2";
   var BLANKS = { Hard: 50, Expert: 53, Master: 56 }, SLEEPERS = { Hard: 16, Expert: 20, Master: 24 }, KIND = ["carrier", "battleship", "cargo ship", "submarine", "speedboat"];
   if (!BLANKS[mem.level]) mem.level = "Hard"; if (!SLEEPERS[mem.depth]) mem.depth = "Hard";
   function buzz(t) { if (navigator.vibrate) try { navigator.vibrate(t); } catch (e) {} }
@@ -44,7 +44,7 @@ window.Boards = function (K) {
         var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!o.key(s, e.key, d, world)) return false; e.preventDefault(); return true;
       },
       enter: function () { el.board.tabIndex = 0; el.board.setAttribute("role", "application"); el.board.setAttribute("aria-label", o.label); if (!world) return wake(); window.board = { id: id, world: world, B: B }; world.cv.hidden = false; world.show(true); },
-      stop: function () { B.busy = false; B.turn++; pan = null; B.spot = -1; if (root.getAttribute("data-world") === id) { root.removeAttribute("data-world"); root.removeAttribute("data-look"); } el.board.style.cursor = ""; if (K.id() === id) ["role", "aria-label", "tabindex"].forEach(function (a) { el.board.removeAttribute(a); }); if (world) { world.acts = []; world.end = null; world.state = null; world.show(false); world.cv.hidden = true; } }
+      stop: function () { B.busy = false; B.turn++; pan = null; B.spot = -1; if (root.getAttribute("data-world") === id) { root.removeAttribute("data-world"); root.removeAttribute("data-look"); } el.board.style.cursor = ""; if (K.id() === id) ["role", "aria-label", "tabindex"].forEach(function (a) { el.board.removeAttribute(a); }); if (world) { world.still(); world.end = null; world.state = null; world.show(false); world.cv.hidden = true; } }
     };
     /* the pointer: a tap plays, a drag turns the board around, or does what the game wants (grab) */
     el.board.addEventListener("pointerdown", function (e) {
@@ -59,7 +59,7 @@ window.Boards = function (K) {
       if (e.pointerType === "mouse" && o.hover) { var c = e.target === el.board && s.on && !s.over ? world.pick(e.clientX, e.clientY) : -1; if (c !== B.over) { B.over = c; el.board.style.cursor = o.hover(s, c, world) ? "pointer" : ""; } }
     });
     function up(e) { if (!pan || e.pointerId !== pan.p) return; var s = here(), a = pan; pan = null; clearTimeout(a.timer); if (!world) return; world.held = false; if (!s) return; if (a.mine) return o.drop(s, a, e.type === "pointercancel", world); if (e.type === "pointercancel" || a.far >= 10 || a.done || !s.on || s.over || a.c < 0) return; o.tap(s, a.c, world); }
-    addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("resize", function () { if (here()) fit(); });
+    addEventListener("pointerup", up); addEventListener("pointercancel", up); ["resize", "room"].forEach(function (n) { addEventListener(n, function () { if (here()) fit(); }); });
     el.board.addEventListener("contextmenu", function (e) { if (here()) e.preventDefault(); });
     return game;
   }
@@ -176,7 +176,7 @@ window.Boards = function (K) {
       var who = B.busy && l ? l.who : s.turn, news = l ? (l.sunk ? "sank the " + KIND[which(s, 1 - l.who, l.c)] : l.hit ? "hit a ship" : "hit the water") : "";
       if (s.over) { K.say(NAMES[s.turn] + " wins!", "5 ships sunk in " + s.shots[1 - s.turn].length + " shots"); return K.put("tools", done(score())); }
       if (B.busy) K.say(B.air ? NAMES[who] + ", fire!" : "Splash!", B.air ? "" : NAMES[who] + " " + news); else if (l && l.who === who) K.say(l.sunk ? "Sunk! Fire again" : "Hit! Fire again", NAMES[who] + " " + news); else K.say(NAMES[who] + ", fire!", l ? NAMES[l.who] + " " + news : "Tap a square of the sea.");
-      K.put("tools", '<div class="mate war hud">' + K.button("menu", "Menu", "quit") + "<span>" + pips(s, 0) + pips(s, 1) + "</span>" + small(s, who) + "</div>");
+      K.put("tools", '<div class="mate war hud">' + K.button("menu", "Menu", "quit") + "<span>" + pips(s, 0) + pips(s, 1) + "</span>" + (s.shots[who].length ? small(s, who) : "<i></i>") + "</div>");
     },
     sync: function (s, w) { var place = s.phase === "place", who = this.B.busy && s.last ? s.last.who : s.turn; w.sync(s, place ? s.placing : 1 - who, place && s.on && !s.cover ? "edit" : "fire"); if (place || !s.on || s.over) w.point(-1); },
     extra: function () { return 0; }, reset: function () { this.pick = 0; },

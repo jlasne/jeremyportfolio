@@ -2,7 +2,7 @@
    The stage, the character, the water and the clouds come from world.js */
 import * as T from "/projects/city/three.js";
 import { box, ball, cyl, ring, cut, Bag, bagged } from "/projects/city/kit.js";
-import { Stage, Friend, pour, clouds, flat, glowing, noise, calm, ease } from "/games/world.js?v=3";
+import { Stage, Friend, pour, clouds, flat, glowing, noise, calm, ease } from "/games/world.js?v=4";
 
 const PI = Math.PI, R = window.Rules, W = 7, H = 9, X = c => (c % W - 3) * 2, Z = c => (Math.floor(c / W) - 4) * 2, SEA = -.62, AW = 9, AH = 11, AX = c => (c % AW - 4) * 2, AZ = c => (Math.floor(c / AW) - 5) * 2;
 /* the light and the sea of each shape */
@@ -67,8 +67,8 @@ class Ice {
 
 export class Floe extends Stage {
   load(s, intro) {
-    const old = this.land; this.iced = null; this.acts = []; this.land = new Ice(s); this.scene.add(this.land.root); if (old) { const r = old.root; if (intro && !calm && old.land !== this.land.land) this.act(420, k => { r.position.y = -26 * k * k; }, 0, () => this.drop(r)); else this.drop(r); }
-    const L = this.land, other = !old || old.land !== s.floe; this.day = 1; this.sync(s); if (intro && !calm) { if (other) { this.act(950, k => { L.root.position.y = (1 - ease(k)) * -24 + Math.sin(k * PI) * .9; }, old ? 200 : 0); this.now.yaw = this.aim.yaw - .9; } L.friends.forEach((f, i) => { const y = .12; this.act(620, k => { f.g.position.y = y + (1 - ease(k)) * 9; f.g.scale.setScalar(k ? f.size : .001); }, (other ? 750 : 60) + i * 160, () => this.rock(s.at[i], .5)); }); }
+    const old = this.land; this.iced = null; this.still(); this.land = new Ice(s); this.scene.add(this.land.root); if (old) { const r = old.root; if (intro && !calm && old.land !== this.land.land) this.travel(420, k => { r.position.y = -26 * k * k; }, 0, () => this.drop(r)); else this.drop(r); }
+    const L = this.land, other = !old || old.land !== s.floe; this.day = 1; this.sync(s); if (intro && !calm) { if (other) { this.travel(950, k => { L.root.position.y = (1 - ease(k)) * -24 + Math.sin(k * PI) * .9; }, old ? 200 : 0); this.now.yaw = this.aim.yaw - .9; } L.friends.forEach((f, i) => { const y = .12; this.act(620, k => { f.g.position.y = y + (1 - ease(k)) * 9; f.g.scale.setScalar(k ? f.size : .001); }, (other ? 750 : 60) + i * 160, () => this.rock(s.at[i], .5)); }); }
     if (s.over) this.cube(s, true); this.fit();
   }
   /* what can be done now: the squares to step on, or the ice to break */

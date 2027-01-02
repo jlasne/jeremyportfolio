@@ -1,8 +1,8 @@
 /* /games/#naval-battle: two floating seas side by side, 10 by 10 squares each. The camera flies to the one that matters.
    Before the end a sea only shows what the shots have found. boards.js holds the game */
 import { box, ball, cyl, ring, cut, disc } from "/projects/city/kit.js";
-import { Friend, clouds, calm, noise, glowing, flat, ease, stone } from "/games/world.js?v=3";
-import { Board, Place, Many, Bag, T } from "/games/grid.js?v=1";
+import { Friend, clouds, calm, noise, glowing, flat, ease, stone } from "/games/world.js?v=4";
+import { Board, Place, Many, Bag, T } from "/games/grid.js?v=2";
 
 const PI = Math.PI, N = 10, X = c => (c % N - 4.5) * 2, Z = c => (Math.floor(c / N) - 4.5) * 2, Y = -.35, FAR = 31, COL = ["#e98f58", "#a9c4b1"], DARK = ["#b95f2c", "#6f9480"], RIM = ["#1f2c4a", "#c04a1c"], G = "#f3cd8c", P = "#f3f2ee", NAVY = "#1f2c4a";
 const LOOK = [{ water: "#3f9ab8", wave: "#84cddb", foam: "#f1fafa", cloud: "#ffffff", rock: ["#8d705c", "#7a604f"], sand: "#f3dfb0" }, { water: "#3a6fa8", wave: "#7faede", foam: "#eef5ff", cloud: "#ffffff", rock: ["#5f6f93", "#52607f"], sand: "#d9dfe8" }];
@@ -53,11 +53,11 @@ class Both {
 
 export class World extends Board {
   pose(tall) { return tall ? [.13, .98] : [.28, .86]; }
-  load(s, intro) { const first = !this.land; if (first) { this.swap(new Both(), intro, false); this.at = -1; } else { this.acts = []; for (const q of this.land.seas) { q.ships.forEach(m => m && q.root.remove(m)); q.ships = []; } } }
+  load(s, intro) { const first = !this.land; if (first) { this.swap(new Both(), intro, false); this.at = -1; } else { this.still(); for (const q of this.land.seas) { q.ships.forEach(m => m && q.root.remove(m)); q.ships = []; } } }
   /* p: the sea to look at */
   sync(s, p, mode) {
     const L = this.land; L.seas.forEach((q, i) => q.show(s, mode === "edit" && i === p ? "edit" : mode === "edit" ? "none" : "fire")); if (mode === "edit") { const o = L.seas[1 - p]; o.ships.forEach(m => m && o.root.remove(m)); o.ships = []; }
-    if (this.at !== p) { const from = L.root.position.x, to = -p * FAR, go = this.at >= 0 && !calm; this.at = p; const pose = e => L.seas.forEach((q, i) => { const r = i === p ? e : 1 - e; q.root.visible = r > .01; q.root.scale.setScalar(Math.max(.01, r)); q.root.position.y = -14 * (1 - r); }); /* the sea that leaves sinks away, so the words beside the board stay on the sky */ if (go) this.act(900, k => { const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; L.root.position.x = from + (to - from) * e; pose(e); }, 0, () => pose(1)); else { L.root.position.x = to; pose(1); } } L.friends.forEach((f, i) => { f.glad = s.over && s.turn === 1 - i ? 1 : 0; });
+    if (this.at !== p) { const from = L.root.position.x, to = -p * FAR, go = this.at >= 0 && !calm; this.at = p; const pose = e => L.seas.forEach((q, i) => { const r = i === p ? e : 1 - e; q.root.visible = r > .01; q.root.scale.setScalar(Math.max(.01, r)); q.root.position.y = -14 * (1 - r); }); /* the sea that leaves sinks away, so the words beside the board stay on the sky */ if (go) this.travel(900, k => { const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; L.root.position.x = from + (to - from) * e; pose(e); }, 0, () => pose(1)); else { L.root.position.x = to; pose(1); } } L.friends.forEach((f, i) => { f.glad = s.over && s.turn === 1 - i ? 1 : 0; });
   }
   point(c) { const L = this.land; if (!L) return; L.seas.forEach((q, i) => { q.cross.visible = c >= 0 && i === this.at; if (c >= 0) q.cross.position.set(X(c), Y + .16, Z(c)); }); }
   /* a ship in the hand: to is the place it will take */
